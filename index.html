@@ -77,6 +77,7 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 .beats i.chg{border-color:var(--acc)}
 .st-bot{position:relative;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:15px;color:#d7c4ab;padding-top:8px}
 .meter{flex:1;min-width:120px;height:8px;border-radius:4px;background:#ffffff1c;overflow:hidden}
+.meter{position:relative}.meter i{position:absolute;top:-3px;bottom:-3px;left:30%;width:2px;background:var(--acc)}
 .meter b{display:block;height:100%;width:0;background:#f4ece0;transition:width .05s}
 .ctrl{display:grid;gap:16px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -140,7 +141,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    <div class="strum" id="strum"></div>
    <div class="st-bot">
      <button class="btn" id="micBtn" style="background:#ffffff14;color:#f4ece0;border-color:#ffffff33">Mikrofon an</button>
-     <div class="meter" title="Mikrofon-Pegel"><b id="lvl"></b></div>
+     <div class="meter" title="Mikrofon-Pegel"><b id="lvl"></b><i></i></div>
      <span id="hear">Höre: –</span>
    </div>
    <div id="flash"></div>
@@ -177,6 +178,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    <div><p class="lbl">Zählhilfe (heller Ton auf der 1, tiefer auf 2, 3, 4)</p><div class="seg" id="click"></div></div>
    <label class="sw">Bassdrum immer auf der 1<input type="checkbox" id="accent"></label>
    <label class="sw">Große Schlagzahl anzeigen<input type="checkbox" id="bigcount"></label>
+   <div><p class="lbl">Mikrofon-Empfindlichkeit</p><input type="range" id="micgain" min="1" max="16" step="0.5" aria-label="Mikrofon-Empfindlichkeit"><p class="note">Weiter rechts = leiseres Spielen reicht. Der weiße Balken unten auf der Bühne sollte beim Anschlagen gut über den Strich gehen. Zu weit rechts hört die App auch die Drums mehr.</p></div>
    <label class="sw">Einzählen (ein Takt Sticks)<input type="checkbox" id="countin"></label>
   </div>
  </div>
@@ -270,7 +272,7 @@ function pattern(g,m){
 
 // ---------- Speicher ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false},LS.get('gu.settings',{}));
+const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4},LS.get('gu.settings',{}));
 const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{}},LS.get('gu.chords',{}));
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 
@@ -467,7 +469,7 @@ function frame(){
 }
 
 // ---------- Mikrofon & Erkennung ----------
-let mic=null,an=null,fbuf=null,tbuf=null,smooth=new Array(12).fill(0),learning=null;
+let mic=null,an=null,mg=null,fbuf=null,tbuf=null,smooth=new Array(12).fill(0),learning=null;
 async function micOn(){
  // iOS: Audio-Sitzung auf gleichzeitiges Abspielen und Aufnehmen stellen, sonst verstummt die Wiedergabe
  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
@@ -477,7 +479,7 @@ async function micOn(){
   const was=playing;if(was)stop();
   if(ctx){try{await ctx.close()}catch(e){}ctx=null}
   hits.length=0;initAudio();await ctx.resume();
-  const src=ctx.createMediaStreamSource(st);an=ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;src.connect(an);
+  const src=ctx.createMediaStreamSource(st);an=ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;mg=ctx.createGain();mg.gain.value=S.micgain;src.connect(mg);mg.connect(an);
   fbuf=new Float32Array(an.frequencyBinCount);tbuf=new Float32Array(an.fftSize);mic=st;
   st.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(mic===st)micOff()}));
   $('micBtn').textContent='Mikrofon aus';toast('Mikrofon an. Tipp: mit Kopfhörern klappt die Erkennung am besten.');
@@ -505,11 +507,11 @@ function chroma(){
 }
 function analyse(){
  an.getFloatTimeDomainData(tbuf);let e=0;for(let i=0;i<tbuf.length;i+=4)e+=tbuf[i]*tbuf[i];
- const rms=Math.sqrt(e/(tbuf.length/4));$('lvl').style.width=Math.min(100,rms*400)+'%';
+ const rms=Math.sqrt(e/(tbuf.length/4));$('lvl').style.width=Math.max(0,Math.min(100,30+35*Math.log10(rms/.005+1e-9)))+'%';
  // Momente direkt nach Bassdrum/Snare überspringen (Übersprechen vom Lautsprecher)
  const now=ctx.currentTime-(ctx.outputLatency||0)-(ctx.baseLatency||0);
  const bleed=playing&&hits.some(h=>now>=h-.01&&now<h+.11);
- if(rms<.008||bleed){smooth=smooth.map(x=>x*.97);return}
+ if(rms<.005||bleed){smooth=smooth.map(x=>x*.97);return}
  const c=norm(chroma());smooth=norm(smooth.map((x,i)=>x*.6+c[i]*.4));
  const cand=allChords().filter(x=>C.active.includes(x.n)||C.learned[x.n]||x.n===win?.n);
  let best=null,bs=-1;for(const x of cand){const s=cos(smooth,tmpl(x));if(s>bs){bs=s;best=x.n}}
@@ -567,6 +569,7 @@ function drawSongs(){
 }
 $('songs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const so=SONGS.find(x=>x.id===b.dataset.id);
  S.song=so.id;S.groove=so.g;S.meter='4/4';setBpm(so.bpm);saveS();drawSongs();drawGroove();drawMeter();drawBeats();drawStrum();if(playing){buildSong()}});
+$('micgain').value=S.micgain;$('micgain').addEventListener('input',e=>{S.micgain=Number(e.target.value);if(mg)mg.gain.value=S.micgain;saveS()});
 $('countin').checked=S.countin;$('countin').addEventListener('change',e=>{S.countin=e.target.checked;saveS()});
 $('strict').value=S.strict;$('strict').addEventListener('input',e=>{S.strict=Number(e.target.value);saveS()});
 $('play').addEventListener('click',()=>playing?stop():start());
