@@ -66,6 +66,17 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 .songs button{text-align:left;border:1px solid var(--line);background:none;border-radius:12px;padding:10px 12px;min-height:44px}
 .songs button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .songs b{display:block;font-weight:600}.songs span{font-size:14px;color:var(--mute)}
+#hint{position:relative;text-align:center;color:#ffb39f;font-size:15px;min-height:22px;padding:0 12px}
+.leftcol{display:grid;gap:16px}
+#stats h2{font:600 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}.sh span{color:var(--mute);font-size:15px}
+.chip{display:inline-flex;gap:6px;align-items:baseline;font:600 22px "Barlow Condensed",sans-serif;padding:4px 12px;border-radius:10px;margin:0 6px 6px 0}
+.chip small{font-size:14px;font-weight:500;opacity:.8}
+.chip.good{background:#2fc77a26;color:light-dark(#137a45,#6fe3a6)}.chip.weak{background:#ff4d4d22;color:light-dark(#b3261e,#ff8a80)}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.bar div{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}.bar b{display:block;height:100%;background:var(--acc)}
+.bar small{text-align:right;color:var(--mute);white-space:nowrap}
 #flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
 #flash.show{animation:fl .9s ease-out}
 @keyframes fl{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0}}
@@ -131,12 +142,14 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
 <main>
 <section class="view" id="v-ueben">
  <div class="grid">
+  <div class="leftcol">
   <div class="card stage">
    <div class="fret"></div><div class="strings"></div>
    <div id="count" aria-hidden="true"></div>
    <div class="st-top"><span id="status">Bereit. Tippe auf Start.</span><span id="score"></span></div>
    <div class="st-mid"><div id="chord" class="small">Los geht’s</div><div id="dia"></div></div>
    <div id="next"></div>
+   <div id="hint" role="status"></div>
    <div class="beats" id="beats"></div>
    <div class="strum" id="strum"></div>
    <div class="st-bot">
@@ -145,6 +158,8 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
      <span id="hear">Höre: –</span>
    </div>
    <div id="flash"></div>
+  </div>
+  <div class="card" id="stats"></div>
   </div>
   <div class="card ctrl">
    <button class="play" id="play">Start</button>
@@ -273,7 +288,7 @@ function pattern(g,m){
 // ---------- Speicher ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4},LS.get('gu.settings',{}));
-const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{}},LS.get('gu.chords',{}));
+const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{}},LS.get('gu.chords',{}));
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 
 const $=id=>document.getElementById(id);
@@ -352,9 +367,14 @@ function barSetup(){
  if(bar>=0&&S.fill>0&&(bar+1)%S.fill===0){c.fill=true;const fb=b>=4&&Math.random()<.5?2:1;c.fs=(b-fb)*c.n/b;c.ft=Math.floor(Math.random()*3)}
  prevFill=c.fill&&bar>=0;return c;
 }
+// Gewichtete Auswahl: schwache Akkorde und schwache Wechsel kommen öfter, starke bleiben in der Mischung
+const accOf=(m,k)=>m&&m[k]!=null?m[k]:.5;
+function weight(ex,n){return .6+(1-accOf(C.acc,n))*2.5+(ex?(1-accOf(C.tacc,ex+'>'+n))*1.5:0)}
 function pick(ex){
  const pool=C.active.filter(n=>chordByName(n));if(!pool.length)return null;
- const opts=pool.length>1?pool.filter(n=>n!==ex):pool;return opts[Math.floor(Math.random()*opts.length)];
+ const opts=pool.length>1?pool.filter(n=>n!==ex):pool;
+ const w=opts.map(n=>weight(ex,n)),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum;
+ for(let i=0;i<opts.length;i++){r-=w[i];if(r<=0)return opts[i]}return opts[opts.length-1];
 }
 function schedule(t){
  if(step===0)cfg=barSetup();
@@ -398,7 +418,7 @@ async function start(){
  try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
  initAudio();await ctx.resume();
  playing=true;bar=S.countin?-1:0;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
- current=null;upcoming=S.mode==='train'?pick(null):null;buildSong();session={hit:0,tot:0};updScore();
+ current=null;prevChord=null;upcoming=S.mode==='train'?pick(null):null;buildSong();idleReset();updScore();renderStats();
  timer=setInterval(loop,25);loop();
  $('play').textContent='Stopp';$('play').classList.add('on');
  $('status').textContent=S.countin?'Einzählen …':'Läuft';
@@ -406,7 +426,7 @@ async function start(){
  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
 }
 function stop(){
- playing=false;clearInterval(timer);queue=[];
+ playing=false;session.last=Date.now();clearInterval(timer);queue=[];
 win=null; current=null;
  $('play').textContent='Start';$('play').classList.remove('on');$('status').textContent='Pausiert';
  document.querySelectorAll('.beats i').forEach(e=>e.classList.remove('on'));$('count').textContent='';
@@ -414,7 +434,10 @@ win=null; current=null;
 }
 
 // ---------- Anzeige ----------
-let session={hit:0,tot:0},win=null;
+const IDLE=10*60*1000;
+let session={hit:0,tot:0,per:{},last:Date.now()},win=null,prevChord=null,lastHint='';
+function idleReset(){if(!playing&&Date.now()-session.last>IDLE){session={hit:0,tot:0,per:{},last:Date.now()};renderStats()}}
+setInterval(()=>{if(playing)session.last=Date.now();else idleReset()},15000);
 function drawBeats(){
  const [b]=METERS[S.meter];
  $('beats').innerHTML=Array.from({length:b},(_,i)=>`<i class="${i===0?'one':''} ${S.mode==='train'&&i===Math.min(S.cbeat,b)-1?'chg':''}">${i+1}</i>`).join('');
@@ -438,9 +461,58 @@ function pulse(b){
 function updScore(){$('score').textContent=session.tot?`Treffer ${session.hit} / ${session.tot}`:''}
 function finish(ok,silent){
  if(!win||win.done)return;win.done=true;
- const st=C.stats[win.n]||[0,0];st[1]++;if(ok)st[0]++;C.stats[win.n]=st;saveC();
- session.tot++;if(ok)session.hit++;updScore();
+ const n=win.n,st=C.stats[n]||[0,0];st[1]++;if(ok)st[0]++;C.stats[n]=st;
+ const v=ok?1:0;C.acc[n]=accOf(C.acc,n)*.8+v*.2;
+ if(win.prev){const k=win.prev+'>'+n;C.tacc[k]=accOf(C.tacc,k)*.75+v*.25}
+ const ps=session.per[n]||[0,0];ps[1]++;if(ok)ps[0]++;session.per[n]=ps;
+ session.tot++;if(ok)session.hit++;session.last=Date.now();updScore();
+ if(!ok){const h=diagnose(win);lastHint=h?`Eben bei ${n}: ${h.t}`:'';if(h&&h.k){const hm=C.hints[n]||(C.hints[n]={});hm[h.k]=(hm[h.k]||0)+1}}else lastHint='';
+ $('hint').textContent=lastHint;
+ saveC();renderStats();
  if(!silent){flash(ok);if(!ok)$('chord').classList.add('bad')}
+}
+const DN=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'],SN=['tiefe E','A','D','G','H','hohe e'];
+function diagnose(w){
+ if(!w.k||w.k<3)return{t:'nichts gehört. Kräftiger anschlagen oder Mikrofon-Empfindlichkeit hoch.',k:'nichts gehört'};
+ const c=chordByName(w.n);if(!c)return null;const fr=parseFrets(c.f),avg=norm(w.sum);
+ const pcs=[...new Set(fr.map((f,i)=>f<0?-1:(OPEN[i]+f)%12).filter(x=>x>=0))];
+ const mx=Math.max(...pcs.map(p=>avg[p]));
+ let other=null,oc=0;for(const k in w.heard)if(w.heard[k]>oc){oc=w.heard[k];other=k}
+ const miss=pcs.filter(p=>avg[p]<.35*mx).sort((a,b)=>avg[a]-avg[b])[0];
+ if(miss!=null){
+  const fretted=fr.map((f,i)=>[f,i]).filter(([f,i])=>f>0&&(OPEN[i]+f)%12===miss);
+  const open=fr.map((f,i)=>[f,i]).filter(([f,i])=>f===0&&(OPEN[i])%12===miss);
+  let t=`Ton ${DN[miss]} fehlte.`;
+  if(fretted.length)t+=` Prüf die ${SN[fretted[0][1]]}-Saite, ${fretted[0][0]}. Bund: Finger steil aufsetzen, nah am Bundstäbchen.`;
+  else if(open.length)t+=` Die leere ${SN[open[0][1]]}-Saite klingt nicht. Berührt ein Finger sie?`;
+  return{t,k:`${DN[miss]} fehlt`};
+ }
+ const harm=new Set(pcs.flatMap(p=>[(p+7)%12,(p+4)%12]));
+ let ex=-1,ev=0;for(let p=0;p<12;p++){if(pcs.includes(p))continue;const lim=harm.has(p)?.8:.5;if(avg[p]>lim*mx&&avg[p]>ev){ev=avg[p];ex=p}}
+ if(ex>=0){
+  const muted=fr.map((f,i)=>[f,i]).filter(([f,i])=>f<0&&OPEN[i]%12===ex);
+  const t=muted.length?`Fremder Ton ${DN[ex]}: Die ${SN[muted[0][1]]}-Saite soll nicht mitklingen.`:`Fremder Ton ${DN[ex]}: Liegt ein Finger im falschen Bund oder auf der falschen Saite?`;
+  return{t,k:`${DN[ex]} zu viel`};
+ }
+ if(other&&other!==w.n)return{t:`klang eher nach ${other}. Griff nochmal mit dem Bild vergleichen.`,k:`klang wie ${other}`};
+ return{t:'knapp daneben. Etwas sauberer greifen oder Strenge etwas nach links.',k:''};
+}
+function renderStats(){
+ const el=$('stats');if(!el)return;
+ const rows=Object.entries(session.per).map(([n,[h,t]])=>({n,h,t,q:h/t})).sort((a,b)=>b.q-a.q||b.t-a.t);
+ const lt=C.active.filter(n=>C.acc[n]!=null).sort((a,b)=>C.acc[a]-C.acc[b]).slice(0,2);
+ const tr=Object.entries(C.tacc).filter(([k])=>k.split('>').every(x=>C.active.includes(x))).sort((a,b)=>a[1]-b[1]).slice(0,2);
+ const topHint=n=>{const hm=C.hints[n];if(!hm)return'';const e=Object.entries(hm).filter(([k])=>k).sort((a,b)=>b[1]-a[1])[0];return e?` (häufig: ${esc(e[0])})`:''};
+ const chip=(r,cls)=>`<span class="chip ${cls}">${esc(r.n)} <small>${r.h}/${r.t}</small></span>`;
+ let h=`<div class="sh"><h2>Diese Übung</h2><span>${session.tot?`${Math.round(session.hit/session.tot*100)} % richtig · ${session.hit} von ${session.tot}`:'Noch keine Wertung. Mikrofon an und los.'}</span></div>`;
+ const best=rows.filter(r=>r.h>0).slice(0,2),weak=[...rows].sort((x,y)=>x.q-y.q||y.t-x.t).filter(r=>r.q<1&&!best.includes(r)).slice(0,2);
+ if(rows.length){
+  h+=`<div class="two"><div><p class="lbl">Am besten</p>${best.length?best.map(r=>chip(r,'good')).join(''):'<span class="note">Noch keiner richtig, dranbleiben</span>'}</div><div><p class="lbl">Am schwächsten</p>${weak.length?weak.map(r=>chip(r,'weak')).join(''):'<span class="note">Alles im grünen Bereich</span>'}</div></div>`;
+  h+=`<div class="bars">${rows.map(r=>`<div class="bar"><span>${esc(r.n)}</span><div><b style="width:${Math.round(r.q*100)}%"></b></div><small>${r.h}/${r.t}</small></div>`).join('')}</div>`;
+ }
+ if(lt.length||tr.length)h+=`<p class="note">Langfristig übst du gerade vor allem: ${lt.map(n=>esc(n)+topHint(n)).join(', ')}${tr.length?` · schwierigster Wechsel: ${tr.map(([k])=>esc(k.replace('>',' → '))).join(', ')}`:''}. Diese kommen öfter dran.</p>`;
+ h+=`<p class="note">Setzt sich nach 10 Minuten Pause oder beim Neustart der App auf null. Das Langzeit-Gedächtnis bleibt.</p>`;
+ el.innerHTML=h;
 }
 function onChord(e){
  if(win&&!win.done&&mic)finish(false);
@@ -448,7 +520,7 @@ function onChord(e){
  else{current=upcoming||pick(null);upcoming=pick(current)}
  if(!current){showChord(null,'Keine Akkorde gewählt');return}
  showChord(current);
- win=mic?{n:current,done:false,since:performance.now(),good:0}:null;
+ win=mic?{n:current,prev:prevChord,done:false,since:performance.now(),good:0,sum:new Array(12).fill(0),k:0,heard:{}}:null;prevChord=current;
 }
 function frame(){
  if(ctx&&playing){
@@ -518,6 +590,7 @@ function analyse(){
  const txt=best?`Höre: ${best} (${Math.round(bs*100)} %)`:'Höre: –';$('hear').textContent=txt;
  const lv=$('live');if(lv)lv.textContent=txt;
  if(learning&&!learning.done){for(let i=0;i<12;i++)learning.sum[i]+=c[i];learning.k++}
+ if(win&&!win.done&&performance.now()-win.since>250){for(let i=0;i<12;i++)win.sum[i]+=c[i];win.k++;if(best)win.heard[best]=(win.heard[best]||0)+1}
  if(win&&!win.done&&performance.now()-win.since>150){
   if(best===win.n&&bs>=S.strict){if(++win.good>=4){finish(true);$('chord').classList.add('ok')}}else win.good=Math.max(0,win.good-1);
  }
@@ -599,7 +672,7 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
  if(chordByName(n)){toast('Den Namen gibt es schon.');return}
  C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
 
-setBpm(S.bpm);drawBeats();drawStrum();drawSongs();renderLib();requestAnimationFrame(frame);
+setBpm(S.bpm);drawBeats();drawStrum();drawSongs();renderLib();renderStats();requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 }
 </script>
