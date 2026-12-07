@@ -316,6 +316,7 @@ function initAudio(){
  if(ctx)return;
  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
  comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
+ ctx.onstatechange=()=>{if(playing&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})};
  master=ctx.createGain();master.gain.value=S.vol;master.connect(comp);comp.connect(ctx.destination);
  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 }
@@ -392,6 +393,7 @@ function loop(){
  }
 }
 async function start(){
+ try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
  initAudio();await ctx.resume();
  playing=true;bar=S.countin?-1:0;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
  current=null;upcoming=S.mode==='train'?pick(null):null;buildSong();session={hit:0,tot:0};updScore();
@@ -467,18 +469,26 @@ function frame(){
 // ---------- Mikrofon & Erkennung ----------
 let mic=null,an=null,fbuf=null,tbuf=null,smooth=new Array(12).fill(0),learning=null;
 async function micOn(){
- initAudio();await ctx.resume();
+ // iOS: Audio-Sitzung auf gleichzeitiges Abspielen und Aufnehmen stellen, sonst verstummt die Wiedergabe
+ try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
  try{
   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  // Danach den Audio-Kontext neu aufbauen: Safari schaltet einen vorher erstellten Kontext beim Mikrofon-Start oft stumm
+  const was=playing;if(was)stop();
+  if(ctx){try{await ctx.close()}catch(e){}ctx=null}
+  hits.length=0;initAudio();await ctx.resume();
   const src=ctx.createMediaStreamSource(st);an=ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;src.connect(an);
   fbuf=new Float32Array(an.frequencyBinCount);tbuf=new Float32Array(an.fftSize);mic=st;
+  st.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(mic===st)micOff()}));
   $('micBtn').textContent='Mikrofon aus';toast('Mikrofon an. Tipp: mit Kopfhörern klappt die Erkennung am besten.');
+  if(was)start();
  }catch(e){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
   toast(window.top!==window?'Mikrofon ist in dieser Vorschau gesperrt. Öffne die App über ihre eigene Adresse, dann geht es.':'Kein Zugriff aufs Mikrofon. In den Safari-Einstellungen für diese Seite erlauben.');
  }
  renderLib();
 }
-function micOff(){mic&&mic.getTracks().forEach(t=>t.stop());mic=null;$('micBtn').textContent='Mikrofon an';$('lvl').style.width='0';$('hear').textContent='Höre: –';renderLib()}
+function micOff(){mic&&mic.getTracks().forEach(t=>t.stop());mic=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});$('micBtn').textContent='Mikrofon an';$('lvl').style.width='0';$('hear').textContent='Höre: –';renderLib()}
 function chroma(){
  an.getFloatFrequencyData(fbuf);
  const sr=ctx.sampleRate,bw=sr/an.fftSize,v=new Array(12).fill(0);
