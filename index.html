@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gitarren-Übungsraum</title>
-<meta name="claude:search" content="Gitarren-Übungs-App mit synthetischem Schlagzeug als Metronom-Ersatz, einstellbarem Tempo, Taktart, Grooves und Fills. Zeigt zufällige Akkorde auf einem wählbaren Schlag, mit Griffbildern, und kann per Mikrofon prüfen, ob der Akkord richtig gespielt wurde. Dunkle Oberfläche wie ein Palisander-Griffbrett, gebaut fürs Tablet.">
+<meta name="claude:search" content="Gitarren-Übungs-App mit synthetischem Schlagzeug als Metronom-Ersatz und zuschaltbarer Zählhilfe, einstellbarem Tempo, Taktart, Grooves und Fills. Zeigt zufällige Akkorde auf einem wählbaren Schlag, mit Griffbildern, und kann per Mikrofon prüfen, ob der Akkord richtig gespielt wurde. Dunkle Oberfläche wie ein Palisander-Griffbrett, gebaut fürs Tablet.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -51,6 +51,12 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 #chord.small{font-size:clamp(40px,6vw,64px);color:#d7c4ab}
 #dia svg{width:clamp(110px,15vw,160px);height:auto;display:block}
 #next{font:500 22px "Barlow Condensed",sans-serif;color:#d7c4ab;min-height:30px;text-align:center}
+#count{position:absolute;left:18px;bottom:64px;font:700 clamp(64px,9vw,120px)/1 "Barlow Condensed",sans-serif;color:#f4ece066;pointer-events:none}
+#count.one{color:var(--acc)}
+.stage.p1{animation:p1 .35s ease-out}.stage.pn{animation:pn .25s ease-out}
+@keyframes p1{0%{box-shadow:inset 0 0 0 6px var(--acc),inset 0 0 80px #ff7a5966}100%{box-shadow:inset 0 0 0 0 transparent}}
+@keyframes pn{0%{box-shadow:inset 0 0 0 3px #f4ece099}100%{box-shadow:inset 0 0 0 0 transparent}}
+.beats i.one.on{transform:scale(1.25)}.beats i.on{transform:scale(1.12)}.beats i{transition:transform .08s,background .06s}
 #flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
 #flash.show{animation:fl .9s ease-out}
 @keyframes fl{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0}}
@@ -100,7 +106,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
 .info p,.info li{max-width:70ch}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:90vw;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
-@media(prefers-reduced-motion:reduce){#flash.show{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.stage.p1,.stage.pn{animation:none}#flash.show{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -117,6 +123,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
  <div class="grid">
   <div class="card stage">
    <div class="fret"></div><div class="strings"></div>
+   <div id="count" aria-hidden="true"></div>
    <div class="st-top"><span id="status">Bereit. Tippe auf Start.</span><span id="score"></span></div>
    <div class="st-mid"><div id="chord" class="small">Los geht’s</div><div id="dia"></div></div>
    <div id="next"></div>
@@ -154,6 +161,9 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
     <label class="sw">Nächsten Akkord vorher zeigen<input type="checkbox" id="preview"></label>
     <div><p class="lbl">Strenge der Erkennung</p><input type="range" id="strict" min="0.6" max="0.94" step="0.01" aria-label="Strenge"><p class="note">Links: verzeiht mehr. Rechts: nur saubere Griffe zählen.</p></div>
    </div>
+   <div><p class="lbl">Zählhilfe (heller Ton auf der 1, tiefer auf 2, 3, 4)</p><div class="seg" id="click"></div></div>
+   <label class="sw">Bassdrum immer auf der 1<input type="checkbox" id="accent"></label>
+   <label class="sw">Große Schlagzahl anzeigen<input type="checkbox" id="bigcount"></label>
    <label class="sw">Einzählen (ein Takt Sticks)<input type="checkbox" id="countin"></label>
   </div>
  </div>
@@ -226,7 +236,7 @@ function pattern(g,m){
 
 // ---------- Speicher ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78},LS.get('gu.settings',{}));
+const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true},LS.get('gu.settings',{}));
 const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{}},LS.get('gu.chords',{}));
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 
@@ -288,6 +298,7 @@ const DR={
  o(t,v){nz(t,.35,env(t,v*.28,.32),'highpass',7000)},
  t(t,v,f){tone(t,.4,env(t,v*.9,.35),'sine',f*1.6,f,.18);loud(t)},
  c(t,v){nz(t,1.7,env(t,v*.38,1.6),'highpass',4200);loud(t)},
+ bell(t,one,v){tone(t,.12,env(t,v*(one?.9:.55),one?.11:.07),'sine',one?1760:1046,one?1750:1040,.02);tone(t,.08,env(t,v*(one?.35:.2),.05),'triangle',one?3520:2093,one?3500:2080,.02)},
  stick(t,a){tone(t,.05,env(t,a?.7:.45,.04),'triangle',a?2500:1900,a?2300:1700,.03)}
 };
 const hum=v=>v*(.9+Math.random()*.16);
@@ -311,6 +322,7 @@ function schedule(t){
  const {spb,p}=cfg,soft=(GROOVES[S.groove].soft ? .7 : 1);
  if(step%spb===0)queue.push({t,type:'beat',beat:step/spb,bar});
  if(bar<0){if(step%spb===0)DR.stick(t,step===0);return}
+ if(step%spb===0&&S.click!=='off')DR.bell(t,step===0,S.click==='loud'?1:.55);
  if(S.mode==='train'&&step===(Math.min(S.cbeat,cfg.b)-1)*spb&&bar%S.cevery===0)queue.push({t,type:'chord'});
  if(step===0&&cfg.crash){DR.c(t,.9);DR.k(t,1)}
  if(cfg.fill&&step>=cfg.fs){
@@ -324,6 +336,7 @@ function schedule(t){
  const ch=(s)=>s&&s[step]&&s[step]!=='.'?s[step]:null;
  let x;
  if(!(step===0&&cfg.crash)&&(x=ch(p.k)))DR.k(t,hum(.95*soft));
+ if(S.accent&&step===0&&!cfg.crash&&!ch(p.k))DR.k(t,1);
  if(x=ch(p.s))DR[x==='r'?'r':'s'](t,hum((x==='g'?.22:x==='X'?1:.85)*soft));
  if(x=ch(p.o))DR.o(t,hum(.7*soft));
  else if(!(step===0&&cfg.crash)&&(x=ch(p.h)))DR.h(t,hum((x==='X'?.9:.55)*soft));
@@ -348,7 +361,7 @@ function stop(){
  playing=false;clearInterval(timer);queue=[];
 win=null; current=null;
  $('play').textContent='Start';$('play').classList.remove('on');$('status').textContent='Pausiert';
- document.querySelectorAll('.beats i').forEach(e=>e.classList.remove('on'));
+ document.querySelectorAll('.beats i').forEach(e=>e.classList.remove('on'));$('count').textContent='';
  try{wake&&wake.release()}catch(e){}wake=null;
 }
 
@@ -368,6 +381,11 @@ function flash(ok){
  f.innerHTML=ok?'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#2fc77a"/><path d="M28 52l15 15 30-33" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
  :'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff4d4d"/><path d="M33 33l34 34M67 33L33 67" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>';
  f.classList.remove('show');void f.offsetWidth;f.classList.add('show');
+}
+function pulse(b){
+ const st=document.querySelector('.stage'),c=$('count');
+ st.classList.remove('p1','pn');void st.offsetWidth;st.classList.add(b===0?'p1':'pn');
+ c.textContent=S.bigcount?String(b+1):'';c.classList.toggle('one',b===0);
 }
 function updScore(){$('score').textContent=session.tot?`Treffer ${session.hit} / ${session.tot}`:''}
 function finish(ok,silent){
@@ -390,6 +408,7 @@ function frame(){
    const e=queue.shift();
    if(e.type==='beat'){
     const els=$('beats').children;for(let i=0;i<els.length;i++)els[i].classList.toggle('on',i===e.beat);
+    pulse(e.beat);
     if(e.bar<0)showChord(null,String(e.beat+1));
     else if(e.bar===0&&e.beat===0){$('status').textContent='Läuft';if(S.mode!=='train')showChord(null,'Spiel einfach mit')}
    }else onChord();
@@ -473,6 +492,9 @@ document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>
 let taps=[];$('tap').addEventListener('click',()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>1){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);setBpm(60000/d)}if(taps.length>5)taps.shift()});
 $('vol').value=S.vol;$('vol').addEventListener('input',e=>{S.vol=Number(e.target.value);if(master)master.gain.value=S.vol;saveS()});
 $('preview').checked=S.preview;$('preview').addEventListener('change',e=>{S.preview=e.target.checked;saveS();if(current)showChord(current)});
+seg('click',()=>['off','soft','loud'],'click',v=>({off:'Aus',soft:'Leise',loud:'Deutlich'})[v]);
+$('accent').checked=S.accent;$('accent').addEventListener('change',e=>{S.accent=e.target.checked;saveS()});
+$('bigcount').checked=S.bigcount;$('bigcount').addEventListener('change',e=>{S.bigcount=e.target.checked;saveS();if(!S.bigcount)$('count').textContent=''});
 $('countin').checked=S.countin;$('countin').addEventListener('change',e=>{S.countin=e.target.checked;saveS()});
 $('strict').value=S.strict;$('strict').addEventListener('input',e=>{S.strict=Number(e.target.value);saveS()});
 $('play').addEventListener('click',()=>playing?stop():start());
