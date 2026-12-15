@@ -69,7 +69,14 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 .songs b{display:block;font-weight:600}.songs span{font-size:14px;color:var(--mute)}
 #hint{position:relative;text-align:center;color:#fff;font-size:18px;font-weight:600;line-height:1.35;margin:6px 12px;padding:10px 14px;border-radius:12px;background:#ff4d4d38;border:1px solid #ff8a8066}
 #hint:empty{display:none}
-.errs{display:grid;gap:10px;max-height:560px;overflow:auto}
+.evs{display:grid;gap:6px}
+.evrow{display:grid;grid-template-columns:3.6em minmax(0,1fr) 6.5em 1.2em;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:48px;background:none}
+.evrow b{font:600 24px "Barlow Condensed",sans-serif}.evrow small{color:var(--mute);display:block;font-size:13px}
+.evbar{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}.evbar i{display:block;height:100%}
+.evrow.g .evbar i,.bar.g b{background:#2fc77a}.evrow.r .evbar i,.bar.r b{background:#ff4d4d}
+.evrow.g{border-color:#2fc77a66}.evrow.r{border-color:#ff4d4d66}
+.evd{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:8px 4px 14px}
+.evd .edia svg{width:120px}.evl{margin:0 0 8px;padding-left:1.2em;font-size:16px}.evl li{margin:3px 0}.evtip{font-size:16px}
 .err{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:10px}
 .err b{font:600 24px "Barlow Condensed",sans-serif}.err small{color:var(--mute)}.err p{margin:4px 0 8px;font-size:16px}
 .edia svg{width:96px;height:auto}
@@ -256,7 +263,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    <li><b>Einmal jeden Akkord einspielen</b> (Reiter Akkorde). Danach vergleicht die App mit deinem eigenen Klang statt nur mit der Theorie.</li>
    <li><b>Kräftig und ganz anschlagen.</b> Einzelne Saiten oder abgedämpfte Griffe werden schlechter erkannt. Ein Akkord gilt als richtig, sobald er kurz stabil klingt, bevor der nächste kommt.</li>
    <li><b>Ähnliche Akkorde</b> wie Em und G oder Am und C teilen sich zwei von drei Tönen. Die App achtet deshalb besonders auf den tiefsten Ton (bei C das C auf der A-Saite, bei Am die leere A-Saite). Wenn sie trotzdem verwechselt werden: beide einspielen.</li>
-   <li><b>Was war falsch?</b> Unter der Bühne stehen deine letzten Fehler mit Griffbild: rot gestrichelt = Ton fehlte, gelb = da klang vermutlich etwas Falsches. Das Mikrofon hört Töne, keine Finger. Im vollen Akkord ist die Saite darum oft nur eine Vermutung.</li>
+   <li><b>Auswertung je Akkord</b> unter der Bühne: grün ab 75 % richtig, rot darunter. Antippen zeigt die häufigsten Fehler dieses Akkords mit Griffbild (rot gestrichelt = Ton fehlte, gelb = da klang vermutlich etwas Falsches). Das Mikrofon hört Töne, keine Finger. Im vollen Akkord ist die Saite darum oft nur eine Vermutung.</li>
    <li><b>Saite für Saite prüfen</b> ist der sichere Weg: Akkord greifen, dann jede Saite einzeln anschlagen (von der dünnen hohen e-Saite zur dicken tiefen E). Bei jeder Saite sagt die App: richtig, gedämpft, leer statt gedrückt oder falscher Bund.</li>
    <li><b>Aufs iPad holen:</b> in Safari öffnen, Teilen-Symbol, „Zum Home-Bildschirm“. Dann startet die App wie jede andere.</li>
   </ul>
@@ -268,6 +275,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    <li><b>Langsam:</b> 60–70 BPM, Shaker an. Erst wenn alles locker läuft, Tempo in 5er-Schritten erhöhen.</li>
    <li><b>Beim Wechsel schummeln ist erlaubt:</b> Der letzte Aufschlag vor dem neuen Akkord darf leer klingen. So hast du Zeit zum Umgreifen.</li>
   </ul>
+  <p class="note" id="techinfo"></p>
  </div>
 </section>
 </main>
@@ -321,11 +329,11 @@ function pattern(g,m){
 // ---------- Speicher ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4},LS.get('gu.settings',{}));
-const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},progs:[],errlog:[]},LS.get('gu.chords',{}));
+const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[]},LS.get('gu.chords',{}));
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 // Erkennung v3 misst anders (Halbtöne mit Oktavlage): alte eingespielte Klangbilder passen nicht mehr und werden verworfen
 if(C.lver!==3){C.learned={};C.lver=3;saveC()}
-if(!Array.isArray(C.errlog))C.errlog=[];
+delete C.errlog;if(!C.hintx||typeof C.hintx!=='object')C.hintx={};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -349,7 +357,7 @@ function semiSpec(fb,sr,N){
  const fl=mx-50,pk=[];
  for(let i=lo;i<hi;i++){
   const a=fb[i];if(a<fl||a<=fb[i-1]||a<fb[i+1])continue;
-  const p=.5*(fb[i-1]-fb[i+1])/(fb[i-1]-2*a+fb[i+1]||1);
+  let p=.5*(fb[i-1]-fb[i+1])/(fb[i-1]-2*a+fb[i+1]||1);if(!isFinite(p)||Math.abs(p)>1)p=0;
   pk.push([69+12*Math.log2((i+p)*bw/440),(a-fl)/50]);
  }
  // Stimmung der Gitarre schätzen: ist sie insgesamt etwas zu hoch/tief, wird das ausgeglichen
@@ -383,6 +391,9 @@ function cosv(a,b){let s=0,x=0,y=0;for(let i=0;i<a.length;i++){s+=a[i]*b[i];x+=a
 // Das Mikrofon hört nur Töne, keine Finger. Deshalb sind Aussagen über Finger immer „vermutlich“.
 const SNAME=['tiefe E','A','D','G','H','hohe e'];
 function sLab(i){return `${6-i}. Saite (${SNAME[i]})`}
+// Richtungshinweise: „oben“ = zur dicken Saite hin (so wie man die Gitarre hält)
+function sDir(from,to){return to<from?'eine Saite weiter nach oben, zur dickeren Saite hin':'eine Saite weiter nach unten, zur dünneren Saite hin'}
+function fDir(from,to){const d=Math.abs(to-from);return `${d===1?'einen Bund':d+' Bünde'} weiter ${to>from?'Richtung Gitarrenkörper':'Richtung Kopf (zu den Wirbeln)'}`}
 function diagnoseV(v,fr){
  const f=parseFrets(fr),mx=vmax(v);if(!f||mx<=0)return null;
  const e=expectOf(fr),notes=f.map((x,i)=>x<0?null:OPEN[i]+x),probs=[],used=new Set(),done=new Set();
@@ -393,25 +404,25 @@ function diagnoseV(v,fr){
  for(let s=0;s<6;s++){const fs=f[s];if(fs<=0)continue;
   for(const s2 of [s+1,s-1]){if(s2<0||s2>5||f[s2]===fs)continue;const m=OPEN[s2]+fs;
    if(has(m)&&(has(OPEN[s])||notePresence(v,notes[s],mx)<.3)){take(m);take(OPEN[s]);done.add(s);done.add(s2);
-    probs.push({t:`Der Finger für die ${sLab(s)} im ${fs}. Bund liegt vermutlich auf der ${sLab(s2)}.`,k:`${6-s2}. statt ${6-s}. Saite`,marks:[{s,f:fs,c:'miss'},{s:s2,f:fs,c:'wrong'}]});break}}}
+    probs.push({t:`Der Finger für die ${sLab(s)} im ${fs}. Bund liegt vermutlich auf der ${sLab(s2)}. Also ${sDir(s2,s)}.`,k:`Finger auf ${6-s2}. statt ${6-s}. Saite (${fs}. Bund)`,marks:[{s,f:fs,c:'miss'},{s:s2,f:fs,c:'wrong'}]});break}}}
  // 2) Falscher Bund auf der richtigen Saite
  for(let s=0;s<6;s++){const fs=f[s];if(fs<=0||done.has(s))continue;
   for(const d of [1,-1,2,-2]){const g=fs+d,m=OPEN[s]+g;if(g<1||!has(m))continue;take(m);done.add(s);
-   probs.push({t:`${sLab(s)}: Finger vermutlich im ${g}. statt im ${fs}. Bund.`,k:`${6-s}. Saite Bund ${g} statt ${fs}`,marks:[{s,f:fs,c:'miss'},{s,f:g,c:'wrong'}]});break}}
+   probs.push({t:`${sLab(s)}: Finger vermutlich im ${g}. statt im ${fs}. Bund. Also ${fDir(g,fs)}.`,k:`${6-s}. Saite: ${g}. statt ${fs}. Bund`,marks:[{s,f:fs,c:'miss'},{s,f:g,c:'wrong'}]});break}}
  // 3) Gegriffene Saite klingt leer (Finger drückt nicht) / x-Saite klingt mit
  for(let s=0;s<6;s++){if(done.has(s)||!has(OPEN[s]))continue;take(OPEN[s]);done.add(s);
-  probs.push(f[s]>0?{t:`${sLab(s)} klingt leer statt im ${f[s]}. Bund: Finger fester drücken, nah ans Bundstäbchen.`,k:`${6-s}. Saite nicht gedrückt`,marks:[{s,f:f[s],c:'miss'}]}
-   :{t:`Die ${sLab(s)} soll nicht mitklingen. Beim Anschlag auslassen oder leicht abdämpfen.`,k:`${6-s}. Saite zu viel`,marks:[{s,f:0,c:'wrong'}]})}
+  probs.push(f[s]>0?{t:`${sLab(s)} klingt leer statt im ${f[s]}. Bund: Finger fester drücken, nah ans Bundstäbchen.`,k:`${6-s}. Saite klingt leer (nicht fest gedrückt)`,marks:[{s,f:f[s],c:'miss'}]}
+   :{t:`Die ${sLab(s)} soll nicht mitklingen. Beim Anschlag auslassen oder leicht abdämpfen.`,k:`${6-s}. Saite klingt mit (soll still sein)`,marks:[{s,f:0,c:'wrong'}]})}
  // 4) Saite fehlt ganz (nur prüfbar, wenn ihr Ton nicht auch von einer anderen Saite kommt)
  notes.forEach((n,i)=>{if(n==null||done.has(i))return;
   if(notes.some((o,j)=>j!==i&&o!=null&&(o===n||n-o===12||n-o===19||n-o===24)))return;
   if(notePresence(v,n,mx)<.3){done.add(i);const fs=f[i];
-   probs.push({t:`${sLab(i)} klingt nicht.${fs>0?` Finger im ${fs}. Bund steil aufsetzen, nah am Bundstäbchen.`:' Berührt ein Finger sie? Finger steiler stellen.'}`,k:`${6-i}. Saite fehlt`,marks:[{s:i,f:fs,c:'miss'}]})}});
+   probs.push({t:`${sLab(i)} klingt nicht.${fs>0?` Finger im ${fs}. Bund steil aufsetzen, nah am Bundstäbchen.`:' Berührt ein Finger sie? Finger steiler stellen.'}`,k:`${6-i}. Saite klingt nicht`,marks:[{s:i,f:fs,c:'miss'}]})}});
  // 5) Übrige fremde Töne
  for(const m of ex){if(used.has(m))continue;take(m);
   let b=null,bd=99;for(let i=0;i<6;i++){const g=m-OPEN[i];if(g<0||g>5)continue;const d=Math.min(...f.map((x,q)=>x>0?Math.abs(x-g)+Math.abs(q-i):9));if(d<bd){bd=d;b=[i,g]}}
   const nm=DNAME[((m%12)+12)%12];
-  probs.push(b&&bd<=2?{t:`Fremder Ton ${nm}: vermutlich ${sLab(b[0])}${b[1]?' im '+b[1]+'. Bund':' leer'}. Griff mit dem Bild vergleichen.`,k:`${nm} zu viel`,marks:[{s:b[0],f:b[1],c:'wrong'}]}:{t:`Fremder Ton ${nm}. Griff mit dem Bild vergleichen.`,k:`${nm} zu viel`,marks:[]});
+  probs.push(b&&bd<=2?{t:`Fremder Ton ${nm}: vermutlich ${sLab(b[0])}${b[1]?' im '+b[1]+'. Bund':' leer'}. Griff mit dem Bild vergleichen.`,k:`fremder Ton ${nm}`,marks:[{s:b[0],f:b[1],c:'wrong'}]}:{t:`Fremder Ton ${nm}. Griff mit dem Bild vergleichen.`,k:`fremder Ton ${nm}`,marks:[]});
  }
  return probs.length?probs.slice(0,2):null;
 }
@@ -419,7 +430,10 @@ const DNAME=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
 // Einzelsaiten-Check: eine Saite angeschlagen -> welcher Ton klingt, welcher Bund wäre das?
 // Grundton per Obertonsumme: ein Ton zählt, wenn er selbst klingt und seine Obertöne dazu passen
 function heardNote(v,lo,hi){const mx=vmax(v);if(mx<=0)return null;const g=m=>{const k=m-RLO;return k>=0&&k<RN?v[k]:0};let b=null,bs=0;
- for(let m=lo;m<=hi;m++){if(g(m)<.2*mx)continue;const sal=g(m)+.8*g(m+12)+.6*g(m+19)+.5*g(m+24)+.4*g(m+28);if(sal>bs*1.05){bs=sal;b=m}}return b}
+ const sal=m=>g(m)+.8*g(m+12)+.6*g(m+19)+.5*g(m+24)+.4*g(m+28);
+ for(let m=lo;m<=hi;m++){if(g(m)<.2*mx)continue;const x=sal(m);if(x>bs*1.05){bs=x;b=m}}
+ // Oktavfehler vermeiden: klingt eine Oktave tiefer auch ein echter Grundton, ist meist der tiefere gemeint
+ while(b!=null&&b-12>=lo&&g(b-12)>=.15*mx&&sal(b-12)>=.6*sal(b))b-=12;return b}
 function judgeString(v,s,fs){
  const n=OPEN[s]+fs,p=heardNote(v,OPEN[s]-1,OPEN[s]+12);if(p==null)return{ok:false,c:'none'};
  if(p===n||p===n+12)return{ok:true,c:'ok'};
@@ -431,7 +445,7 @@ function judgeString(v,s,fs){
 }
 // Beim Saite-für-Saite-Prüfen klingt die vorige Saite oft noch nach: nur Töne werten, die neu dazugekommen sind
 function judgePluck(on,pre,s,fs){
- const mp=vmax(pre),v=on.map((x,k)=>pre&&mp>0&&pre[k]>=.5*mp&&x<=pre[k]/mp*vmax(on)+.15?0:x);
+ const mp=pre?vmax(pre):0,v=on.map((x,k)=>pre&&mp>0&&pre[k]>=.5*mp&&x<=pre[k]/mp*vmax(on)+.15?0:x);
  if(vmax(v)<.25*vmax(on)||vmax(v)<=0)return{ok:false,c:'none'};
  return judgeString(v,s,fs);
 }
@@ -608,11 +622,12 @@ function finish(ok,silent){
  if(win.prev){const k=win.prev+'>'+n;C.tacc[k]=accOf(C.tacc,k)*.75+v*.25}
  const ps=session.per[n]||[0,0];ps[1]++;if(ok)ps[0]++;session.per[n]=ps;
  session.tot++;if(ok)session.hit++;session.last=Date.now();updScore();
- if(!ok){const h=diagnose(win);if(h){showHint(`${n}: ${h.t}`);if(h.k){const hm=C.hints[n]||(C.hints[n]={});hm[h.k]=(hm[h.k]||0)+1}
-  const c=chordByName(n);C.errlog.unshift({t:Date.now(),n,f:c?c.f:'',m:h.marks||[],x:h.t});C.errlog.length=Math.min(C.errlog.length,40);renderErrs()}}
+ if(!ok){const h=diagnose(win);if(h)addHint(n,h.k,h.t,h.marks);renderErrs()}
  saveC();renderStats();
  if(!silent){flash(ok);if(!ok)$('chord').classList.add('bad')}
 }
+// Fehler werden gesammelt (nicht jedes Mal angezeigt): pro Akkord Zähler, letzter Hinweistext und Griffbild-Markierung
+function addHint(n,k,t,marks){if(!k)return;const hm=C.hints[n]||(C.hints[n]={});hm[k]=(hm[k]||0)+1;const hx=C.hintx[n]||(C.hintx[n]={});hx[k]={t,m:marks||[]}}
 function showHint(t){const el=$('hint');el.textContent=t;clearTimeout(showHint.t);showHint.t=setTimeout(()=>{el.textContent=''},12000)}
 function diagnose(w){
  if(!w.k||w.k<3)return{t:'Nichts gehört. Kräftiger anschlagen oder Mikrofon-Empfindlichkeit höher stellen.',k:'nichts gehört',marks:[]};
@@ -621,19 +636,31 @@ function diagnose(w){
  if(other&&w.prev&&other===w.prev&&other!==w.n)return{t:`Es klang noch nach ${other}: Der Wechsel kam zu spät. Tipp: schon auf dem letzten Schlag davor umgreifen.`,k:'Wechsel zu spät',marks:[]};
  if(other&&other!==w.n&&w.heard[other]>=.5*w.k){const o=chordByName(other),a=parseFrets(c.f),b=o?parseFrets(o.f):null,m=[];
   if(b)a.forEach((x,i)=>{if(x===b[i])return;if(x>=0)m.push({s:i,f:x,c:'miss'});if(b[i]>=0)m.push({s:i,f:b[i],c:'wrong'})});
-  return{t:`Das klang wie ${other} statt ${w.n}. Im Bild: gelb = so lagen die Finger vermutlich, rot = da gehören sie hin.`,k:`${other} statt ${w.n}`,marks:m}}
+  return{t:`Das klang wie ${other} statt ${w.n}. Im Bild: gelb = so lagen die Finger vermutlich, rot = da gehören sie hin.`,k:`${other} gegriffen statt ${w.n}`,marks:m}}
  const pr=diagnoseV(w.sum.map(x=>x/w.k),c.f);
  if(pr)return{t:pr.map(p=>p.t).join(' '),k:pr[0].k,marks:pr.flatMap(p=>p.marks)};
  if(other&&other!==w.n)return{t:`Klang eher nach ${other}. Griff mit dem Bild vergleichen.`,k:`klang wie ${other}`,marks:[]};
  return{t:'Ein Ton war zu leise oder gedämpft. Welche Saite es ist, zeigt dir „Saite für Saite prüfen“ unten.',k:'Saite gedämpft?',marks:[]};
 }
 const hhmm=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+let evOpen=null;
 function renderErrs(){
- const el=$('errs');if(!el)return;const L=C.errlog;
- let h=`<div class="sh"><h2>Was war falsch?</h2>${L.length?'<button class="btn" data-clr="1">Liste leeren</button>':''}</div>`;
- if(!L.length)h+=`<p class="note">Wenn ein Akkord nicht erkannt wird (Mikrofon an), steht er hier mit Griffbild und Hinweis. Du kannst jeden Akkord auch „Saite für Saite prüfen“: Dann sagt dir die App für jede einzelne Saite, ob sie richtig klingt.</p><div class="row">${C.active.map(n=>`<button class="btn" data-chk="${esc(n)}">${esc(n)} prüfen</button>`).join('')}</div>`;
- else h+=`<p class="note">Im Griffbild: <b style="color:#ff4d4d">rot gestrichelt</b> = dieser Ton fehlte, <b style="color:#c99a00">gelb !</b> = da klang vermutlich etwas Falsches. Das Mikrofon hört nur Töne, keine Finger. Deshalb „vermutlich“. Ganz sicher wird es mit „Saite für Saite prüfen“.</p><div class="errs">`
-  +L.slice(0,15).map(e=>`<div class="err"><div class="edia">${diagram(e.f,e.m)}</div><div><b>${esc(e.n)}</b> <small>${hhmm(e.t)} Uhr</small><p>${esc(e.x)}</p><button class="btn" data-chk="${esc(e.n)}">Saite für Saite prüfen</button></div></div>`).join('')+'</div>';
+ const el=$('errs');if(!el)return;
+ const st=n=>C.stats[n]&&C.stats[n][1]>0,q=n=>st(n)?C.stats[n][0]/C.stats[n][1]:1;
+ const names=[...new Set(Object.keys(C.stats).concat(Object.keys(C.hints)))].filter(n=>chordByName(n)&&(st(n)||Object.keys(C.hints[n]||{}).length)).sort((a,b)=>q(a)-q(b));
+ let h=`<div class="sh"><h2>Auswertung je Akkord</h2><span>alle Übungen zusammen</span></div>`;
+ if(!names.length){el.innerHTML=h+`<p class="note">Sobald du mit Mikrofon übst, sammelt die App hier, wie oft jeder Akkord richtig war und was dabei am häufigsten schiefging. Grün: ab 75 % richtig. Rot: darunter.</p><div class="row">${C.active.map(n=>`<button class="btn" data-chk="${esc(n)}">${esc(n)} Saite für Saite prüfen</button>`).join('')}</div>`;return}
+ h+=`<p class="note">Grün: ab 75 % richtig. Rot: darunter. Tippe auf einen Akkord: Dann siehst du seine häufigsten Fehler und kannst ihn Saite für Saite üben.</p><div class="evs">`;
+ for(const n of names){const [hi,t]=C.stats[n]||[0,0],pc=t?Math.round(hi/t*100):null,g=pc!=null&&pc>=75,op=evOpen===n;
+  h+=`<button class="evrow ${pc==null?'':g?'g':'r'}" data-ev="${esc(n)}" aria-expanded="${op}"><b>${esc(n)}</b><span class="evbar"><i style="width:${pc||0}%"></i></span><span>${pc==null?'<small>nur geprüft</small>':`${pc} % <small>${hi} von ${t}</small>`}</span><span class="evx">${op?'▲':'▼'}</span></button>`;
+  if(op){const c=chordByName(n),hm=C.hints[n]||{},top=Object.entries(hm).filter(([k])=>k&&k!=='nichts gehört').sort((a,b)=>b[1]-a[1]).slice(0,4),hx=C.hintx[n]||{};
+   const t0=top[0]&&hx[top[0][0]];
+   h+=`<div class="evd"><div class="edia">${diagram(c.f,t0?t0.m:[])}</div><div>`;
+   if(top.length){h+=`<p class="lbl">Häufigste Fehler bei ${esc(n)}</p><ol class="evl">${top.map(([k,cnt])=>`<li><b>${cnt}×</b> ${esc(k)}</li>`).join('')}</ol>`;
+    if(t0)h+=`<p class="evtip"><b>Tipp zum häufigsten Fehler:</b> ${esc(t0.t)}</p><p class="note">Im Bild: rot gestrichelt = da gehört ein Ton hin, der gefehlt hat. Gelb ! = da klang vermutlich etwas Falsches. Das Mikrofon hört Töne, keine Finger. Ganz sicher wird es beim Üben Saite für Saite.</p>`}
+   else h+=`<p class="note">Noch keine typischen Fehler gesammelt${hm['nichts gehört']?` (${hm['nichts gehört']}× nichts gehört: kräftiger anschlagen oder Mikrofon-Empfindlichkeit höher)`:''}.</p>`;
+   h+=`<button class="btn" data-chk="${esc(n)}">${esc(n)} Saite für Saite üben</button></div></div>`}}
+ h+=`</div><div class="row" style="margin-top:12px"><button class="btn" data-clr="1">Auswertung zurücksetzen</button></div>`;
  el.innerHTML=h;
 }
 function renderStats(){
@@ -647,7 +674,7 @@ function renderStats(){
  const best=rows.filter(r=>r.h>0).slice(0,2),weak=[...rows].sort((x,y)=>x.q-y.q||y.t-x.t).filter(r=>r.q<1&&!best.includes(r)).slice(0,2);
  if(rows.length){
   h+=`<div class="two"><div><p class="lbl">Am besten</p>${best.length?best.map(r=>chip(r,'good')).join(''):'<span class="note">Noch keiner richtig, dranbleiben</span>'}</div><div><p class="lbl">Am schwächsten</p>${weak.length?weak.map(r=>chip(r,'weak')).join(''):'<span class="note">Alles im grünen Bereich</span>'}</div></div>`;
-  h+=`<div class="bars">${rows.map(r=>`<div class="bar"><span>${esc(r.n)}</span><div><b style="width:${Math.round(r.q*100)}%"></b></div><small>${r.h}/${r.t}</small></div>`).join('')}</div>`;
+  h+=`<div class="bars">${rows.map(r=>`<div class="bar ${r.q>=.75?'g':'r'}"><span>${esc(r.n)}</span><div><b style="width:${Math.round(r.q*100)}%"></b></div><small>${r.h}/${r.t}</small></div>`).join('')}</div>`;
  }
  if(lt.length||tr.length)h+=`<p class="note">Langfristig übst du gerade vor allem: ${lt.map(n=>esc(n)+topHint(n)).join(', ')}${tr.length?` · schwierigster Wechsel: ${tr.map(([k])=>esc(k.replace('>',' → '))).join(', ')}`:''}. Diese kommen öfter dran.</p>`;
  h+=`<p class="note">Setzt sich nach 10 Minuten Pause oder beim Neustart der App auf null. Das Langzeit-Gedächtnis bleibt.</p>`;
@@ -661,7 +688,17 @@ function onChord(e){
  showChord(current);
  win=mic?{n:current,prev:prevChord,done:false,since:performance.now(),good:0,sum:new Array(RN).fill(0),k:0,heard:{}}:null;prevChord=current;
 }
+// Die Bildschirm-Schleife plant sich zuerst neu ein: Ein Fehler in der Erkennung darf die Anzeige nie mehr anhalten
+function report(e){try{const m=String(e&&e.message||e).slice(0,160);const L=LS.get('gu.err',[]);L.unshift(new Date().toLocaleString('de-DE')+': '+m);LS.set('gu.err',L.slice(0,5));
+ if(!report.t||Date.now()-report.t>20000){report.t=Date.now();toast('Kleiner Technik-Fehler, die App läuft weiter. Details im Reiter Tipps ganz unten.')}}catch(_){}}
+window.addEventListener('error',e=>report(e.error||e.message));
+if(location.hash==='#dbg')window.__dbg=[];
 function frame(){
+ requestAnimationFrame(frame);
+ try{frameBody()}catch(e){report(e)}
+ if(mic)try{analyse()}catch(e){report(e)}
+}
+function frameBody(){
  if(ctx&&playing){
   const now=ctx.currentTime-(ctx.outputLatency||0)-(ctx.baseLatency||0);
   while(queue.length&&queue[0].t<=now){
@@ -672,11 +709,9 @@ function frame(){
     if(e.bar<0)showChord(null,String(e.beat+1));
     else if(e.bar===0&&e.beat===0){$('status').textContent='Läuft';if(S.mode==='accomp')showChord(null,'Spiel einfach mit')}
    }else if(e.type==='sub'){const els=$('strum').children;for(let i=0;i<els.length;i++)els[i].classList.toggle('on',i===e.sl%els.length)}
-   else onChord(e);
+   else try{onChord(e)}catch(err){report(err)}
   }
  }
- if(mic)analyse();
- requestAnimationFrame(frame);
 }
 
 // ---------- Mikrofon & Erkennung ----------
@@ -741,11 +776,16 @@ async function startCheck(n){
  chk={n,fr:c.f,f,order:[5,4,3,2,1,0].filter(i=>f[i]>=0),idx:0,res:{},phase:'wait',lvl:.01,hist:[],last:0,sum:null,k:0,t0:0,peak:0,base:0,pre:null,msg:''};
  $('chk').hidden=false;renderChk();
 }
+function chkNeighbor(s){const r=chk.res[s],fs=chk.f[s];if(!r||r.c!=='open'||fs<=0)return null;
+ for(const s2 of [s-1,s+1]){const r2=chk.res[s2];if(r2&&r2.c==='fret'&&r2.g===fs)return s2}return null}
 function chkText(s,r,fs){
  if(r.ok)return'klingt richtig';
+ const nb=chkNeighbor(s);if(nb!=null)return`klingt leer, und die ${sLab(nb)} klingt im ${fs}. Bund: Dein Finger für diese Saite liegt auf der ${sLab(nb)}. Setz ihn ${sDir(nb,s)}.`;
+ if(r.c==='fret'&&fs===0){for(const s2 of [s-1,s+1]){if(chk.f[s2]===r.g)return`soll leer klingen, klingt aber wie im ${r.g}. Bund: Der Finger der ${sLab(s2)} liegt vermutlich auf dieser Saite. Setz ihn ${sDir(s,s2)}.`}}
  if(r.c==='dead'||r.c==='none')return fs>0?`klingt gedämpft oder gar nicht. Drückt der Finger im ${fs}. Bund fest genug, mit der Fingerkuppe, nah am Bundstäbchen?`:'klingt gedämpft oder gar nicht. Berührt ein Finger von der Nachbarsaite sie? Finger steiler stellen.';
  if(r.c==='open')return`klingt leer statt im ${fs}. Bund. Liegt der Finger auf einer anderen Saite?`;
- if(r.c==='fret')return fs===0?`soll leer klingen, klingt aber wie im ${r.g}. Bund. Vermutlich liegt der Finger der Nachbarsaite darauf.`:`klingt wie im ${r.g}. Bund statt im ${fs}. Bund.`;
+ if(r.c==='fret'&&Math.abs(r.g-fs)>3)return'Ton passt nicht zum Griff. Saite nochmal einzeln und sauber anschlagen.';
+ if(r.c==='fret')return fs===0?`soll leer klingen, klingt aber wie im ${r.g}. Bund. Vermutlich liegt der Finger der Nachbarsaite darauf.`:`klingt wie im ${r.g}. Bund statt im ${fs}. Bund. Setz den Finger ${fDir(r.g,fs)}.`;
  return'Ton passt zu keinem Bund dieser Saite. Vielleicht eine andere Saite angeschlagen?';
 }
 function chkMarks(){const m=[];for(const s in chk.res){const r=chk.res[s],fs=chk.f[s];if(r.ok)continue;m.push({s:+s,f:fs,c:'miss'});if(r.c==='open'||r.c==='fret')m.push({s:+s,f:r.c==='open'?0:r.g,c:'wrong'})}return m}
@@ -765,15 +805,24 @@ function chkStep(rms){
  const lv=$('live');if(lv)lv.textContent='Prüfe Saite für Saite …';
  an.getFloatFrequencyData(fbuf);const v=semiSpec(fbuf,ctx.sampleRate,an.fftSize);
  if(chk.phase==='wait'){
-  if(rms>.006&&rms>2.2*chk.lvl&&t-chk.last>350){
-   chk.phase='on';chk.t0=t;chk.base=chk.lvl;chk.peak=rms;chk.sum=new Array(RN).fill(0);chk.k=0;
-   chk.pre=chk.lvl>.004&&chk.hist.length?chk.hist.reduce((a,h)=>a.map((x,i)=>x+h[i]/chk.hist.length),new Array(RN).fill(0)):null;return}
-  chk.lvl=chk.lvl*.85+rms*.15;chk.hist.push(v);if(chk.hist.length>6)chk.hist.shift();return}
- const dt=t-chk.t0;if(rms>chk.peak)chk.peak=rms;
- if(dt>70&&dt<450){for(let i=0;i<RN;i++)chk.sum[i]+=v[i];chk.k++}
- if(dt<550)return;
- const ex=rms-.7*chk.base,exP=Math.max(1e-6,chk.peak-.7*chk.base);
- const r=chk.k<3||ex<.12*exP?{ok:false,c:'dead'}:judgePluck(chk.sum.map(x=>x/chk.k),chk.pre,s,chk.f[s]);
+  if(rms>.015&&rms>2.5*chk.lvl&&t-chk.last>350){
+   chk.phase='on';chk.t0=t;chk.base=chk.lvl;chk.peak=0;chk.r0=rms;chk.late=0;chk.sum=new Array(RN).fill(0);chk.k=0;
+   // Nur wenn die vorige Saite noch hörbar nachklingt (nicht bloß Rauschen), deren Töne ausblenden
+   chk.pre=chk.hist.length>=3&&chk.lvl>.15*rms?chk.hist.reduce((a,h)=>a.map((x,i)=>x+h[i]/chk.hist.length),new Array(RN).fill(0)):null;return}
+  chk.lvl=chk.lvl*.85+rms*.15;if(rms>.004){chk.hist.push(v);if(chk.hist.length>6)chk.hist.shift()}else chk.hist=[];return}
+ let dt=t-chk.t0;
+ // Kommt kurz danach ein viel lauterer Anschlag, war der erste nur ein Geräusch: neu ansetzen
+ if(dt<400&&rms>2.5*chk.r0){chk.t0=t;chk.r0=rms;chk.peak=0;chk.sum=new Array(RN).fill(0);chk.k=0;dt=0}
+ if(dt>100&&rms>chk.peak)chk.peak=rms;
+ // Erst ab 180 ms werten: Der Anschlag selbst knackt und klingt kurz nach allen Tönen gleichzeitig
+ if(dt>180&&dt<650){for(let i=0;i<RN;i++)chk.sum[i]+=v[i];chk.k++;chk.late=rms}
+ if(dt<700)return;
+ const ex=(chk.late||0)-.7*chk.base,exP=Math.max(1e-6,chk.peak-.7*chk.base);
+ // Sehr leises Knacken (z. B. Tippen aufs iPad) ignorieren
+ if(chk.peak-.7*chk.base<.008){chk.phase='wait';chk.last=t;chk.lvl=rms;return}
+ // Gedämpfte Saite: nur ein kurzes „Tock“, nach 0,7 s fast nichts mehr
+ const r=chk.k<3||(!chk.pre&&ex<.05*exP)?{ok:false,c:'dead'}:judgePluck(chk.sum.map(x=>x/chk.k),chk.pre,s,chk.f[s]);
+ if(window.__dbg)window.__dbg.push({t0:+(chk.t0/1000).toFixed(2),now:+(t/1000).toFixed(2),r0:chk.r0,peak:chk.peak,base:chk.base,rms,s,fs:chk.f[s],k:chk.k,ex,exP,pre:!!chk.pre,r,avg:chk.sum.map(x=>+(x/chk.k).toFixed(2))});
  chk.res[s]=r;chk.last=t;chk.phase='wait';chk.lvl=rms;chk.hist=[];chk.msg='';
  if(r.ok)chk.idx++;
  if(chk.idx>=chk.order.length)chkDone();
@@ -782,14 +831,22 @@ function chkStep(rms){
 function chkDone(){
  if(chk.logged)return;chk.logged=1;
  const bad=chk.order.filter(s=>chk.res[s]&&!chk.res[s].ok);
- if(bad.length){C.errlog.unshift({t:Date.now(),n:chk.n,f:chk.fr,m:chkMarks(),x:'Saite für Saite: '+bad.map(s=>`${sLab(s)} ${chkText(s,chk.res[s],chk.f[s])}`).join(' ')});C.errlog.length=Math.min(C.errlog.length,40);saveC();renderErrs()}
+ for(const s of bad){const r=chk.res[s],fs=chk.f[s],nb=chkNeighbor(s);let k,m=[{s,f:fs,c:'miss'}];
+  if(nb!=null){k=`Finger auf ${6-nb}. statt ${6-s}. Saite (${fs}. Bund)`;m.push({s:nb,f:fs,c:'wrong'})}
+  else if(r.c==='open'){k=`${6-s}. Saite klingt leer (nicht fest gedrückt)`;m.push({s,f:0,c:'wrong'})}
+  else if(r.c==='fret'){k=fs===0?`${6-s}. Saite: ${r.g}. Bund statt leer`:`${6-s}. Saite: ${r.g}. statt ${fs}. Bund`;m.push({s,f:r.g,c:'wrong'})}
+  else k=`${6-s}. Saite klingt nicht`;
+  addHint(chk.n,k,`${sLab(s)} ${chkText(s,r,fs)}`,m)}
+ if(bad.length){evOpen=chk.n;saveC();renderErrs()}
 }
 $('chk').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!chk)return;const a=b.dataset.c;
  if(a==='close'){chkDone();chk=null;$('chk').hidden=true;return}
  if(a==='again'){startCheck(chk.n);return}
  if(a==='skip'){chk.idx++;chk.phase='wait';if(chk.idx>=chk.order.length)chkDone();renderChk()}});
 $('errs').addEventListener('click',e=>{const c=e.target.closest('[data-chk]');if(c){startCheck(c.dataset.chk);return}
- if(e.target.closest('[data-clr]')){C.errlog=[];saveC();renderErrs()}});
+ const v=e.target.closest('[data-ev]');if(v){evOpen=evOpen===v.dataset.ev?null:v.dataset.ev;renderErrs();return}
+ if(e.target.closest('[data-clr]')){if(!confirmClr()){return}C.stats={};C.hints={};C.hintx={};evOpen=null;saveC();renderErrs();renderLib()}});
+function confirmClr(){const b=$('errs').querySelector('[data-clr]');if(b.dataset.sure){return true}b.dataset.sure=1;b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Auswertung zurücksetzen'}},4000);return false}
 
 // ---------- Bedienelemente ----------
 function seg(id,items,key,fmt,after){
@@ -876,6 +933,7 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
  C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
 
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 6';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 }
 </script>
