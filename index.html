@@ -69,6 +69,7 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 .songs b{display:block;font-weight:600}.songs span{font-size:14px;color:var(--mute)}
 #hint{position:relative;text-align:center;color:#fff;font-size:18px;font-weight:600;line-height:1.35;margin:6px 12px;padding:10px 14px;border-radius:12px;background:#ff4d4d38;border:1px solid #ff8a8066}
 #hint:empty{display:none}
+#hear.ok,#live.ok{color:#5be39a}
 .tim{position:relative;display:grid;grid-template-columns:auto minmax(80px,1fr) auto;gap:10px;align-items:center;color:#d7c4ab;font-size:15px;padding:2px 16px}
 .tim .tt{position:relative;height:12px;border-radius:6px;background:#ffffff1c}.tim .tt i{position:absolute;left:33.3%;width:33.4%;top:0;bottom:0;background:#2fc77a40;border-radius:6px}
 .tim .tt b{position:absolute;top:-4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:transparent;left:50%;transition:left .15s}.tim .tt b.ok{background:#2fc77a}.tim .tt b.off{background:#ffb020}
@@ -234,7 +235,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
      <div><p class="lbl">Wechsel alle</p><div class="seg" id="cevery"></div></div>
     </div>
     <label class="sw">Nächsten Akkord vorher zeigen<input type="checkbox" id="preview"></label>
-    <div><p class="lbl">Strenge der Erkennung</p><input type="range" id="strict" min="0.6" max="0.94" step="0.01" aria-label="Strenge"><p class="note">Links: verzeiht mehr. Rechts: nur saubere Griffe zählen.</p></div>
+    <div><p class="lbl">Strenge der Erkennung: zählt ab <b id="strictv">70</b> %</p><input type="range" id="strict" min="0.55" max="0.9" step="0.01" aria-label="Strenge"><p class="note">Der Akkord zählt, wenn „Höre“ unten auf der Bühne mindestens diesen Wert zeigt (dann wird es grün) und klar vor anderen Akkorden liegt. Standard 70 %. Eingespielte Akkorde bekommen eine eigene, passende Schwelle.</p></div>
    </div>
    <div><p class="lbl">Schlagmuster (↓ = abwärts, ↑ = aufwärts schlagen)</p><div class="seg" id="strumSel"></div>
     <label class="sw">Muster als Shaker mithören<input type="checkbox" id="shaker"></label></div>
@@ -360,6 +361,8 @@ const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},a
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 // Erkennung v3 misst anders (Halbtöne mit Oktavlage): alte eingespielte Klangbilder passen nicht mehr und werden verworfen
 if(C.lver!==3){C.learned={};C.lver=3;saveC()}
+// Version 8: Standard-Schwelle 70 % statt 78 % (echte Gitarren am iPad lagen oft bei 70–78 % und zählten nicht)
+if(S.sv!==8){S.strict=.70;S.sv=8;LS.set('gu.settings',S)}
 delete C.errlog;if(!C.hintx||typeof C.hintx!=='object')C.hintx={};
 
 const $=id=>document.getElementById(id);
@@ -786,6 +789,9 @@ async function micOn(){
  renderLib();
 }
 function micOff(){mic&&mic.getTracks().forEach(t=>t.stop());mic=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});$('micBtn').textContent='Mikrofon an';$('lvl').style.width='0';$('hear').textContent='Höre: –';renderLib()}
+// Schwelle je Akkord: Standard = Regler „Strenge“. Wurde der Akkord eingespielt, kennt die App seinen typischen Wert
+// mit deiner Gitarre und deinem Mikrofon und setzt die Schwelle knapp darunter (nie strenger als der Regler).
+function thrOf(n){const l=C.lscore&&C.lscore[n];return l?Math.max(.55,Math.min(S.strict,l-.07)):S.strict}
 function chordScore(v,c){const f=fitScore(v,c.f),l=C.learned[c.n];return l&&l.length===RN?.6*f+.4*cosv(v,l):f}
 function analyse(){
  an.getFloatTimeDomainData(tbuf);let e=0;const r0=tbuf.length-4096;for(let i=r0;i<tbuf.length;i+=2)e+=tbuf[i]*tbuf[i];
@@ -798,21 +804,27 @@ function analyse(){
  if(rms<.005||bleed){smooth=smooth.map(x=>x*.97);return}
  an.getFloatFrequencyData(fbuf);const c=semiSpec(fbuf,ctx.sampleRate,an.fftSize);smooth=smooth.map((x,i)=>x*.6+c[i]*.4);
  const cand=allChords().filter(x=>C.active.includes(x.n)||C.learned[x.n]||x.n===win?.n);
- let best=null,bs=-1;for(const x of cand){const s=chordScore(smooth,x);if(s>bs){bs=s;best=x.n}}
- const txt=best?`Höre: ${best} (${Math.round(bs*100)} %)`:'Höre: –';$('hear').textContent=txt;
- const lv=$('live');if(lv)lv.textContent=txt;
+ let best=null,bs=-1,b2=0;for(const x of cand){const s=chordScore(smooth,x);if(s>bs){b2=Math.max(b2,bs);bs=s;best=x.n}else if(s>b2)b2=s}
+ // Zählt, wenn der Akkord über seiner Schwelle liegt UND klar vor dem zweitbesten (sonst Verwechslungsgefahr)
+ const th=best?thrOf(best):S.strict,counts=!!best&&bs>=th&&bs-b2>=.03;
+ const txt=best?`Höre: ${best} ${Math.round(bs*100)} % · zählt ab ${Math.round(th*100)} %`:'Höre: –';const he=$('hear');he.textContent=txt;he.classList.toggle('ok',counts);
+ const lv=$('live');if(lv){lv.textContent=txt;lv.classList.toggle('ok',counts)}
+ if(learning&&!learning.done)learning.fr.push(c);
  if(learning&&!learning.done){for(let i=0;i<RN;i++)learning.sum[i]+=c[i];learning.k++}
  if(win&&!win.done&&performance.now()-win.since>250){for(let i=0;i<RN;i++)win.sum[i]+=c[i];win.k++;if(best)win.heard[best]=(win.heard[best]||0)+1}
  if(win&&!win.done&&performance.now()-win.since>150){
-  if(best===win.n&&bs>=S.strict){if(++win.good>=4){finish(true);$('chord').classList.add('ok')}}else win.good=Math.max(0,win.good-1);
+  if(best===win.n&&counts){if(++win.good>=4){finish(true);$('chord').classList.add('ok')}}else win.good=Math.max(0,win.good-1);
  }
 }
 async function learn(n){
  if(!mic){await micOn();if(!mic)return}
- learning={n,sum:new Array(RN).fill(0),k:0,done:false};toast(`Jetzt ${n} kräftig anschlagen …`);
+ learning={n,sum:new Array(RN).fill(0),k:0,done:false,fr:[]};toast(`Jetzt ${n} kräftig anschlagen …`);
  setTimeout(()=>{learning.done=true;
   if(learning.k<10){toast('Zu leise, nichts gelernt. Nochmal probieren.');learning=null;return}
-  C.learned[n]=learning.sum.map(x=>+(x/learning.k).toFixed(3));saveC();toast(`${n} gelernt.`);learning=null;renderLib()},2200);
+  C.learned[n]=learning.sum.map(x=>+(x/learning.k).toFixed(3));
+  const c=chordByName(n),sc=learning.fr.slice(3).map(v=>chordScore(v,c)).sort((a,b)=>a-b),med=sc.length?sc[sc.length>>1]:0;
+  if(!C.lscore)C.lscore={};if(med>0)C.lscore[n]=+med.toFixed(3);
+  saveC();toast(`${n} gelernt. Dein ${n} erreicht ${Math.round(med*100)} %, zählt künftig ab ${Math.round(thrOf(n)*100)} %.`);learning=null;renderLib()},2200);
 }
 
 // ---------- Saite für Saite prüfen ----------
@@ -1014,7 +1026,7 @@ $('progForm').addEventListener('submit',e=>{e.preventDefault();
  const id='p'+Date.now();C.progs.push({id,n:$('progName').value.trim()||out.join(' '),c:out});S.prog=id;saveC();saveS();
  $('progIn').value='';$('progName').value='';drawProgs();buildSong();toast('Folge gespeichert und ausgewählt.')});
 $('countin').checked=S.countin;$('countin').addEventListener('change',e=>{S.countin=e.target.checked;saveS()});
-$('strict').value=S.strict;$('strict').addEventListener('input',e=>{S.strict=Number(e.target.value);saveS()});
+$('strict').value=S.strict;$('strictv').textContent=Math.round(S.strict*100);$('strict').addEventListener('input',e=>{S.strict=Number(e.target.value);$('strictv').textContent=Math.round(S.strict*100);saveS()});
 $('play').addEventListener('click',()=>playing?stop():start());
 $('micBtn').addEventListener('click',()=>mic?micOff():micOn());
 $('tmic').addEventListener('click',async()=>{if(!mic)await micOn();drawTune()});
@@ -1028,7 +1040,7 @@ function renderLib(){
  $('lib').innerHTML=allChords().map(c=>{const a=C.active.includes(c.n),st=C.stats[c.n];
   return `<div class="cc ${a?'act':''}" data-n="${esc(c.n)}" role="button" tabindex="0" aria-pressed="${a}">
   <h3>${esc(c.n)}</h3>${diagram(c.f)}
-  <div class="meta">${a?'Im Training':'Nicht im Training'}${C.learned[c.n]?' · eingespielt':''}${st?` · ${st[0]}/${st[1]} richtig`:''}</div>
+  <div class="meta">${a?'Im Training':'Nicht im Training'}${C.learned[c.n]?` · eingespielt${C.lscore&&C.lscore[c.n]?`, zählt ab ${Math.round(thrOf(c.n)*100)} %`:''}`:''}${st?` · ${st[0]}/${st[1]} richtig`:''}</div>
   <div class="row"><button class="btn" data-chk="${esc(c.n)}">Prüfen</button><button class="btn" data-learn="${esc(c.n)}">Einspielen</button>${c.b?'':`<button class="btn" data-del="${esc(c.n)}">Löschen</button>`}</div></div>`}).join('');
  if(!mic)$('live').textContent='Mikro aus';
 }
@@ -1047,7 +1059,7 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
  C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
 
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 7';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 8';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 }
 </script>
