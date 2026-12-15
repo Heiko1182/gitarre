@@ -69,7 +69,18 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 .songs b{display:block;font-weight:600}.songs span{font-size:14px;color:var(--mute)}
 #hint{position:relative;text-align:center;color:#fff;font-size:18px;font-weight:600;line-height:1.35;margin:6px 12px;padding:10px 14px;border-radius:12px;background:#ff4d4d38;border:1px solid #ff8a8066}
 #hint:empty{display:none}
+.tim{position:relative;display:grid;grid-template-columns:auto minmax(80px,1fr) auto;gap:10px;align-items:center;color:#d7c4ab;font-size:15px;padding:2px 16px}
+.tim .tt{position:relative;height:12px;border-radius:6px;background:#ffffff1c}.tim .tt i{position:absolute;left:33.3%;width:33.4%;top:0;bottom:0;background:#2fc77a40;border-radius:6px}
+.tim .tt b{position:absolute;top:-4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:transparent;left:50%;transition:left .15s}.tim .tt b.ok{background:#2fc77a}.tim .tt b.off{background:#ffb020}
+.tuner h2{font:600 28px/1.1 "Barlow Condensed",sans-serif}
+#tnote{font:700 clamp(110px,18vw,200px)/1 "Barlow Condensed",sans-serif;text-align:center;margin:10px 0}
+.ttrack{position:relative;height:56px;margin:0 6% 6px;border-radius:12px;background:var(--chip)}
+.ttrack .tz{position:absolute;left:45%;width:10%;top:0;bottom:0;background:#2fc77a40}.ttrack .tc{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink)}
+.ttrack small{position:absolute;bottom:-22px;color:var(--mute);font-size:13px}
+#tneedle{position:absolute;top:-6px;bottom:-6px;width:10px;margin-left:-5px;border-radius:5px;background:var(--mute);left:50%;transition:left .12s}#tneedle.ok{background:#2fc77a}#tneedle.near{background:#ffb020}#tneedle.off{background:#ff4d4d}
+.tinfo{text-align:center;font-size:18px;margin:30px 0 16px;min-height:52px}
 .evs{display:grid;gap:6px}
+.evtim{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:12px;font-size:16px}.evtim.g{border-color:#2fc77a88;background:#2fc77a14}.evtim.r{border-color:#ff4d4d88;background:#ff4d4d12}.evtim .btn{margin-left:auto}
 .evrow{display:grid;grid-template-columns:3.6em minmax(0,1fr) 6.5em 1.2em;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:48px;background:none}
 .evrow b{font:600 24px "Barlow Condensed",sans-serif}.evrow small{color:var(--mute);display:block;font-size:13px}
 .evbar{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}.evbar i{display:block;height:100%}
@@ -160,6 +171,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-v="ueben">Üben</button>
     <button role="tab" aria-selected="false" data-v="akkorde">Akkorde</button>
+    <button role="tab" aria-selected="false" data-v="stimmen">Stimmen</button>
     <button role="tab" aria-selected="false" data-v="info">Tipps</button>
   </nav>
 </header>
@@ -176,6 +188,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    <div id="hint" role="status"></div>
    <div class="beats" id="beats"></div>
    <div class="strum" id="strum"></div>
+   <div class="tim"><span>Takt</span><div class="tt"><i></i><b id="timk"></b></div><span id="timt">Mikrofon an: misst, ob du die 1 triffst</span></div>
    <div class="st-bot">
      <button class="btn" id="micBtn" style="background:#ffffff14;color:#f4ece0;border-color:#ffffff33">Mikrofon an</button>
      <div class="meter" title="Mikrofon-Pegel"><b id="lvl"></b><i></i></div>
@@ -254,6 +267,18 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
  </div>
 </section>
 
+<section class="view" id="v-stimmen" hidden>
+ <div class="card tuner">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Stimmgerät</h2><button class="btn" id="tmic">Mikrofon an</button></div>
+  <div class="seg" id="tstr" style="margin-top:12px"></div>
+  <div id="tnote">–</div>
+  <div class="ttrack"><span class="tz"></span><span class="tc"></span><b id="tneedle"></b><small style="left:0">zu tief</small><small style="right:0">zu hoch</small></div>
+  <p id="tinfo" class="tinfo">Mikrofon an, dann eine Saite anschlagen und klingen lassen.</p>
+  <div class="row"><span class="lbl" style="margin:0">Kammerton A</span><button class="btn" data-a4="-1">−</button><b class="live"><span id="ta4">440</span> Hz</b><button class="btn" data-a4="1">+</button></div>
+  <p class="note">Normal sind 440 Hz. Dein Clip-Stimmgerät nutzt das auch, wenn dort „440“ steht (bei manchen Geräten unter „Calib“). <b>Abgleich einmal machen:</b> Clip-Stimmgerät an, A-Saite anschlagen, bis der Clip genau in der Mitte steht. Dann hier dieselbe Saite anschlagen: Die App sollte „Gestimmt“ zeigen (±5 Cent sind nicht hörbar; 1 Cent = ein Hundertstel Halbton). Zeigt die App mehr als 5 Cent daneben, steht eins der beiden Geräte nicht auf 440.</p>
+ </div>
+</section>
+
 <section class="view info" id="v-info" hidden>
  <div class="card">
   <h2>So holst du das Beste raus</h2>
@@ -264,6 +289,8 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    <li><b>Kräftig und ganz anschlagen.</b> Einzelne Saiten oder abgedämpfte Griffe werden schlechter erkannt. Ein Akkord gilt als richtig, sobald er kurz stabil klingt, bevor der nächste kommt.</li>
    <li><b>Ähnliche Akkorde</b> wie Em und G oder Am und C teilen sich zwei von drei Tönen. Die App achtet deshalb besonders auf den tiefsten Ton (bei C das C auf der A-Saite, bei Am die leere A-Saite). Wenn sie trotzdem verwechselt werden: beide einspielen.</li>
    <li><b>Auswertung je Akkord</b> unter der Bühne: grün ab 75 % richtig, rot darunter. Antippen zeigt die häufigsten Fehler dieses Akkords mit Griffbild (rot gestrichelt = Ton fehlte, gelb = da klang vermutlich etwas Falsches). Das Mikrofon hört Töne, keine Finger. Im vollen Akkord ist die Saite darum oft nur eine Vermutung.</li>
+   <li><b>Takt-Prüfung:</b> Mit Mikrofon misst die App, ob dein Anschlag die 1 trifft (Balken unter dem Schlagmuster: grünes Feld = auf den Punkt, ±50 ms). Einmal „Takt-Prüfung einmessen“ (unten in der Auswertung), weil jedes Gerät eine kleine Verzögerung hat. Mit Kopfhörern misst es am genauesten.</li>
+   <li><b>Stimmen:</b> Reiter „Stimmen“. Kammerton 440 Hz wie beim Clip-Stimmgerät. Vor dem Üben stimmen hilft auch der Akkorderkennung.</li>
    <li><b>Saite für Saite prüfen</b> ist der sichere Weg: Akkord greifen, dann jede Saite einzeln anschlagen (von der dünnen hohen e-Saite zur dicken tiefen E). Bei jeder Saite sagt die App: richtig, gedämpft, leer statt gedrückt oder falscher Bund.</li>
    <li><b>Aufs iPad holen:</b> in Safari öffnen, Teilen-Symbol, „Zum Home-Bildschirm“. Dann startet die App wie jede andere.</li>
   </ul>
@@ -328,8 +355,8 @@ function pattern(g,m){
 
 // ---------- Speicher ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4},LS.get('gu.settings',{}));
-const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[]},LS.get('gu.chords',{}));
+const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,a4:440,lat:0,tstr:-1},LS.get('gu.settings',{}));
+const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],tim:{n:0,ok:0,sum:0}},LS.get('gu.chords',{}));
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 // Erkennung v3 misst anders (Halbtöne mit Oktavlage): alte eingespielte Klangbilder passen nicht mehr und werden verworfen
 if(C.lver!==3){C.learned={};C.lver=3;saveC()}
@@ -449,6 +476,24 @@ function judgePluck(on,pre,s,fs){
  if(vmax(v)<.25*vmax(on)||vmax(v)<=0)return{ok:false,c:'none'};
  return judgeString(v,s,fs);
 }
+// Stimmgerät: Grundfrequenz per YIN (Selbstähnlichkeit der Schwingung), genau auf etwa 1 Cent
+function yinPitch(buf,sr,fmin,fmax){
+ const N=buf.length,maxT=Math.min(Math.floor(sr/fmin),Math.floor(N/2)),minT=Math.max(2,Math.floor(sr/fmax)),W=Math.min(N-maxT-2,3072),off=N-W-maxT-2;
+ let e=0;for(let i=off;i<off+W+maxT;i++)e+=buf[i]*buf[i];if(e/(W+maxT)<1e-6)return null;
+ const d=new Float32Array(maxT+2);let run=0,best=-1;
+ for(let t=1;t<=maxT+1;t++){let s=0;for(let i=off;i<off+W;i++){const x=buf[i]-buf[i+t];s+=x*x}run+=s;d[t]=t<minT?1:s*t/(run||1)}
+ for(let t=minT;t<=maxT;t++){if(d[t]<.15){while(t+1<=maxT&&d[t+1]<d[t])t++;best=t;break}}
+ if(best<0){let m=1;for(let t=minT;t<=maxT;t++)if(d[t]<m){m=d[t];best=t}if(m>.35)return null}
+ const a=d[best-1],b=d[best],c=d[best+1],den=a-2*b+c,p=den?.5*(a-c)/den:0;
+ return{f:sr/(best+(Math.abs(p)<1?p:0)),q:1-d[best]};
+}
+// Obertöne einer echten Saite sind leicht „verstimmt“ (Steifigkeit). Darum nach grober Messung die Obertöne wegfiltern und genau nachmessen.
+function tunePitch(buf,sr){
+ const r=yinPitch(buf,sr,70,1000);if(!r)return null;
+ const fc=1.4*r.f,a=Math.exp(-2*Math.PI*fc/sr),y=new Float32Array(buf.length);
+ let z1=0,z2=0,z3=0,z4=0;for(let i=0;i<buf.length;i++){z1=buf[i]*(1-a)+z1*a;z2=z1*(1-a)+z2*a;z3=z2*(1-a)+z3*a;z4=z3*(1-a)+z4*a;y[i]=z4}
+ const r2=yinPitch(y,sr,r.f/1.25,r.f*1.25);return r2&&Math.abs(1200*Math.log2(r2.f/r.f))<80?{f:r2.f,q:r.q}:r;
+}
 // ==REC-END==
 
 function diagram(fr,marks,hi){
@@ -485,9 +530,9 @@ function env(t,v,dec){const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain
 function nz(t,dec,dest,type,freq,q){const s=ctx.createBufferSource();s.buffer=noise;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;s.connect(f);f.connect(dest);s.start(t,Math.random()*1.5);s.stop(t+dec+.05)}
 function tone(t,dec,dest,type,f0,f1,fall){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+fall);o.connect(dest);o.start(t);o.stop(t+dec+.05)}
 const hits=[];
-function loud(t,d){hits.push([t,d||.11]);if(hits.length>40)hits.shift()}
+function loud(t,d,kind){hits.push([t,d||.11,kind||'']);if(hits.length>40)hits.shift()}
 const DR={
- k(t,v){tone(t,.4,env(t,v*1.1,.38),'sine',150,46,.11);loud(t)},
+ k(t,v){tone(t,.4,env(t,v*1.1,.38),'sine',150,46,.11);loud(t,0,'k')},
  s(t,v){nz(t,.18,env(t,v*.75,.17),'highpass',1300);tone(t,.1,env(t,v*.45,.09),'triangle',200,150,.08);loud(t)},
  r(t,v){nz(t,.04,env(t,v*.5,.035),'bandpass',1800,3);tone(t,.05,env(t,v*.35,.04),'triangle',420,380,.03)},
  h(t,v){nz(t,.05,env(t,v*.32,.045),'highpass',7500)},
@@ -536,7 +581,7 @@ function schedule(t){
  if(step===0)cfg=barSetup();
  if(step>=cfg.n){step=0;cfg=barSetup()}
  const {spb,p}=cfg,soft=(GROOVES[S.groove].soft ? .7 : 1);
- if(step%spb===0)queue.push({t,type:'beat',beat:step/spb,bar});
+ if(step%spb===0){queue.push({t,type:'beat',beat:step/spb,bar});if(bar>=0){beatLog.push({t,one:step===0,d:spb*stepDur()});if(beatLog.length>32)beatLog.shift()}}
  if(bar<0){if(step%spb===0)DR.stick(t,step===0);return}
  if(spb===4?step%2===0:true){const sl=spb===4?step/2:step;queue.push({t,type:'sub',sl});
   const sp=STRUMS[S.strum].p;if(sp&&S.shaker){const c=sp[sl%sp.length];if(c!=='.')DR.shaker(t,c==='U')}}
@@ -570,10 +615,11 @@ function loop(){
   if(step>=cfg.n){step=0;bar++}
  }
 }
+let beatLog=[];
 async function start(){
  try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
  initAudio();await ctx.resume();
- playing=true;bar=S.countin?-1:0;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
+ beatLog=[];tm.lastOn=0;tm.pend=null;playing=true;bar=S.countin?-1:0;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
  current=null;prevChord=null;upcoming=S.mode==='train'?pick(null):null;buildSong();idleReset();updScore();renderStats();
  timer=setInterval(loop,25);loop();
  $('play').textContent='Stopp';$('play').classList.add('on');
@@ -649,6 +695,7 @@ function renderErrs(){
  const st=n=>C.stats[n]&&C.stats[n][1]>0,q=n=>st(n)?C.stats[n][0]/C.stats[n][1]:1;
  const names=[...new Set(Object.keys(C.stats).concat(Object.keys(C.hints)))].filter(n=>chordByName(n)&&(st(n)||Object.keys(C.hints[n]||{}).length)).sort((a,b)=>q(a)-q(b));
  let h=`<div class="sh"><h2>Auswertung je Akkord</h2><span>alle Übungen zusammen</span></div>`;
+ const T=C.tim;h+=`<div class="evtim ${T.n?(T.ok/T.n>=.75?'g':'r'):''}"><b>Die 1 getroffen:</b> ${T.n?`${Math.round(T.ok/T.n*100)} % (${T.ok} von ${T.n}) · im Schnitt ${timWord(T.sum/T.n)}`:'noch nicht gemessen (Mikrofon an und mitspielen)'}<button class="btn" data-cal="1">Takt-Prüfung einmessen</button></div>`;
  if(!names.length){el.innerHTML=h+`<p class="note">Sobald du mit Mikrofon übst, sammelt die App hier, wie oft jeder Akkord richtig war und was dabei am häufigsten schiefging. Grün: ab 75 % richtig. Rot: darunter.</p><div class="row">${C.active.map(n=>`<button class="btn" data-chk="${esc(n)}">${esc(n)} Saite für Saite prüfen</button>`).join('')}</div>`;return}
  h+=`<p class="note">Grün: ab 75 % richtig. Rot: darunter. Tippe auf einen Akkord: Dann siehst du seine häufigsten Fehler und kannst ihn Saite für Saite üben.</p><div class="evs">`;
  for(const n of names){const [hi,t]=C.stats[n]||[0,0],pc=t?Math.round(hi/t*100):null,g=pc!=null&&pc>=75,op=evOpen===n;
@@ -697,6 +744,8 @@ function frame(){
  requestAnimationFrame(frame);
  try{frameBody()}catch(e){report(e)}
  if(mic)try{analyse()}catch(e){report(e)}
+ if(mic&&playing&&!chk)try{timingStep()}catch(e){report(e)}
+ if(mic&&tunerOn())try{tunerStep()}catch(e){report(e)}
 }
 function frameBody(){
  if(ctx&&playing){
@@ -742,6 +791,7 @@ function analyse(){
  an.getFloatTimeDomainData(tbuf);let e=0;const r0=tbuf.length-4096;for(let i=r0;i<tbuf.length;i+=2)e+=tbuf[i]*tbuf[i];
  const rms=Math.sqrt(e/2048);$('lvl').style.width=Math.max(0,Math.min(100,30+35*Math.log10(rms/.005+1e-9)))+'%';
  if(chk){chkStep(rms);return}
+ if(tunerOn())return;
  // Momente direkt nach Bassdrum/Snare überspringen (Übersprechen vom Lautsprecher)
  const now=ctx.currentTime-(ctx.outputLatency||0)-(ctx.baseLatency||0);
  const bleed=playing&&hits.some(([h,d])=>now>=h-.01&&now<h+d);
@@ -844,9 +894,70 @@ $('chk').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b
  if(a==='again'){startCheck(chk.n);return}
  if(a==='skip'){chk.idx++;chk.phase='wait';if(chk.idx>=chk.order.length)chkDone();renderChk()}});
 $('errs').addEventListener('click',e=>{const c=e.target.closest('[data-chk]');if(c){startCheck(c.dataset.chk);return}
+ if(e.target.closest('[data-cal]')){startCal();return}
  const v=e.target.closest('[data-ev]');if(v){evOpen=evOpen===v.dataset.ev?null:v.dataset.ev;renderErrs();return}
- if(e.target.closest('[data-clr]')){if(!confirmClr()){return}C.stats={};C.hints={};C.hintx={};evOpen=null;saveC();renderErrs();renderLib()}});
+ if(e.target.closest('[data-clr]')){if(!confirmClr()){return}C.stats={};C.hints={};C.hintx={};C.tim={n:0,ok:0,sum:0};evOpen=null;saveC();renderErrs();renderLib()}});
 function confirmClr(){const b=$('errs').querySelector('[data-clr]');if(b.dataset.sure){return true}b.dataset.sure=1;b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Auswertung zurücksetzen'}},4000);return false}
+
+// ---------- Takt-Prüfung: trifft der Anschlag die 1? ----------
+// Das Mikrofon misst, wann ein Anschlag beginnt (plötzlich lauter), und vergleicht mit dem Zeitpunkt des Schlags.
+// ±50 ms gilt als „auf den Punkt“ (so genau hört ein geübtes Ohr ungefähr).
+const tm={avg:0,lastOn:0,lastT:0,pend:null,cal:null,hp:0,hx:0},tS={n:0,ok:0,sum:0};
+function timingStep(){
+ const sr=ctx.sampleRate,now=ctx.currentTime;let n=Math.round((now-(tm.lastT||now))*sr);tm.lastT=now;
+ if(n>0){n=Math.min(n,tbuf.length-256);an.getFloatTimeDomainData(tbuf);
+  const H=128,a=Math.exp(-2*Math.PI*200/sr);
+  for(let st=tbuf.length-n;st+H<=tbuf.length;st+=H){let e=0;
+   // Hochpass ab 200 Hz: die Bassdrum aus dem Lautsprecher zählt so kaum mit
+   for(let i=st;i<st+H;i++){const x=tbuf[i];tm.hp=a*(tm.hp+x-tm.hx);tm.hx=x;e+=tm.hp*tm.hp}e/=H;
+   const tt=now-(tbuf.length-st-H/2)/sr;
+   if(e>5*tm.avg&&e>1.5e-4&&tt-tm.lastOn>.15){tm.lastOn=tt;
+    const lat=(ctx.outputLatency||0)+(ctx.baseLatency||0),drum=hits.some(([h,d,k])=>k!=='k'&&tt>=h+lat-.01&&tt<h+lat+.05);
+    if(!drum)tm.pend={t:tt,due:performance.now()+130}}
+   tm.avg=tm.avg*.96+e*.04}}
+ if(tm.pend&&performance.now()>=tm.pend.due){const t=tm.pend.t;tm.pend=null;
+  // Nur echte Gitarren-Anschläge werten: kurz danach muss ein Akkord klingen
+  an.getFloatFrequencyData(fbuf);const v=semiSpec(fbuf,ctx.sampleRate,an.fftSize);let bs=0;
+  for(const x of allChords().filter(x=>C.active.includes(x.n)||x.n===current)){const sc=fitScore(v,x.f);if(sc>bs)bs=sc}
+  if(bs>=.45)onStrum(t)}
+}
+function onStrum(t){
+ const lat=(ctx.outputLatency||0)+(ctx.baseLatency||0);let b=null,bd=9;
+ for(const x of beatLog){const d=t-(x.t+lat);if(Math.abs(d)<Math.abs(bd)){bd=d;b=x}}
+ if(!b||Math.abs(bd)>(tm.cal?.5*b.d:Math.min(.25,.3*b.d)))return;
+ if(tm.cal){tm.cal.push(bd);$('timt').textContent=`Einmessen: ${tm.cal.length} von 8`;if(tm.cal.length>=8){const c=tm.cal.sort((x,y)=>x-y);S.lat=+((c[3]+c[4])/2).toFixed(3);saveS();tm.cal=null;toast(`Eingemessen. Dein Gerät braucht ${Math.round(S.lat*1000)} ms. Ab jetzt wird richtig gemessen.`);renderErrs()}return}
+ const d=bd-S.lat,ok=Math.abs(d)<=.05;
+ if(b.one){tS.n++;tS.sum+=d;if(ok)tS.ok++;const T=C.tim;T.n++;T.sum+=d;if(ok)T.ok++;if(T.n%4===0){saveC();renderErrs()}}
+ showTiming(d,b.one);
+}
+function timWord(d){return Math.abs(d)<=.05?'auf den Punkt':`${Math.round(Math.abs(d)*1000)} ms zu ${d<0?'früh':'spät'}`}
+function showTiming(d,one){
+ const k=$('timk');if(!k)return;const x=Math.max(-.15,Math.min(.15,d));k.style.left=(50+x/.15*50)+'%';k.className=Math.abs(d)<=.05?'ok':'off';
+ $('timt').textContent=`${one?'Die 1':'Schlag'}: ${timWord(d)}${tS.n?` · die 1 bisher ${Math.round(tS.ok/tS.n*100)} % getroffen`:''}`;
+}
+function startCal(){if(!mic){toast('Erst das Mikrofon einschalten.');return}tm.cal=[];if(!playing)start();toast('Schlag jetzt 8-mal genau auf die Schläge 1, 2, 3, 4 an, am besten nur Abschläge.');$('timt').textContent='Einmessen: 0 von 8'}
+
+// ---------- Stimmgerät ----------
+const TUNE=[40,45,50,55,59,64];let tn={k:0,hist:[],last:0};
+function tunerOn(){return !$('v-stimmen').hidden}
+function noteHz(m){return S.a4*Math.pow(2,(m-69)/12)}
+function tunerStep(){
+ if(++tn.k%3)return;if(playing)stop();
+ an.getFloatTimeDomainData(tbuf);const r=tunePitch(tbuf,ctx.sampleRate);
+ if(!r||r.q<.6){if(performance.now()-tn.last>1500){tn.hist=[];$('tnote').textContent='–';$('tinfo').textContent='Schlag eine Saite an und lass sie klingen.';$('tneedle').style.left='50%';$('tneedle').className=''}return}
+ tn.last=performance.now();
+ const mAbs=69+12*Math.log2(r.f/S.a4);let m=S.tstr>=0?TUNE[S.tstr]:TUNE.reduce((a,b)=>Math.abs(b-mAbs)<Math.abs(a-mAbs)?b:a);
+ const c=1200*Math.log2(r.f/noteHz(m));tn.hist.push(c);if(tn.hist.length>7)tn.hist.shift();
+ const sm=[...tn.hist].sort((a,b)=>a-b)[tn.hist.length>>1],si=TUNE.indexOf(m);
+ const big=Math.abs(sm)>150;
+ $('tnote').textContent=SNAME[si]==='hohe e'?'e':SNAME[si]==='tiefe E'?'E':SNAME[si];
+ $('tneedle').style.left=(50+Math.max(-50,Math.min(50,sm)))+'%';$('tneedle').className=Math.abs(sm)<=5?'ok':Math.abs(sm)<=15?'near':'off';
+ $('tinfo').innerHTML=`${esc(sLab(si))} · gemessen ${r.f.toFixed(1).replace('.',',')} Hz, Ziel ${noteHz(m).toFixed(1).replace('.',',')} Hz<br><b>${big?(sm<0?'Viel zu tief: Saite deutlich spannen':'Viel zu hoch: Saite deutlich lockern')+(S.tstr<0?' (oder es ist eine andere Saite, dann oben die Saite wählen)':''):Math.abs(sm)<=5?'Gestimmt ✓':sm<0?`${Math.round(-sm)} Cent zu tief: Saite etwas spannen (Ton höher)`:`${Math.round(sm)} Cent zu hoch: Saite etwas lockern (Ton tiefer)`}</b>`;
+}
+function drawTune(){
+ $('tstr').innerHTML=[-1,0,1,2,3,4,5].map(i=>`<button aria-pressed="${S.tstr===i}" data-ts="${i}">${i<0?'Automatisch':`${6-i} · ${i===5?'e':i===0?'E':SNAME[i]}`}</button>`).join('');
+ $('ta4').textContent=S.a4;$('tmic').textContent=mic?'Mikrofon an ✓':'Mikrofon an';
+}
 
 // ---------- Bedienelemente ----------
 function seg(id,items,key,fmt,after){
@@ -906,9 +1017,12 @@ $('countin').checked=S.countin;$('countin').addEventListener('change',e=>{S.coun
 $('strict').value=S.strict;$('strict').addEventListener('input',e=>{S.strict=Number(e.target.value);saveS()});
 $('play').addEventListener('click',()=>playing?stop():start());
 $('micBtn').addEventListener('click',()=>mic?micOff():micOn());
+$('tmic').addEventListener('click',async()=>{if(!mic)await micOn();drawTune()});
+$('tstr').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;S.tstr=+b.dataset.ts;saveS();tn.hist=[];drawTune()});
+document.querySelectorAll('[data-a4]').forEach(b=>b.addEventListener('click',()=>{S.a4=Math.max(430,Math.min(450,S.a4+Number(b.dataset.a4)));saveS();tn.hist=[];drawTune()}));
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
- document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);if(b.dataset.v==='akkorde')renderLib()});
+ document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);if(b.dataset.v==='akkorde')renderLib();if(b.dataset.v==='stimmen'){if(playing)stop();drawTune()}});
 
 function renderLib(){
  $('lib').innerHTML=allChords().map(c=>{const a=C.active.includes(c.n),st=C.stats[c.n];
@@ -933,7 +1047,7 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
  C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
 
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 6';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 7';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 }
 </script>
