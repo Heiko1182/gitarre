@@ -212,7 +212,8 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
     <div class="row" style="flex-wrap:nowrap"><input type="range" id="bpm" min="40" max="220" value="80" aria-label="Tempo"><button class="btn" id="tap" style="min-width:76px">Tap</button></div>
    </div>
    <div><p class="lbl">Taktart</p><div class="seg" id="meter"></div></div>
-   <div><p class="lbl">Groove</p><div class="seg" id="groove"></div></div>
+   <div><p class="lbl">Begleitung</p><div class="seg" id="kit"></div><p class="note">„Nur Klick“: kein Schlagzeug, nur ein kurzer Klick auf jedem Schlag (die 1 klingt heller). Der Klick ist so hoch, dass er die Akkorderkennung nicht stört. Gut zum Akkord-Üben.</p></div>
+   <div id="grooveBox"><p class="lbl">Groove</p><div class="seg" id="groove"></div></div>
    <div class="two">
     <div><p class="lbl">Fill am Ende von</p><div class="seg" id="fill"></div></div>
     <div><p class="lbl">Lautstärke Drums</p><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Lautstärke"></div>
@@ -356,7 +357,7 @@ function pattern(g,m){
 
 // ---------- Speicher ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,a4:440,lat:0,tstr:-1},LS.get('gu.settings',{}));
+const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1},LS.get('gu.settings',{}));
 const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],tim:{n:0,ok:0,sum:0}},LS.get('gu.chords',{}));
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 // Erkennung v3 misst anders (Halbtöne mit Oktavlage): alte eingespielte Klangbilder passen nicht mehr und werden verworfen
@@ -544,6 +545,8 @@ const DR={
  c(t,v){nz(t,1.7,env(t,v*.38,1.6),'highpass',4200)},
  shaker(t,up){nz(t,.06,env(t,up?.18:.3,.05),'bandpass',up?6500:4500,1.2)},
  bell(t,one,v){tone(t,.12,env(t,v*(one?.9:.55),one?.11:.07),'sine',one?1760:1046,one?1750:1040,.02);tone(t,.08,env(t,v*(one?.35:.2),.05),'triangle',one?3520:2093,one?3500:2080,.02)},
+ // Klick ohne Tonhöhe (Rauschen über 2 kHz): stört die Akkorderkennung nicht, die nur bis 1,7 kHz hört
+ clk(t,one){nz(t,.035,env(t,one?1.1:.65,.03),'bandpass',one?4200:2600,1.4);nz(t,.02,env(t,one?.5:.3,.015),'highpass',6000)},
  stick(t,a){tone(t,.05,env(t,a?.7:.45,.04),'triangle',a?2500:1900,a?2300:1700,.03)}
 };
 const hum=v=>v*(.9+Math.random()*.16);
@@ -593,8 +596,10 @@ function schedule(t){
   if(songRem<=0){songIdx=(songIdx+1)%songSeq.length;songRem=songSeq[songIdx][1];queue.push({t,type:'chord',n:songSeq[songIdx][0],next:songSeq[(songIdx+1)%songSeq.length][0],sec:songSeq[songIdx][2]})}
   songRem--;
  }
- if(step%spb===0&&S.click!=='off')DR.bell(t,step===0,S.click==='loud'?1:.55);
+ if(step%spb===0&&S.click!=='off'&&S.kit!=='click')DR.bell(t,step===0,S.click==='loud'?1:.55);
  if(S.mode==='train'&&step===(Math.min(S.cbeat,cfg.b)-1)*spb&&bar%S.cevery===0)queue.push({t,type:'chord'});
+ // „Nur Klick“: kein Schlagzeug, nur Klick auf jedem Schlag (die 1 heller)
+ if(S.kit==='click'){if(step%spb===0)DR.clk(t,step===0);return}
  if(step===0&&cfg.crash){DR.c(t,.9);DR.k(t,1)}
  if(cfg.fill&&step>=cfg.fs){
   const i=step-cfg.fs,len=cfg.n-cfg.fs,q=Math.floor(i/len*4),vel=.55+.45*i/len;
@@ -914,19 +919,19 @@ function confirmClr(){const b=$('errs').querySelector('[data-clr]');if(b.dataset
 // ---------- Takt-Prüfung: trifft der Anschlag die 1? ----------
 // Das Mikrofon misst, wann ein Anschlag beginnt (plötzlich lauter), und vergleicht mit dem Zeitpunkt des Schlags.
 // ±50 ms gilt als „auf den Punkt“ (so genau hört ein geübtes Ohr ungefähr).
-const tm={avg:0,lastOn:0,lastT:0,pend:null,cal:null,hp:0,hx:0},tS={n:0,ok:0,sum:0};
+const tm={avg:0,avl:0,lastOn:0,lastT:0,pend:null,cal:null,hp:0,hx:0,lp:0},tS={n:0,ok:0,sum:0};
 function timingStep(){
  const sr=ctx.sampleRate,now=ctx.currentTime;let n=Math.round((now-(tm.lastT||now))*sr);tm.lastT=now;
  if(n>0){n=Math.min(n,tbuf.length-256);an.getFloatTimeDomainData(tbuf);
-  const H=128,a=Math.exp(-2*Math.PI*200/sr);
+  const H=128,a=Math.exp(-2*Math.PI*200/sr),al=Math.exp(-2*Math.PI*1500/sr);
   for(let st=tbuf.length-n;st+H<=tbuf.length;st+=H){let e=0;
    // Hochpass ab 200 Hz: die Bassdrum aus dem Lautsprecher zählt so kaum mit
-   for(let i=st;i<st+H;i++){const x=tbuf[i];tm.hp=a*(tm.hp+x-tm.hx);tm.hx=x;e+=tm.hp*tm.hp}e/=H;
+   let el=0;for(let i=st;i<st+H;i++){const x=tbuf[i];tm.hp=a*(tm.hp+x-tm.hx);tm.hx=x;tm.lp=tm.lp*al+tm.hp*(1-al);e+=tm.hp*tm.hp;el+=tm.lp*tm.lp}e/=H;el/=H;
    const tt=now-(tbuf.length-st-H/2)/sr;
-   if(e>5*tm.avg&&e>1.5e-4&&tt-tm.lastOn>.15){tm.lastOn=tt;
+   if(e>5*tm.avg&&e>1.5e-4&&el>1.8*tm.avl&&tt-tm.lastOn>.15){tm.lastOn=tt;
     const lat=(ctx.outputLatency||0)+(ctx.baseLatency||0),drum=hits.some(([h,d,k])=>k!=='k'&&tt>=h+lat-.01&&tt<h+lat+.05);
     if(!drum)tm.pend={t:tt,due:performance.now()+130}}
-   tm.avg=tm.avg*.96+e*.04}}
+   tm.avg=tm.avg*.96+e*.04;tm.avl=tm.avl*.96+el*.04}}
  if(tm.pend&&performance.now()>=tm.pend.due){const t=tm.pend.t;tm.pend=null;
   // Nur echte Gitarren-Anschläge werten: kurz danach muss ein Akkord klingen
   an.getFloatFrequencyData(fbuf);const v=semiSpec(fbuf,ctx.sampleRate,an.fftSize);let bs=0;
@@ -982,6 +987,7 @@ function setBpm(v){S.bpm=Math.max(40,Math.min(220,Math.round(v)));$('bpm').value
 const redrawBeat=seg('cbeat',()=>Array.from({length:METERS[S.meter][0]},(_,i)=>i+1),'cbeat',null,drawBeats);
 const drawMeter=seg('meter',()=>Object.keys(METERS),'meter',null,()=>{if(S.cbeat>METERS[S.meter][0])S.cbeat=1;redrawBeat();drawBeats();drawStrum()});
 const drawGroove=seg('groove',()=>Object.keys(GROOVES),'groove',v=>GROOVES[v].n);
+const kitUI=()=>{$('grooveBox').hidden=S.kit==='click'};seg('kit',()=>['drums','click'],'kit',v=>v==='click'?'Nur Klick':'Schlagzeug',kitUI);kitUI();
 seg('fill',()=>[0,4,8],'fill',v=>v?v+' Takten':'aus');
 seg('cevery',()=>[1,2,4],'cevery',v=>v===1?'1 Takt':v+' Takte');
 function modeUI(){$('trainOpts').hidden=S.mode!=='train';$('songOpts').hidden=S.mode!=='song';$('progOpts').hidden=S.mode!=='prog'}
@@ -1059,7 +1065,7 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
  C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
 
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 8';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 9';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 }
 </script>
