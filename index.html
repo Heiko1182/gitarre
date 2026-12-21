@@ -50,6 +50,7 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 #chord.ok{color:var(--ok)}#chord.bad{color:var(--bad)}
 #chord.small{font-size:clamp(40px,6vw,64px);color:#d7c4ab}
 #dia svg{width:clamp(110px,15vw,160px);height:auto;display:block}
+#next b{color:var(--acc);font-size:1.6em;font-weight:700;vertical-align:-.08em}
 #next{font:500 22px "Barlow Condensed",sans-serif;color:#d7c4ab;min-height:30px;text-align:center}
 #count{position:absolute;left:18px;top:34px;font:700 clamp(64px,9vw,120px)/1 "Barlow Condensed",sans-serif;color:#f4ece066;pointer-events:none}
 #count.one{color:var(--acc)}
@@ -357,13 +358,15 @@ function pattern(g,m){
 
 // ---------- Speicher ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:false,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1},LS.get('gu.settings',{}));
+const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:true,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1},LS.get('gu.settings',{}));
 const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],tim:{n:0,ok:0,sum:0}},LS.get('gu.chords',{}));
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 // Erkennung v3 misst anders (Halbtöne mit Oktavlage): alte eingespielte Klangbilder passen nicht mehr und werden verworfen
 if(C.lver!==3){C.learned={};C.lver=3;saveC()}
 // Version 8: Standard-Schwelle 70 % statt 78 % (echte Gitarren am iPad lagen oft bei 70–78 % und zählten nicht)
 if(S.sv!==8){S.strict=.70;S.sv=8;LS.set('gu.settings',S)}
+// Version 11: Heiko will beim Üben unten immer den nächsten Akkord sehen -> Vorschau einmalig einschalten
+if(!S.pvv){S.preview=true;S.pvv=1;LS.set('gu.settings',S)}
 delete C.errlog;if(!C.hintx||typeof C.hintx!=='object')C.hintx={};
 
 const $=id=>document.getElementById(id);
@@ -655,11 +658,12 @@ function drawBeats(){
 function showChord(n,msg){
  const el=$('chord');el.className=n?'':'small';el.textContent=n||msg||'';
  const c=n&&chordByName(n);$('dia').innerHTML=c?diagram(c.f):'';
- $('next').textContent=(S.preview||S.mode==='song'||S.mode==='prog')&&upcoming&&n?'Danach: '+upcoming:'';
+ $('next').innerHTML=(S.preview||S.mode==='song'||S.mode==='prog')&&upcoming&&n?'Danach: <b>'+esc(upcoming)+'</b>':'';
 }
 // Beim Einzählen schon den ersten Akkord zeigen, damit man ihn vor der 1 greifen kann
 function firstChord(){if(S.mode==='train')return upcoming;if(S.mode==='song'||S.mode==='prog'){if(!songSeq.length)buildSong();return songSeq.length?songSeq[(songIdx+1)%songSeq.length][0]:null}return null}
-function showFirst(b){const n=firstChord();if(!n){showChord(null,b==null?'Einzählen …':String(b+1));return}showChord(n);$('next').textContent='Erster Akkord · jetzt greifen, los geht’s auf der 1'}
+// Oben steht beim Einzählen noch kein aktueller Akkord (nur die Zählzeit), unten der erste Akkord; das Griffbild zeigt ihn schon zum Greifen
+function showFirst(b){const n=firstChord(),t=b==null?'Einzählen …':'Einzählen '+(b+1);showChord(null,t);if(!n)return;const c=chordByName(n);$('dia').innerHTML=c?diagram(c.f):'';$('next').innerHTML='Als Erstes: <b>'+esc(n)+'</b> · jetzt greifen'}
 function flash(ok){
  const f=$('flash');
  f.innerHTML=ok?'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#2fc77a"/><path d="M28 52l15 15 30-33" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -1068,7 +1072,7 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
  C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
 
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 11';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 12';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 }
 </script>
