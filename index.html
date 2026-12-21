@@ -632,7 +632,7 @@ async function start(){
  timer=setInterval(loop,25);loop();
  $('play').textContent='Stopp';$('play').classList.add('on');
  $('status').textContent=S.countin?'Einzählen …':'Läuft';
- if(S.mode==='accomp')showChord(null,'Spiel einfach mit');
+ if(S.mode==='accomp')showChord(null,'Spiel einfach mit');else if(S.countin)showFirst();
  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
 }
 function stop(){
@@ -657,6 +657,9 @@ function showChord(n,msg){
  const c=n&&chordByName(n);$('dia').innerHTML=c?diagram(c.f):'';
  $('next').textContent=(S.preview||S.mode==='song'||S.mode==='prog')&&upcoming&&n?'Danach: '+upcoming:'';
 }
+// Beim Einzählen schon den ersten Akkord zeigen, damit man ihn vor der 1 greifen kann
+function firstChord(){if(S.mode==='train')return upcoming;if(S.mode==='song'||S.mode==='prog'){if(!songSeq.length)buildSong();return songSeq.length?songSeq[(songIdx+1)%songSeq.length][0]:null}return null}
+function showFirst(b){const n=firstChord();if(!n){showChord(null,b==null?'Einzählen …':String(b+1));return}showChord(n);$('next').textContent='Erster Akkord · jetzt greifen, los geht’s auf der 1'}
 function flash(ok){
  const f=$('flash');
  f.innerHTML=ok?'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#2fc77a"/><path d="M28 52l15 15 30-33" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -763,7 +766,7 @@ function frameBody(){
    if(e.type==='beat'){
     const els=$('beats').children;for(let i=0;i<els.length;i++)els[i].classList.toggle('on',i===e.beat);
     pulse(e.beat);
-    if(e.bar<0)showChord(null,String(e.beat+1));
+    if(e.bar<0){$('status').textContent='Einzählen: '+(e.beat+1);showFirst(e.beat)}
     else if(e.bar===0&&e.beat===0){$('status').textContent='Läuft';if(S.mode==='accomp')showChord(null,'Spiel einfach mit')}
    }else if(e.type==='sub'){const els=$('strum').children;for(let i=0;i<els.length;i++)els[i].classList.toggle('on',i===e.sl%els.length)}
    else try{onChord(e)}catch(err){report(err)}
@@ -1065,7 +1068,7 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
  C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
 
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 10';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 11';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 }
 </script>
