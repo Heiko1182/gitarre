@@ -44,7 +44,7 @@ main{padding:0 max(3vw,14px) 28px}
 background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 .stage .fret{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),#c9b48f22 calc(25% - 3px) 25%);pointer-events:none}
 .stage .strings{position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 calc(16.66% - 1px),#e8d9be14 calc(16.66% - 1px) 16.66%);pointer-events:none}
-.st-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:#d7c4ab}
+.st-top{position:relative;padding-left:62px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:#d7c4ab}
 .st-mid{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,48px);padding:10px 0}
 #chord{font:700 clamp(96px,16vw,190px)/0.9 "Barlow Condensed",system-ui,sans-serif;letter-spacing:-.01em;transition:color .2s;text-align:center}
 #chord.ok{color:var(--ok)}#chord.bad{color:var(--bad)}
@@ -113,10 +113,10 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 .bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
 .bar div{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}.bar b{display:block;height:100%;background:var(--acc)}
 .bar small{text-align:right;color:var(--mute);white-space:nowrap}
-#flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+#flash{position:absolute;top:12px;left:14px;width:52px;height:52px;z-index:2;pointer-events:none;opacity:0;transform-origin:top left}
 #flash.show{animation:fl .9s ease-out}
 @keyframes fl{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0}}
-#flash svg{width:min(46%,260px);height:auto;filter:drop-shadow(0 6px 20px #0008)}
+#flash svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 6px #0008)}
 .beats{position:relative;display:flex;justify-content:center;gap:clamp(10px,2vw,22px);padding:8px 0 4px}
 .beats i{width:clamp(30px,4.6vw,46px);aspect-ratio:1;border-radius:50%;border:2px solid #d7c4ab66;display:grid;place-items:center;font:600 18px "Barlow Condensed",sans-serif;font-style:normal;color:#d7c4ab;transition:background .06s}
 .beats i.on{background:#f4ece0;color:#24140f;border-color:#f4ece0}
@@ -1065,7 +1065,7 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
  C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
 
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 9';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 10';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 }
 </script>
