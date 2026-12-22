@@ -164,6 +164,19 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
 .info p,.info li{max-width:70ch}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:90vw;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
+.zst{min-height:0;gap:10px}
+.znow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center}
+.znow p{margin:0;font:600 18px/1.2 "Barlow Condensed",sans-serif;color:#d7c4ab}
+#znow{font:700 clamp(40px,6.4vw,76px)/1 "Barlow Condensed",sans-serif;min-height:1em}
+#znext{font-size:clamp(22px,3vw,30px)!important;min-height:1.2em}#znext b{color:var(--acc)}
+#zfb svg{width:clamp(200px,30vw,340px);height:auto;display:block}
+@media(max-width:560px){.znow{grid-template-columns:minmax(0,1fr)}}
+#zlane{position:relative;display:block;width:100%;border-radius:12px;background:#120905}
+#zprog{position:relative;height:6px;border-radius:3px;background:#ffffff1c;overflow:hidden}#zprog b{display:block;height:100%;width:0;background:var(--acc)}
+#zpct{font:700 64px/1 "Barlow Condensed",sans-serif;text-align:center}#zpct small{display:block;font:500 16px/1.4 Barlow,sans-serif;color:var(--mute)}
+#ztext{width:100%;min-height:150px;font:16px/1.5 ui-monospace,Menlo,monospace;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#zerr{color:light-dark(#b3261e,#ff8a80);min-height:1.5em;margin:6px 0}
+.zsel{font:16px Barlow,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.stage.p1,.stage.pn{animation:none}#flash.show{animation:none;opacity:1}}
 </style>
 </head>
@@ -172,6 +185,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
   <h1>Übungsraum</h1>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-v="ueben">Üben</button>
+    <button role="tab" aria-selected="false" data-v="zupfen">Zupfen</button>
     <button role="tab" aria-selected="false" data-v="akkorde">Akkorde</button>
     <button role="tab" aria-selected="false" data-v="stimmen">Stimmen</button>
     <button role="tab" aria-selected="false" data-v="info">Tipps</button>
@@ -250,6 +264,41 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
  </div>
 </section>
 
+<section class="view" id="v-zupfen" hidden>
+ <div class="leftcol">
+  <div class="card stage zst">
+   <div class="st-top" style="padding-left:0"><span id="ztitle"></span><span id="zbar"></span></div>
+   <div class="znow"><div><p id="zlab">Zuerst</p><div id="znow"></div><p id="znext"></p></div><div id="zfb"></div></div>
+   <canvas id="zlane" role="img" aria-label="Mitlaufende Tabulatur"></canvas>
+   <div id="zprog"><b></b></div>
+  </div>
+  <div class="grid">
+   <div class="card ctrl">
+    <button class="play" id="zplay">Start</button>
+    <div>
+     <p class="lbl">Tempo (100 % = Originaltempo)</p>
+     <div class="bpm"><button class="btn" data-zd="-5">−5 %</button><div id="zpct"></div><button class="btn" data-zd="5">+5 %</button></div>
+     <input type="range" id="zspeed" min="10" max="100" step="1" aria-label="Tempo in Prozent vom Original">
+     <div class="seg" id="zquick"><button data-zs="25">25 %</button><button data-zs="40">40 %</button><button data-zs="50">50 %</button><button data-zs="75">75 %</button><button data-zs="100">Original</button></div>
+    </div>
+    <div class="row"><span>Übe Takt</span><select class="zsel" id="zfrom" aria-label="Von Takt"></select><span>bis</span><select class="zsel" id="zto" aria-label="Bis Takt"></select></div>
+    <label class="sw">Immer wieder von vorn<input type="checkbox" id="zloop"></label>
+    <label class="sw">Töne vorspielen<input type="checkbox" id="zsnd"></label>
+    <label class="sw">Klick auf jedem Schlag<input type="checkbox" id="zclk"></label>
+    <div><p class="lbl">Lautstärke</p><input type="range" id="zvol" min="0" max="1" step="0.05" aria-label="Lautstärke"></div>
+   </div>
+   <div class="card ctrl">
+    <div><p class="lbl">Stück wählen</p><div class="songs" id="zlist"></div></div>
+    <details><summary style="min-height:44px;cursor:pointer">Eigenes Stück einfügen</summary>
+     <p class="note">Bleibt nur auf diesem Gerät gespeichert. „G2/3“ heißt: G-Saite, 2. Bund, 3 Schläge lang. 0 = leere Saite, „-/1“ = Pause, „D0+H1/2“ = beide zusammen, „|“ = neuer Takt. Saiten: E A D G H e.</p>
+     <textarea id="ztext" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Stück als Text" placeholder="Titel: Mein Stück&#10;Tempo: 100&#10;Takt: 3&#10;D0/1 | G0/3 | G2/2 H0/1"></textarea>
+     <p id="zerr" role="status"></p><button class="btn" id="zsave">Speichern und auswählen</button>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section class="view" id="v-akkorde" hidden>
  <div class="card">
   <div class="row" style="justify-content:space-between">
@@ -295,6 +344,7 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    <li><b>Takt-Prüfung:</b> Mit Mikrofon misst die App, ob dein Anschlag die 1 trifft (Balken unter dem Schlagmuster: grünes Feld = auf den Punkt, ±50 ms). Einmal „Takt-Prüfung einmessen“ (unten in der Auswertung), weil jedes Gerät eine kleine Verzögerung hat. Mit Kopfhörern misst es am genauesten.</li>
    <li><b>Stimmen:</b> Reiter „Stimmen“. Kammerton 440 Hz wie beim Clip-Stimmgerät. Vor dem Üben stimmen hilft auch der Akkorderkennung.</li>
    <li><b>Saite für Saite prüfen</b> ist der sichere Weg: Akkord greifen, dann jede Saite einzeln anschlagen (von der dünnen hohen e-Saite zur dicken tiefen E). Bei jeder Saite sagt die App: richtig, gedämpft, leer statt gedrückt oder falscher Bund.</li>
+   <li><b>Zupfen:</b> Reiter „Zupfen“. Die Töne laufen von rechts auf die gelbe Linie zu; berührt ein Kreis die Linie, zupfst du ihn. Die Zahl im Kreis ist der Bund, 0 = leere Saite. Die dünne Saite steht oben, wie auf dem Notenblatt.</li>
    <li><b>Aufs iPad holen:</b> in Safari öffnen, Teilen-Symbol, „Zum Home-Bildschirm“. Dann startet die App wie jede andere.</li>
   </ul>
   <h2>Schlagmuster üben, ganz von vorn</h2>
@@ -358,8 +408,8 @@ function pattern(g,m){
 
 // ---------- Speicher ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:true,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1},LS.get('gu.settings',{}));
-const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],tim:{n:0,ok:0,sum:0}},LS.get('gu.chords',{}));
+const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:true,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1,zp:'plaisir',zt:40,zsnd:true,zclk:true,zloop:true},LS.get('gu.settings',{}));
+const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],pieces:[],tim:{n:0,ok:0,sum:0}},LS.get('gu.chords',{}));
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 // Erkennung v3 misst anders (Halbtöne mit Oktavlage): alte eingespielte Klangbilder passen nicht mehr und werden verworfen
 if(C.lver!==3){C.learned={};C.lver=3;saveC()}
@@ -763,6 +813,7 @@ function frame(){
  if(mic&&tunerOn())try{tunerStep()}catch(e){report(e)}
 }
 function frameBody(){
+ if(!$('v-zupfen').hidden)zFrame();
  if(ctx&&playing){
   const now=ctx.currentTime-(ctx.outputLatency||0)-(ctx.baseLatency||0);
   while(queue.length&&queue[0].t<=now){
@@ -983,6 +1034,150 @@ function drawTune(){
  $('ta4').textContent=S.a4;$('tmic').textContent=mic?'Mikrofon an ✓':'Mikrofon an';
 }
 
+// ---------- Zupfen: mitlaufende Tabulatur ----------
+// Stücke stehen als Text (siehe zParse). Hier liegt nur Gemeinfreies; geschützte Lieder fügt Heiko als eigenes Stück ein, sie bleiben in localStorage.
+const ZP=[{id:'plaisir',txt:`Titel: Plaisir d'amour (Martini, um 1784)
+Info: die alte Melodie hinter „Can't Help Falling in Love“ · einfache Fassung auf 3 Saiten
+Tempo: 100
+Takt: 3
+D0/1 | G0/3 | G2/3 | H0/3 | H0/2 H0/1 | H1/3 | H0/1.5 G0/0.5 H0/1 | G2/3 | G2/2 D0/1
+D2/3 | D4/3 | G0/2 G2/0.5 H0/0.5 | D2/1 G2/1.5 H1/0.5 | H0/3 | G2/3 | G0/3 | G0/2`}];
+const ZS={E:0,A:1,D:2,G:3,H:4,B:4,e:5},ZN=['E','A','D','G','H','e'],ZF=['Daumen','Daumen','Daumen','Zeigefinger','Mittelfinger','Ringfinger'];
+function zParse(txt){
+ const o={n:'',info:'',bpm:80,m:4,notes:[],bars:[],len:0},body=[];
+ for(const l of String(txt).split(/\r?\n/)){const h=l.match(/^\s*(Titel|Info|Tempo|Takt)\s*:\s*(.*?)\s*$/i);if(!h){body.push(l);continue}
+  const k=h[1].toLowerCase(),v=h[2];if(k==='titel')o.n=v.slice(0,80);else if(k==='info')o.info=v.slice(0,160);else if(k==='tempo')o.bpm=parseFloat(v.replace(',','.'));else o.m=parseInt(v,10)}
+ if(!o.n)throw Error('Es fehlt eine Zeile „Titel: …“.');
+ if(!(o.bpm>=20&&o.bpm<=300))throw Error('Tempo muss zwischen 20 und 300 liegen.');
+ if(!(o.m>=1&&o.m<=12))throw Error('Takt braucht die Zahl der Schläge, z. B. 3 oder 4.');
+ const bars=body.join('|').split('|').map(b=>b.trim()).filter(Boolean);
+ bars.forEach((b,bi)=>{const st=o.len;
+  for(const tk of b.split(/\s+/)){const q=tk.match(/^(.+)\/(\d+(?:[.,]\d+)?)$/),d=q&&parseFloat(q[2].replace(',','.'));
+   if(!q||!(d>0&&d<=16))throw Error(`Takt ${bi+1}: „${tk}“ verstehe ich nicht. Beispiel: G2/1`);
+   const t=q[1]==='-'?[]:q[1].split('+').map(x=>{const y=x.match(/^([EADGHBe])(\d{1,2})$/);if(!y||+y[2]>24)throw Error(`Takt ${bi+1}: „${x}“ verstehe ich nicht. Beispiel: G2`);return{s:ZS[y[1]],f:+y[2]}});
+   o.notes.push({p:o.len,d,t});o.len+=d}
+  const l=o.len-st;if(l>o.m+.01||(l<o.m-.01&&bi>0&&bi<bars.length-1))throw Error(`Takt ${bi+1} hat ${+l.toFixed(2)} statt ${o.m} Schläge.`);
+  // Auftakt: ein kurzer erster Takt zählt vom Ende her
+  o.bars.push({p:st,l,off:bi===0?o.m-l:0})});
+ if(!o.notes.some(n=>n.t.length))throw Error('Es fehlen die Töne.');
+ if(o.notes.length>3000)throw Error('Das Stück ist zu lang.');
+ return o;
+}
+let z=null,zRun=null,zPos=0,zFrom=0,zTo=0,zLast='',zW=0;const zBuf={};
+function zAll(){const a=ZP.slice();for(const p of C.pieces||[])a.push(p);return a}
+const zA=()=>z.bars[zFrom].p,zL=()=>z.bars[zTo].p+z.bars[zTo].l-zA(),zRate=()=>z.bpm*S.zt/6000;
+function zLoad(id){
+ zStop();const a=zAll();let p=a.find(x=>x.id===id)||a[0];
+ try{z=zParse(p.txt)}catch(e){p=ZP[0];z=zParse(p.txt)}
+ S.zp=p.id;saveS();zFrom=0;zTo=z.bars.length-1;
+ z.str=[...new Set(z.notes.flatMap(n=>n.t.map(t=>t.s)))].sort((x,y)=>y-x);z.mf=Math.max(5,...z.notes.flatMap(n=>n.t.map(t=>t.f)));
+ z.ppc=Math.max(80,Math.min(190,54/Math.min(...z.notes.map(n=>n.d))));
+ const op=z.bars.map((_,i)=>`<option value="${i}">${i+1}</option>`).join('');$('zfrom').innerHTML=op;$('zto').innerHTML=op;$('zto').value=zTo;
+ $('ztitle').textContent=z.n;zDrawList();zTempo(S.zt);zResize();
+}
+function zDrawList(){$('zlist').innerHTML=zAll().map(p=>{let o;try{o=zParse(p.txt)}catch(e){return''}
+ return `<button aria-pressed="${S.zp===p.id}" data-id="${esc(p.id)}"><b>${esc(o.n)}</b><span>${o.info?esc(o.info)+' · ':''}${o.bars.length} Takte · Original ${o.bpm} Schläge pro Minute${ZP.includes(p)?'':` · <u data-del="${esc(p.id)}">löschen</u>`}</span></button>`}).join('')}
+function zTempo(v){const now=zRun&&zNow(true);S.zt=Math.max(10,Math.min(100,Math.round(v)));saveS();
+ // Beim Verstellen an der aktuellen Stelle neu ansetzen, damit die Anzeige nicht springt
+ if(zRun){zRun.t0=ctx.currentTime;zRun.p0=now}
+ $('zspeed').value=S.zt;$('zpct').innerHTML=`${S.zt} %<small>${Math.round(z.bpm*S.zt/100)} Schläge pro Minute</small>`;
+ $('zquick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.zs===S.zt))}
+// Zählposition seit Start der Auswahl (negativ = Einzählen, läuft bei Wiederholung weiter hoch)
+function zNow(raw){const lat=raw?0:(ctx.outputLatency||0)+(ctx.baseLatency||0);return zRun.p0+(ctx.currentTime-lat-zRun.t0)*zRate()}
+async function zStart(){
+ if(zRun||zStart.busy)return;zStart.busy=1;
+ try{if(playing)stop();
+  try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
+  initAudio();await ctx.resume();if($('v-zupfen').hidden)return;
+  const off=z.bars[zFrom].off,ci=z.m+off;
+  zRun={t0:ctx.currentTime+.1,p0:-ci,cur:-ci-1e-6,out:ctx.createGain()};zRun.out.connect(master);zRun.timer=setInterval(zSched,25);zSched();
+  $('zplay').textContent='Stopp';$('zplay').classList.add('on');
+  try{const w=await navigator.wakeLock?.request('screen');if(zRun)zRun.wake=w;else w&&w.release()}catch(e){}
+ }finally{zStart.busy=0}
+}
+function zStop(){if(!zRun)return;clearInterval(zRun.timer);try{zRun.wake&&zRun.wake.release()}catch(e){}
+ const g=zRun.out;try{g.gain.setTargetAtTime(0,ctx.currentTime,.03);setTimeout(()=>g.disconnect(),250)}catch(e){}
+ zRun=null;zPos=0;$('zplay').textContent='Start';$('zplay').classList.remove('on')}
+// Gezupfter Ton nach Karplus-Strong: kurzes Rauschen kreist in einer Schleife und wird dabei immer weicher
+function zPluck(m,t,dur){
+ const sr=ctx.sampleRate,key=m+'/'+sr;let b=zBuf[key];
+ if(!b){const f=440*Math.pow(2,(m-69)/12),N=sr/f-.5,n=Math.floor(N),fr=N-n,len=Math.floor(sr*3),d=new Float32Array(len);
+  let lp=0;for(let i=0;i<=n;i++){lp=lp*.5+(Math.random()*2-1)*.5;d[i]=lp}
+  for(let i=n+2;i<len;i++){const a=d[i-n]*(1-fr)+d[i-n-1]*fr,c=d[i-n-1]*(1-fr)+d[i-n-2]*fr;d[i]=.998*.5*(a+c)}
+  let mx=0;for(const x of d)mx=Math.max(mx,Math.abs(x));for(let i=0;i<len;i++)d[i]/=mx||1;
+  b=ctx.createBuffer(1,len,sr);b.getChannelData(0).set(d);zBuf[key]=b}
+ const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.setValueAtTime(.7,t);g.gain.setValueAtTime(.7,t+dur);g.gain.exponentialRampToValueAtTime(.001,t+dur+.15);
+ s.connect(g);g.connect(zRun.out);s.start(t);s.stop(t+dur+.2)}
+function zSched(){
+ if(!zRun)return;const rate=zRate(),L=zL(),A=zA(),end=zNow(true)+.14*rate,at=p=>Math.max(ctx.currentTime,zRun.t0+(p-zRun.p0)/rate),from=zRun.cur;
+ const hit=p=>p>=from-1e-9&&p<end-1e-9;
+ for(let p=Math.floor(from);p<Math.min(0,end);p++)if(hit(p))DR.stick(at(p),((p+z.m*4+z.bars[zFrom].off)%z.m+z.m)%z.m===0);
+ for(let k=Math.max(0,Math.floor(from/L));k*L<end&&(k===0||S.zloop);k++){
+  if(S.zsnd)for(const n of z.notes){const p=n.p-A+k*L;if(n.p>=A-1e-6&&n.p<A+L-1e-6&&hit(p))for(const t of n.t)zPluck(OPEN[t.s]+t.f,at(p),n.d/rate)}
+  if(S.zclk)for(let i=zFrom;i<=zTo;i++){const b=z.bars[i];for(let c=Math.ceil(b.off-1e-6);c<b.off+b.l-1e-6;c++){const p=b.p-A+c-b.off+k*L;if(hit(p))DR.clk(at(p),c===0)}}
+ }
+ zRun.cur=Math.max(from,end);
+}
+const zWord=n=>!n||!n.t.length?'Pause':n.t.map(t=>`${t.s===5?'hohe e':t.s===0?'tiefe E':ZN[t.s]}-Saite ${t.f?t.f+'. Bund':'leer'}`).join(' + ');
+function zFret(cur,nxt){
+ const fr=z.mf,W=340,H=150,L=44,T=14,sx=(W-L-8)/fr,sy=(H-T-28)/5,y=s=>T+(5-s)*sy,x=f=>f?L+(f-.5)*sx:L-12;
+ let h=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+ for(let i=0;i<=fr;i++)h+=`<line x1="${L+i*sx}" y1="${T}" x2="${L+i*sx}" y2="${T+5*sy}" stroke="#d7c4ab" stroke-width="${i?1.5:5}"/>`+(i?`<text x="${L+(i-.5)*sx}" y="${H-6}" text-anchor="middle" fill="#d7c4ab" font-size="13" font-family="Barlow">${i}</text>`:'');
+ for(let s=0;s<6;s++){const on=z.str.includes(s);h+=`<line x1="${L}" y1="${y(s)}" x2="${W-8}" y2="${y(s)}" stroke="#f4ece0" stroke-opacity="${on?.95:.25}" stroke-width="${3.4-s*.45}"/><text x="4" y="${y(s)+5}" fill="#f4ece0" fill-opacity="${on?1:.35}" font-size="14" font-weight="600" font-family="Barlow">${ZN[s]}</text>`}
+ if(nxt)for(const t of nxt.t)h+=`<circle cx="${x(t.f)}" cy="${y(t.s)}" r="10" fill="none" stroke="#ff7a59" stroke-width="3" stroke-dasharray="4 3"/>`;
+ if(cur)for(const t of cur.t)h+=`<circle cx="${x(t.f)}" cy="${y(t.s)}" r="10" fill="#ff7a59"/>`;
+ return h+'</svg>'}
+function zResize(){const c=$('zlane');zW=c.clientWidth;if(!zW||!z)return;const h=Math.max(150,z.str.length*62+44),d=Math.min(3,window.devicePixelRatio||1);c.style.height=h+'px';c.width=Math.round(zW*d);c.height=Math.round(h*d);zLast=''}
+window.addEventListener('resize',zResize);
+function zFrame(){
+ if(!z)return;if($('zlane').clientWidth!==zW)zResize();if(!zW)return;
+ const A=zA(),L=zL();
+ if(zRun){zPos=Math.max(-z.m-z.bars[zFrom].off,zNow());if(!S.zloop&&zPos>=L){zStop()}}
+ const run=!!zRun,k=run&&zPos>0&&S.zloop?Math.floor(zPos/L):0,rel=run?zPos-k*L:0,sel=z.notes.filter(n=>n.p>=A-1e-6&&n.p<A+L-1e-6);
+ const pre=run&&zPos<0,ci=rel<0||!run?-1:sel.findIndex(n=>rel>=n.p-A-1e-6&&rel<n.p-A+n.d-1e-6),cur=ci>=0?sel[ci]:null;
+ const nxt=ci<0?sel[0]:sel[ci+1]||(S.zloop?sel[0]:null);
+ const bi=Math.max(zFrom,Math.min(zTo,z.bars.findLastIndex?z.bars.findLastIndex(b=>b.p<=A+Math.max(0,rel)+1e-6):z.bars.reduce((a,b,i)=>b.p<=A+Math.max(0,rel)+1e-6?i:a,0))),bar=z.bars[bi];
+ const beat=pre?((Math.floor(rel+z.bars[zFrom].off+1e-6)%z.m)+z.m)%z.m+1:Math.floor(A+rel-bar.p+bar.off+1e-6)+1;
+ // Text und Griffbrett nur bei Änderung neu schreiben, die Bahn dagegen in jedem Bild
+ const key=[run,pre?'p'+beat:'',ci,k,bi,beat,zFrom,zTo,S.zloop].join();
+ if(key!==zLast){zLast=key;const first=!cur;
+  $('zlab').textContent=pre?'Einzählen':cur?(cur.t.length?`Jetzt zupfen · ${[...new Set(cur.t.map(t=>ZF[t.s]))].join(' + ')}`:'Jetzt'):'Zuerst';
+  $('znow').textContent=pre?beat:zWord(cur||nxt);
+  $('znext').innerHTML=pre?`Als Erstes: <b>${esc(zWord(nxt))}</b>`:first?'Tippe auf Start':nxt?`Danach: <b>${zWord(nxt)===zWord(cur)?'nochmal ':''}${esc(zWord(nxt))}</b>`:'Danach: fertig';
+  $('zfb').innerHTML=zFret(cur,nxt);$('zbar').textContent=`Takt ${bi+1} von ${z.bars.length}${run?' · Schlag '+beat:''}`}
+ $('zprog').firstElementChild.style.width=Math.max(0,Math.min(100,rel/L*100))+'%';
+ const c=$('zlane'),g=c.getContext('2d'),d=c.width/zW,H=c.height/d;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,zW,H);
+ const px=Math.max(120,zW*.24),pc=z.ppc,yo=s=>30+z.str.indexOf(s)*62+18,X=p=>px+(p-rel)*pc;
+ g.lineCap='round';
+ for(const s of z.str){g.strokeStyle='#e8d9be88';g.lineWidth=4.4-s*.6;g.beginPath();g.moveTo(44,yo(s));g.lineTo(zW,yo(s));g.stroke()}
+ const cop=S.zloop?[0,1,2].concat(run&&zPos>=L?[-1]:[]):[0];
+ g.textAlign='left';g.textBaseline='middle';
+ for(const q of cop)for(let i=zFrom;i<=zTo;i++){const b=z.bars[i],x=X(b.p-A+q*L);if(x<-20||x>zW+20)continue;g.strokeStyle='#d7c4ab66';g.lineWidth=2;g.beginPath();g.moveTo(x-30,24);g.lineTo(x-30,H-10);g.stroke();g.fillStyle='#d7c4ab';g.font='600 14px "Barlow Condensed",sans-serif';g.fillText('Takt '+(i+1),x-24,13)}
+ g.textAlign='center';
+ for(const q of cop)for(const n of sel){const x=X(n.p-A+q*L),x2=x+n.d*pc-34;if(x2<-40||x>zW+40)continue;
+  const now=run&&q===0&&n===cur,past=q<0||(run&&q===0&&!now&&n.p-A+n.d<=rel+1e-6);
+  for(const t of n.t){const y=yo(t.s);g.globalAlpha=past?.3:1;
+   g.strokeStyle=now?'#ff7a59':'#f4ece055';g.lineWidth=12;g.beginPath();g.moveTo(x,y);g.lineTo(Math.max(x,x2),y);g.stroke();
+   g.fillStyle=now?'#ff7a59':'#f4ece0';g.beginPath();g.arc(x,y,now?25:21,0,7);g.fill();
+   g.fillStyle=now?'#2a1209':'#24140f';g.font='700 28px "Barlow Condensed",sans-serif';g.fillText(t.f,x,y+1);g.globalAlpha=1}}
+ g.strokeStyle='#ffd23f';g.lineWidth=3;g.beginPath();g.moveTo(px,24);g.lineTo(px,H-6);g.stroke();
+ g.fillStyle='#120905';g.fillRect(0,0,44,H);for(const s of z.str){g.fillStyle='#f4ece0';g.font='700 26px "Barlow Condensed",sans-serif';g.fillText(ZN[s],22,yo(s)+1)}
+}
+function zAdd(txt){const o=zParse(txt),old=C.pieces.find(p=>{try{return zParse(p.txt).n===o.n}catch(e){return false}});
+ const id=old?old.id:'z'+Date.now();if(old)old.txt=txt;else C.pieces.push({id,txt});saveC();zLoad(id);toast(`„${o.n}“ ${old?'aktualisiert':'gespeichert'} und ausgewählt.`)}
+$('zplay').addEventListener('click',()=>zRun?zStop():zStart());
+$('zspeed').addEventListener('input',e=>zTempo(+e.target.value));
+document.querySelectorAll('[data-zd]').forEach(b=>b.addEventListener('click',()=>zTempo(S.zt+Number(b.dataset.zd))));
+$('zquick').addEventListener('click',e=>{const b=e.target.closest('[data-zs]');if(b)zTempo(+b.dataset.zs)});
+$('zfrom').addEventListener('change',e=>{zStop();zFrom=+e.target.value;if(zTo<zFrom){zTo=zFrom;$('zto').value=zTo}zLast=''});
+$('zto').addEventListener('change',e=>{zStop();zTo=+e.target.value;if(zFrom>zTo){zFrom=zTo;$('zfrom').value=zFrom}zLast=''});
+for(const k of ['zloop','zsnd','zclk']){$(k).checked=S[k];$(k).addEventListener('change',e=>{if(k==='zloop')zStop();S[k]=e.target.checked;saveS();zLast=''})}
+$('zvol').value=S.vol;$('zvol').addEventListener('input',e=>{S.vol=Number(e.target.value);$('vol').value=S.vol;if(master)master.gain.value=S.vol;saveS()});
+$('zlist').addEventListener('click',e=>{const d=e.target.closest('[data-del]');
+ if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='wirklich löschen?';return}C.pieces=C.pieces.filter(p=>p.id!==d.dataset.del);saveC();zLoad(S.zp);return}
+ const b=e.target.closest('button');if(b)zLoad(b.dataset.id)});
+$('zsave').addEventListener('click',()=>{$('zerr').textContent='';try{zAdd($('ztext').value);$('ztext').value=''}catch(e){$('zerr').textContent=e.message}});
+
 // ---------- Bedienelemente ----------
 function seg(id,items,key,fmt,after){
  const el=$(id);
@@ -1003,7 +1198,7 @@ modeUI();
 $('bpm').addEventListener('input',e=>setBpm(e.target.value));
 document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>setBpm(S.bpm+Number(b.dataset.b))));
 let taps=[];$('tap').addEventListener('click',()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>1){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);setBpm(60000/d)}if(taps.length>5)taps.shift()});
-$('vol').value=S.vol;$('vol').addEventListener('input',e=>{S.vol=Number(e.target.value);if(master)master.gain.value=S.vol;saveS()});
+$('vol').value=S.vol;$('vol').addEventListener('input',e=>{S.vol=Number(e.target.value);$('zvol').value=S.vol;if(master)master.gain.value=S.vol;saveS()});
 $('preview').checked=S.preview;$('preview').addEventListener('change',e=>{S.preview=e.target.checked;saveS();if(current)showChord(current)});
 seg('click',()=>['off','soft','loud'],'click',v=>({off:'Aus',soft:'Leise',loud:'Deutlich'})[v]);
 $('accent').checked=S.accent;$('accent').addEventListener('change',e=>{S.accent=e.target.checked;saveS()});
@@ -1047,7 +1242,7 @@ $('tstr').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(
 document.querySelectorAll('[data-a4]').forEach(b=>b.addEventListener('click',()=>{S.a4=Math.max(430,Math.min(450,S.a4+Number(b.dataset.a4)));saveS();tn.hist=[];drawTune()}));
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
- document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);if(b.dataset.v==='akkorde')renderLib();if(b.dataset.v==='stimmen'){if(playing)stop();drawTune()}});
+ document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);if(b.dataset.v!=='zupfen')zStop();else{if(playing)stop();zResize()}if(b.dataset.v==='akkorde')renderLib();if(b.dataset.v==='stimmen'){if(playing)stop();drawTune()}});
 
 function renderLib(){
  $('lib').innerHTML=allChords().map(c=>{const a=C.active.includes(c.n),st=C.stats[c.n];
@@ -1071,9 +1266,10 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
  if(chordByName(n)){toast('Den Namen gibt es schon.');return}
  C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
 
+if(!Array.isArray(C.pieces))C.pieces=[];zLoad(S.zp);
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 12';}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 13';}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();zStop()}});
 }
 </script>
 </body>
