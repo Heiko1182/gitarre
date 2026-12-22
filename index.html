@@ -1037,11 +1037,11 @@ function drawTune(){
 // ---------- Zupfen: mitlaufende Tabulatur ----------
 // Stücke stehen als Text (siehe zParse). Hier liegt nur Gemeinfreies; geschützte Lieder fügt Heiko als eigenes Stück ein, sie bleiben in localStorage.
 const ZP=[{id:'plaisir',txt:`Titel: Plaisir d'amour (Martini, um 1784)
-Info: die alte Melodie hinter „Can't Help Falling in Love“ · einfache Fassung auf 3 Saiten
+Info: die alte Melodie hinter „Can't Help Falling in Love“ · einfache Fassung auf 3 Saiten, Tempo wie bei Elvis
 Tempo: 100
 Takt: 3
-D0/1 | G0/3 | G2/3 | H0/3 | H0/2 H0/1 | H1/3 | H0/1.5 G0/0.5 H0/1 | G2/3 | G2/2 D0/1
-D2/3 | D4/3 | G0/2 G2/0.5 H0/0.5 | D2/1 G2/1.5 H1/0.5 | H0/3 | G2/3 | G0/3 | G0/2`}];
+D0/1 | G0/3 | G2/3 | H0/3 | H0/2 H0/1 | H1/2 H1/1 | H0/1 G0/1 H0/1 | G2/3 | G2/2 D0/1
+D2/3 | D4/3 | G0/1 G2/1 H0/1 | D2/1 G2/1 H1/1 | H0/3 | G2/3 | G0/3 | G0/2`}];
 const ZS={E:0,A:1,D:2,G:3,H:4,B:4,e:5},ZN=['E','A','D','G','H','e'],ZF=['Daumen','Daumen','Daumen','Zeigefinger','Mittelfinger','Ringfinger'];
 function zParse(txt){
  const o={n:'',info:'',bpm:80,m:4,notes:[],bars:[],len:0},body=[];
