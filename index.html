@@ -141,6 +141,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bpmv small{font-size:18px;color:var(--mute);font-weight:500;margin-left:4px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{min-height:44px;min-width:48px;padding:6px 12px;border-radius:11px;border:1px solid var(--line);background:none;font-weight:500}
+.slot{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.slot>b{line-height:44px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
@@ -246,10 +248,9 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    </div>
    <div id="songOpts"><p class="lbl">Lied wählen (Tempo und Groove werden passend gesetzt)</p><div class="songs" id="songs"></div><p class="note">Gezeigt werden nur Akkordfolgen zum Üben, vereinfacht. Liedtext und Melodie kennst du aus dem Original.</p></div>
    <div id="trainOpts" class="ctrl" style="gap:16px">
-    <div class="two">
-     <div><p class="lbl">Neuer Akkord auf Schlag</p><div class="seg" id="cbeat"></div></div>
-     <div><p class="lbl">Wechsel alle</p><div class="seg" id="cevery"></div></div>
-    </div>
+    <div><p class="lbl">Neuer Akkord auf Schlag (du kannst mehrere antippen)</p><div class="seg" id="cbeat"></div><div id="slots"></div>
+     <p class="note" id="slotNote"></p></div>
+    <div><p class="lbl">Wechsel alle</p><div class="seg" id="cevery"></div></div>
     <label class="sw">Nächsten Akkord vorher zeigen<input type="checkbox" id="preview"></label>
     <div><p class="lbl">Strenge der Erkennung: zählt ab <b id="strictv">70</b> %</p><input type="range" id="strict" min="0.55" max="0.9" step="0.01" aria-label="Strenge"><p class="note">Der Akkord zählt, wenn „Höre“ unten auf der Bühne mindestens diesen Wert zeigt (dann wird es grün) und klar vor anderen Akkorden liegt. Standard 70 %. Eingespielte Akkorde bekommen eine eigene, passende Schwelle.</p></div>
    </div>
@@ -384,7 +385,7 @@ const SONGS=[
  {id:'pop4',n:'Pop-Folge I–V–vi–IV',a:'steckt in hunderten Hits',bpm:90,g:'pop',s:[['Durchgehend',[['G',4],['D',4],['Em',4],['C',4]]]]},
  {id:'fifties',n:'50er-Folge I–vi–IV–V',a:'klassische Doo-Wop-Folge',bpm:100,g:'pop',s:[['Durchgehend',[['G',4],['Em',4],['C',4],['D',4]]]]}
 ];
-const STRUMS={off:{n:'Aus'},one:{n:'Einmal auf die 1, klingen lassen',p:'D.......'},q:{n:'Nur Abschläge',p:'D.D.D.D.'},e:{n:'Achtel ↓↑',p:'DUDUDUDU'},folk:{n:'Standard D-DU-UDU',p:'D.DU.UDU'},ball:{n:'Ballade',p:'D...D.DU'}};
+const STRUMS={off:{n:'Aus'},one:{n:'Einmal anschlagen, klingen lassen',p:'D.......'},q:{n:'Nur Abschläge',p:'D.D.D.D.'},e:{n:'Achtel ↓↑',p:'DUDUDUDU'},folk:{n:'Standard D-DU-UDU',p:'D.DU.UDU'},ball:{n:'Ballade',p:'D...D.DU'}};
 const DEF_ACTIVE=['Em','Am','C','D','G'];
 const GROOVES={
  rock:{n:'Rock',p:{k:'x.......x.x.....',s:'....x.......x...',h:'X.x.X.x.X.x.X.x.'}},
@@ -408,7 +409,7 @@ function pattern(g,m){
 
 // ---------- Speicher ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',cbeat:1,cevery:1,preview:true,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1,zp:'plaisir',zt:40,zsnd:true,zclk:true,zloop:true},LS.get('gu.settings',{}));
+const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',slots:null,cevery:1,preview:true,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1,zp:'plaisir',zt:40,zsnd:true,zclk:true,zloop:true},LS.get('gu.settings',{}));
 const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],pieces:[],tim:{n:0,ok:0,sum:0}},LS.get('gu.chords',{}));
 const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
 // Erkennung v3 misst anders (Halbtöne mit Oktavlage): alte eingespielte Klangbilder passen nicht mehr und werden verworfen
@@ -417,6 +418,8 @@ if(C.lver!==3){C.learned={};C.lver=3;saveC()}
 if(S.sv!==8){S.strict=.70;S.sv=8;LS.set('gu.settings',S)}
 // Version 11: Heiko will beim Üben unten immer den nächsten Akkord sehen -> Vorschau einmalig einschalten
 if(!S.pvv){S.preview=true;S.pvv=1;LS.set('gu.settings',S)}
+// Version 14: mehrere Wechsel pro Takt. S.slots = {Schlag: '*' (Zufall) oder fester Akkordname}; alte Einstellung (ein Schlag) übernehmen
+if(!S.slots||typeof S.slots!=='object'){S.slots={[S.cbeat||1]:'*'};delete S.cbeat;LS.set('gu.settings',S)}
 delete C.errlog;if(!C.hintx||typeof C.hintx!=='object')C.hintx={};
 
 const $=id=>document.getElementById(id);
@@ -630,12 +633,31 @@ function barSetup(){
 // Gewichtete Auswahl: schwache Akkorde und schwache Wechsel kommen öfter, starke bleiben in der Mischung
 const accOf=(m,k)=>m&&m[k]!=null?m[k]:.5;
 function weight(ex,n){return .6+(1-accOf(C.acc,n))*2.5+(ex?(1-accOf(C.tacc,ex+'>'+n))*1.5:0)}
-function pick(ex){
+function pick(ex,ex2){
  const pool=C.active.filter(n=>chordByName(n));if(!pool.length)return null;
- const opts=pool.length>1?pool.filter(n=>n!==ex):pool;
+ let opts=pool.length>1?pool.filter(n=>n!==ex):pool;
+ if(ex2&&opts.some(n=>n!==ex2))opts=opts.filter(n=>n!==ex2);
  const w=opts.map(n=>weight(ex,n)),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum;
  for(let i=0;i<opts.length;i++){r-=w[i];if(r<=0)return opts[i]}return opts[opts.length-1];
 }
+// Einzelakkorde: auf welchen Schlägen kommt ein neuer Akkord, und welcher? (Schläge, die es in der Taktart nicht gibt, ruhen)
+function slotList(){const b=METERS[S.meter][0],l=Object.keys(S.slots).map(Number).filter(x=>x>=1&&x<=b).sort((x,y)=>x-y);return l.length?l:[1]}
+function fixedAt(sl){const n=S.slots[sl];return n&&n!=='*'&&chordByName(n)?n:null}
+function slotAfter(sl){const l=slotList();return l.find(x=>x>sl)||l[0]}
+// Sekunden bis zum nächsten Wechsel. Unter 0,5 s erkennt das Mikrofon den Akkord nicht rechtzeitig
+// (Test: bei 0,5 s 90–100 % erkannt, bei 0,375 s nur 4 %): dann nicht werten, sonst gäbe es falsche Kreuze
+const MINGAP=.5;
+function slotGap(sl){const nx=slotList().find(x=>x>sl);return((nx||slotList()[0]+METERS[S.meter][0]*S.cevery)-sl)*60/S.bpm}
+function slotNote(){$('slotNote').textContent=(slotList().some(sl=>slotGap(sl)<MINGAP)?'Achtung: Bei diesem Tempo folgen die Wechsel zu schnell fürs Mikrofon. Diese Akkorde werden nicht gewertet (kein Haken, kein Kreuz). Mit weniger Tempo oder weniger Schlägen klappt es wieder. ':'')+'Zufall: Die App sucht den Akkord aus. Weitere Akkorde bekommst du hier, wenn du sie im Reiter „Akkorde“ antippst.'}
+// Zufallsakkord nie gleich dem vorigen und möglichst auch nicht gleich dem fest gewählten danach
+function slotChord(sl,ex){return fixedAt(sl)||pick(ex,fixedAt(slotAfter(sl)))}
+// „Einmal anschlagen“: bei Einzelakkorden ein Abschlag auf jedem Schlag, der einen neuen Akkord bringt, nicht nur auf der 1
+function strumPat(){const p=STRUMS[S.strum].p;if(S.strum!=='one'||S.mode!=='train')return p;
+ const [b,spb]=METERS[S.meter],on=slotList(),k=spb===4?2:1;return Array.from({length:b*k},(_,i)=>i%k===0&&on.includes(i/k+1)?'D':'.').join('')}
+let plan=null,lastSlot=0;
+function planNext(){const sl=slotAfter(lastSlot);plan={sl,n:slotChord(sl,current)};upcoming=plan.n}
+// Einstellung während des Spielens geändert: „Danach“ sofort anpassen
+function replan(){if(!playing||S.mode!=='train')return;planNext();if(current)showChord(current,null,true)}
 function schedule(t){
  if(step===0)cfg=barSetup();
  if(step>=cfg.n){step=0;cfg=barSetup()}
@@ -643,14 +665,14 @@ function schedule(t){
  if(step%spb===0){queue.push({t,type:'beat',beat:step/spb,bar});if(bar>=0){beatLog.push({t,one:step===0,d:spb*stepDur()});if(beatLog.length>32)beatLog.shift()}}
  if(bar<0){if(step%spb===0)DR.stick(t,step===0);return}
  if(spb===4?step%2===0:true){const sl=spb===4?step/2:step;queue.push({t,type:'sub',sl});
-  const sp=STRUMS[S.strum].p;if(sp&&S.shaker){const c=sp[sl%sp.length];if(c!=='.')DR.shaker(t,c==='U')}}
+  const sp=strumPat();if(sp&&S.shaker){const c=sp[sl%sp.length];if(c!=='.')DR.shaker(t,c==='U')}}
  if((S.mode==='song'||S.mode==='prog')&&step%spb===0){
   if(!songSeq.length)buildSong();
   if(songRem<=0){songIdx=(songIdx+1)%songSeq.length;songRem=songSeq[songIdx][1];queue.push({t,type:'chord',n:songSeq[songIdx][0],next:songSeq[(songIdx+1)%songSeq.length][0],sec:songSeq[songIdx][2]})}
   songRem--;
  }
  if(step%spb===0&&S.click!=='off'&&S.kit!=='click')DR.bell(t,step===0,S.click==='loud'?1:.55);
- if(S.mode==='train'&&step===(Math.min(S.cbeat,cfg.b)-1)*spb&&bar%S.cevery===0)queue.push({t,type:'chord'});
+ if(S.mode==='train'&&step%spb===0&&bar%S.cevery===0&&slotList().includes(step/spb+1))queue.push({t,type:'chord',sl:step/spb+1});
  // „Nur Klick“: kein Schlagzeug, nur Klick auf jedem Schlag (die 1 heller)
  if(S.kit==='click'){if(step%spb===0)DR.clk(t,step===0);return}
  if(step===0&&cfg.crash){DR.c(t,.9);DR.k(t,1)}
@@ -681,7 +703,7 @@ async function start(){
  try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
  initAudio();await ctx.resume();
  beatLog=[];tm.lastOn=0;tm.pend=null;playing=true;bar=S.countin?-1:0;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
- current=null;prevChord=null;upcoming=S.mode==='train'?pick(null):null;buildSong();idleReset();updScore();renderStats();
+ current=null;prevChord=null;upcoming=null;lastSlot=0;if(S.mode==='train')planNext();buildSong();idleReset();updScore();renderStats();
  timer=setInterval(loop,25);loop();
  $('play').textContent='Stopp';$('play').classList.add('on');
  $('status').textContent=S.countin?'Einzählen …':'Läuft';
@@ -703,10 +725,10 @@ function idleReset(){if(!playing&&Date.now()-session.last>IDLE){session={hit:0,t
 setInterval(()=>{if(playing)session.last=Date.now();else idleReset()},15000);
 function drawBeats(){
  const [b]=METERS[S.meter];
- $('beats').innerHTML=Array.from({length:b},(_,i)=>`<i class="${i===0?'one':''} ${S.mode==='train'&&i===Math.min(S.cbeat,b)-1?'chg':''}">${i+1}</i>`).join('');
+ $('beats').innerHTML=Array.from({length:b},(_,i)=>`<i class="${i===0?'one':''} ${S.mode==='train'&&slotList().includes(i+1)?'chg':''}">${i+1}</i>`).join('');
 }
-function showChord(n,msg){
- const el=$('chord');el.className=n?'':'small';el.textContent=n||msg||'';
+function showChord(n,msg,keep){
+ const el=$('chord');if(!keep)el.className=n?'':'small';el.textContent=n||msg||'';
  const c=n&&chordByName(n);$('dia').innerHTML=c?diagram(c.f):'';
  $('next').innerHTML=(S.preview||S.mode==='song'||S.mode==='prog')&&upcoming&&n?'Danach: <b>'+esc(upcoming)+'</b>':'';
 }
@@ -730,7 +752,7 @@ function finish(ok,silent){
  if(!win||win.done)return;win.done=true;
  const n=win.n,st=C.stats[n]||[0,0];st[1]++;if(ok)st[0]++;C.stats[n]=st;
  const v=ok?1:0;C.acc[n]=accOf(C.acc,n)*.8+v*.2;
- if(win.prev){const k=win.prev+'>'+n;C.tacc[k]=accOf(C.tacc,k)*.75+v*.25}
+ if(win.prev&&win.prev!==n){const k=win.prev+'>'+n;C.tacc[k]=accOf(C.tacc,k)*.75+v*.25}
  const ps=session.per[n]||[0,0];ps[1]++;if(ok)ps[0]++;session.per[n]=ps;
  session.tot++;if(ok)session.hit++;session.last=Date.now();updScore();
  if(!ok){const h=diagnose(win);if(h)addHint(n,h.k,h.t,h.marks);renderErrs()}
@@ -795,10 +817,13 @@ function renderStats(){
 function onChord(e){
  if(win&&!win.done&&mic)finish(false);
  if(e&&e.n){current=e.n;upcoming=e.next;$('status').textContent=seqTitle()+' · '+e.sec}
- else{current=upcoming||pick(null);upcoming=pick(current)}
+ else{
+  // Geplanten Akkord nehmen; passt der Plan nicht mehr (Einstellung gerade geändert), neu bestimmen
+  current=plan&&plan.sl===e.sl&&plan.n&&(fixedAt(e.sl)||plan.n)===plan.n?plan.n:slotChord(e.sl,current);
+  lastSlot=e.sl;planNext()}
  if(!current){showChord(null,'Keine Akkorde gewählt');return}
  showChord(current);
- win=mic?{n:current,prev:prevChord,done:false,since:performance.now(),good:0,sum:new Array(RN).fill(0),k:0,heard:{}}:null;prevChord=current;
+ win=mic&&!(e.sl&&slotGap(e.sl)<MINGAP)?{n:current,prev:prevChord,done:false,since:performance.now(),good:0,sum:new Array(RN).fill(0),k:0,heard:{}}:null;prevChord=current;
 }
 // Die Bildschirm-Schleife plant sich zuerst neu ein: Ein Fehler in der Erkennung darf die Anzeige nie mehr anhalten
 function report(e){try{const m=String(e&&e.message||e).slice(0,160);const L=LS.get('gu.err',[]);L.unshift(new Date().toLocaleString('de-DE')+': '+m);LS.set('gu.err',L.slice(0,5));
@@ -1185,15 +1210,29 @@ function seg(id,items,key,fmt,after){
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const raw=b.dataset.v;S[key]=typeof S[key]==='number'?Number(raw):raw;saveS();draw();after&&after()});
  draw();return draw;
 }
-function setBpm(v){S.bpm=Math.max(40,Math.min(220,Math.round(v)));$('bpm').value=S.bpm;$('bpmv').firstChild.nodeValue=S.bpm;saveS()}
-const redrawBeat=seg('cbeat',()=>Array.from({length:METERS[S.meter][0]},(_,i)=>i+1),'cbeat',null,drawBeats);
-const drawMeter=seg('meter',()=>Object.keys(METERS),'meter',null,()=>{if(S.cbeat>METERS[S.meter][0])S.cbeat=1;redrawBeat();drawBeats();drawStrum()});
+function setBpm(v){S.bpm=Math.max(40,Math.min(220,Math.round(v)));$('bpm').value=S.bpm;$('bpmv').firstChild.nodeValue=S.bpm;saveS();slotNote()}
+// Schläge antippen (mehrere möglich); darunter je Schlag: Zufall oder ein fester Akkord
+function redrawBeat(){
+ const on=slotList();
+ $('cbeat').innerHTML=Array.from({length:METERS[S.meter][0]},(_,i)=>`<button aria-pressed="${on.includes(i+1)}" data-v="${i+1}">${i+1}</button>`).join('');
+ $('slots').innerHTML=on.map(sl=>{const f=fixedAt(sl),names=C.active.filter(n=>chordByName(n));if(f&&!names.includes(f))names.push(f);
+  return `<div class="slot"><b>Auf ${sl}</b><div class="seg">${[['*','Zufall']].concat(names.map(n=>[n,n])).map(([v,t])=>`<button aria-pressed="${(f||'*')===v}" data-sl="${sl}" data-n="${esc(v)}">${esc(t)}</button>`).join('')}</div></div>`}).join('');
+ slotNote();
+}
+const slotsChanged=()=>{saveS();redrawBeat();drawBeats();drawStrum();replan()};
+$('cbeat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v,on=slotList();
+ if(on.includes(v)){if(on.length===1){toast('Mindestens ein Schlag muss gewählt sein.');return}delete S.slots[v]}
+ else{if(!S.slots[on[0]])S.slots[on[0]]='*';S.slots[v]='*'}
+ slotsChanged()});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.slots[b.dataset.sl]=b.dataset.n;slotsChanged()});
+redrawBeat();
+const drawMeter=seg('meter',()=>Object.keys(METERS),'meter',null,()=>{redrawBeat();drawBeats();drawStrum();replan()});
 const drawGroove=seg('groove',()=>Object.keys(GROOVES),'groove',v=>GROOVES[v].n);
 const kitUI=()=>{$('grooveBox').hidden=S.kit==='click'};seg('kit',()=>['drums','click'],'kit',v=>v==='click'?'Nur Klick':'Schlagzeug',kitUI);kitUI();
 seg('fill',()=>[0,4,8],'fill',v=>v?v+' Takten':'aus');
-seg('cevery',()=>[1,2,4],'cevery',v=>v===1?'1 Takt':v+' Takte');
+seg('cevery',()=>[1,2,4],'cevery',v=>v===1?'1 Takt':v+' Takte',slotNote);
 function modeUI(){$('trainOpts').hidden=S.mode!=='train';$('songOpts').hidden=S.mode!=='song';$('progOpts').hidden=S.mode!=='prog'}
-seg('mode',()=>['accomp','train','prog','song'],'mode',v=>({accomp:'Nur begleiten',train:'Einzelakkorde',prog:'Akkordfolgen',song:'Lied'})[v],()=>{if(S.mode==='prog'){buildSong();drawProgs();if(S.strum==='off'){S.strum='one';saveS();drawStrumSel();drawStrum()}}modeUI();drawBeats();win=null;if(S.mode==='accomp'&&playing)showChord(null,'Spiel einfach mit');if(S.mode==='train'&&playing)upcoming=pick(null);if(S.mode==='song'){buildSong();drawSongs()}});
+seg('mode',()=>['accomp','train','prog','song'],'mode',v=>({accomp:'Nur begleiten',train:'Einzelakkorde',prog:'Akkordfolgen',song:'Lied'})[v],()=>{if(S.mode==='prog'){buildSong();drawProgs();if(S.strum==='off'){S.strum='one';saveS();drawStrumSel();drawStrum()}}modeUI();drawBeats();drawStrum();win=null;if(S.mode==='accomp'&&playing)showChord(null,'Spiel einfach mit');if(S.mode==='train'&&playing){lastSlot=0;planNext()}if(S.mode==='song'){buildSong();drawSongs()}});
 modeUI();
 $('bpm').addEventListener('input',e=>setBpm(e.target.value));
 document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>setBpm(S.bpm+Number(b.dataset.b))));
@@ -1206,7 +1245,7 @@ $('bigcount').checked=S.bigcount;$('bigcount').addEventListener('change',e=>{S.b
 const drawStrumSel=seg('strumSel',()=>Object.keys(STRUMS),'strum',v=>STRUMS[v].n,drawStrum);
 $('shaker').checked=S.shaker;$('shaker').addEventListener('change',e=>{S.shaker=e.target.checked;saveS()});
 function drawStrum(){
- const p=STRUMS[S.strum].p,[b,spb]=METERS[S.meter];
+ const p=strumPat(),[b,spb]=METERS[S.meter];
  if(!p){$('strum').innerHTML='';return}
  const n=spb===4?b*2:b;
  $('strum').innerHTML=Array.from({length:n},(_,i)=>{const c=p[i%p.length],lab=spb===4?(i%2?'+':String(i/2+1)):String(i+1);
@@ -1245,6 +1284,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);if(b.dataset.v!=='zupfen')zStop();else{if(playing)stop();zResize()}if(b.dataset.v==='akkorde')renderLib();if(b.dataset.v==='stimmen'){if(playing)stop();drawTune()}});
 
 function renderLib(){
+ redrawBeat();
  $('lib').innerHTML=allChords().map(c=>{const a=C.active.includes(c.n),st=C.stats[c.n];
   return `<div class="cc ${a?'act':''}" data-n="${esc(c.n)}" role="button" tabindex="0" aria-pressed="${a}">
   <h3>${esc(c.n)}</h3>${diagram(c.f)}
@@ -1268,7 +1308,7 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
 
 if(!Array.isArray(C.pieces))C.pieces=[];zLoad(S.zp);
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 13';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 14';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();zStop()}});
 }
 </script>
