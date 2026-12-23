@@ -281,6 +281,35 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
 [data-look=rock] .tabs button[aria-selected=true],[data-look=rock] .seg.sm button[aria-pressed=true]{background:var(--gold);color:#1d1205}
 [data-look=rock] .fb{background:linear-gradient(#241a16,#0d0908)}
 [data-look=rock] #zlane{background:#070505}
+/* ---- Lied: Taktblatt, Songtext, Mischpult ---- */
+#chart{position:relative;display:grid;gap:8px;padding:4px 0}
+.crow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.cbar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid #d7c4ab55;border-radius:10px;overflow:hidden;background:#0003}
+.cbar i{font-style:normal;display:grid;grid-template-rows:26px 14px 18px;justify-items:center;align-items:center;padding:3px 0;color:#d7c4ab;border-radius:8px;font:600 15px/1 "Barlow Condensed",sans-serif}
+.cbar b{font-size:25px;color:#f4ece0}.cbar em{font-style:normal;font-size:17px;color:#f4ece0}
+.cbar i.nx{box-shadow:inset 0 0 0 2px var(--gold,#ffb020)}.cbar i.on{background:#f4ece0;color:#24140f}.cbar i.on :is(b,em){color:#24140f}
+.cbar i.on.hit{background:var(--acc);color:var(--accInk)}.cbar i.on.hit :is(b,em){color:var(--accInk)}
+#lyr{position:relative;text-align:center;padding:6px 4px;min-height:118px}
+.lyh{font-size:14px;color:#d7c4ab;min-height:20px}
+.lyl{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .32em;font:600 clamp(24px,3.4vw,38px)/1.15 "Barlow Condensed",sans-serif;color:#f4ece0}
+.lyl.nxt{font-size:clamp(18px,2.3vw,25px);opacity:.62;margin-top:4px}
+.lyl span{display:inline-grid;justify-items:start}.lyl u{text-decoration:none;font-size:.55em;line-height:1.1;min-height:1.1em;color:var(--gold,#ffb27a)}
+.lyl span.now{color:var(--gold,#ff9c7f)}
+#lyrTap{min-height:64px;width:min(100%,420px);font-size:20px;margin-top:6px}
+.stage.song{min-height:0!important}.stage.song #chord{font-size:clamp(72px,11vw,132px)}.stage.song #chord.small{font-size:clamp(34px,5vw,52px)}
+.stage.song #dia svg{width:clamp(84px,10vw,118px)}.stage.song .st-mid{padding:0;min-height:150px}.stage.song #beats{display:none}
+#next small{font-size:.8em;margin-left:.5em}
+.mix{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:10px 20px;align-items:end;padding:14px}.mix>.row,.mix>.note{grid-column:1/-1;margin:0}
+.mix .lbl{display:block}
+#liedB .txt{font:16px/1.5 Barlow,sans-serif;min-height:180px;margin:0}
+.taprow{display:grid;gap:10px}.tapbig{min-height:120px;font:600 30px "Barlow Condensed",sans-serif;background:var(--acc);color:var(--accInk);border:0;border-radius:16px;touch-action:manipulation}
+.lypv{display:grid;gap:10px}.lypv .lyl{color:var(--ink);justify-content:flex-start;font-size:22px}.lypv .lyl span{cursor:pointer;min-height:44px;align-content:end}.lypv .lyl u{color:var(--acc);font-weight:700;font-size:.8em}
+@media(max-width:700px){.mix{grid-template-columns:minmax(0,1fr)}.crow{gap:4px}.cbar b{font-size:20px}}
+.zfull{display:flex;flex-direction:column;gap:10px;position:relative}.zempty{position:relative;min-height:300px;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:#d7c4ab}.zempty b{font:600 30px "Barlow Condensed",sans-serif;color:#f4ece0}
+#metBtn[aria-pressed=true] .led{background:var(--ok);border-color:var(--ok);opacity:1}#zplay:disabled{opacity:.45}
+.stage.song.haslyr .st-mid{min-height:104px}.stage.song.haslyr #chord{font-size:clamp(56px,8vw,92px)}.stage.song.haslyr #chord.small{font-size:clamp(28px,4vw,42px)}.stage.song.haslyr #dia svg{width:88px}
+.lyrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px}.lyrow.sk{opacity:.55}.lyrow .btn{padding:6px 12px}.lyrow .tk{min-width:4.6em;text-align:center;font-weight:600}
+@media(max-width:700px){.lyrow{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -306,6 +335,8 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
    <div class="st-mid"><div id="chord" class="small">Los geht’s</div><div id="dia"></div></div>
    <div id="next"></div>
    <div id="hint" role="status"></div>
+   <div id="lyr" hidden></div>
+   <div id="chart" hidden></div>
    <div class="beats" id="beats"></div>
    <div class="strum" id="strum"></div>
    <div class="tim"><button class="btn dk" id="timb">Die 1: Auswertung</button><div class="tt"><i></i><small style="left:6px">zu früh</small><small style="right:6px">zu spät</small><b id="timk"></b></div><span id="timt">Mikrofon an: misst, ob du die 1 triffst</span></div>
@@ -323,7 +354,14 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
     <button class="btn" data-b="-1" aria-label="Langsamer">−</button><div id="bpmv">80<small>Schläge pro Minute</small></div><button class="btn" data-b="1" aria-label="Schneller">+</button>
     <input type="range" id="bpm" min="40" max="220" value="80" aria-label="Tempo">
    </div>
-   <div class="beg"><div class="seg" id="kit"></div><button class="btn" data-open="sh-set">Einstellungen</button></div>
+   <div class="beg"><div class="seg" id="kit"></div><button class="btn" id="metBtn" hidden></button><button class="btn" data-open="sh-set">Einstellungen</button></div>
+  </div>
+  <div class="card mix" id="mix" hidden>
+   <div><p class="lbl">Musik zum Mitspielen</p><div class="seg" id="ssrc"></div></div>
+   <div><label class="lbl" for="svol">Lautstärke Lied</label><input type="range" id="svol" min="0" max="1" step="0.05"></div>
+   <div><label class="lbl" for="mvol">Lautstärke Metronom</label><input type="range" id="mvol" min="0" max="1" step="0.05"></div>
+   <div class="row"><button class="btn" data-lied="rec" id="recBtn"></button><button class="btn" data-lied="lyr" id="lyrBtn"></button></div>
+   <p class="note" id="mixNote"></p>
   </div>
   <div class="card">
    <div class="seg sm" id="evalTab"><button data-e="stats" aria-pressed="true">Diese Übung</button><button data-e="one" aria-pressed="false">Die 1 im Takt</button><button data-e="errs" aria-pressed="false">Auswertung je Akkord</button></div>
@@ -335,10 +373,13 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
 <section class="view" id="v-zupfen" hidden>
  <div class="leftcol">
   <div class="card stage zst">
+   <div id="zempty" class="zempty" hidden><b>Hier ist noch Platz</b><span>Sobald du ein Zupfstück hast, legst du es mit „+ Eigenes Stück“ an.</span></div>
+   <div id="zfull" class="zfull">
    <div class="st-top" style="padding-left:0"><span id="ztitle"></span><span id="zbar"></span></div>
    <div class="znow"><div><p id="zlab">Zuerst</p><div id="znow"></div><p id="znext"></p></div><div id="zfb"></div></div>
    <canvas id="zlane" role="img" aria-label="Mitlaufende Tabulatur"></canvas>
    <div id="zprog"><b></b></div>
+   </div>
   </div>
   <div class="card bar3">
    <button class="pickbtn" data-open="sh-zst"><small>Stück</small><b id="zpickT"></b><span id="zpickD"></span></button>
@@ -393,6 +434,7 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
   <details class="fold"><summary>Eigenes hinzufügen</summary><ul>
    <li><b>Akkord:</b> unter „Akkorde“ suchen oder den Griff auf dem Griffbrett antippen, anhören, speichern, einspielen.</li>
    <li><b>Folge oder Lied:</b> Akkorde der Reihe nach antippen, speichern, üben.</li>
+   <li><b>Aufnahme und Songtext zum Lied:</b> unter „Üben“ bei „Lied“ die Knöpfe unter der Bühne. Beides bleibt nur auf diesem Gerät.</li>
    <li><b>Zupfstück:</b> Töne auf dem Griffbrett antippen. Die App setzt die Taktstriche selbst.</li>
    <li>Alles bleibt nur auf diesem Gerät.</li></ul></details>
   <details class="fold"><summary>Schlagmuster lernen</summary><ul>
@@ -433,7 +475,7 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
  <div class="ctrl" data-sec="rh">
   <div><p class="lbl">Taktart</p><div class="seg" id="meter"></div></div>
   <div id="grooveBox"><p class="lbl">Schlagzeug-Stil</p><div class="seg" id="groove"></div></div>
-  <div><p class="lbl">Lautstärke</p><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Lautstärke"></div>
+  <div><p class="lbl">Lautstärke (im Lied: Regler unter der Bühne)</p><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Lautstärke"></div>
   <div><p class="lbl">Kleiner Trommelwirbel alle</p><div class="seg" id="fill"></div></div>
   <div><p class="lbl">Zählton auf jedem Schlag</p><div class="seg" id="click"></div></div>
   <label class="sw">Bassdrum immer auf der 1<input type="checkbox" id="accent"></label>
@@ -473,6 +515,13 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
  </div>
 </aside>
 
+<aside class="sheet wide" id="sh-lied" role="dialog" aria-label="Lied einrichten" hidden>
+ <div class="shead"><h2 id="liedT"></h2><button class="btn" data-close="1">Fertig</button></div>
+ <div id="liedB" class="edg"></div>
+ <input type="file" id="recFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.aif,.aiff" hidden>
+ <input type="file" id="lyrFile" accept=".md,.markdown,.txt,text/plain,text/markdown" hidden>
+</aside>
+
 <aside class="sheet wide" id="sh-ed" role="dialog" aria-label="Eigenes bearbeiten" hidden>
  <div class="shead"><h2 id="edT"></h2><button class="btn" data-close="1">Schließen</button></div>
  <div id="edB"></div>
@@ -492,16 +541,7 @@ const BUILTIN=[['Em','022000'],['Am','x02210'],['C','x32010'],['D','xx0232'],['G
 const SHEET=[['G','C','D','C'],['G','Em','C','D'],['G','C','D','D'],['Em','D','C','G'],['G','G','C','D'],['G','C','D','G']];
 const PROGS=SHEET.map((p,i)=>({id:'z'+(i+1),n:'Zeile '+(i+1),c:p})).concat([{id:'blatt',n:'Ganzes Blatt',c:[],all:1}]);
 const SONGS=[
- {id:'heaven',n:"Knockin' on Heaven's Door",a:'Bob Dylan',bpm:68,g:'ballade',s:[['Durchgehend',[['G',4],['D',4],['Am',8],['G',4],['D',4],['C',8]]]]},
- {id:'zombie',n:'Zombie',a:'The Cranberries',bpm:84,g:'rock',s:[['Durchgehend',[['Em',4],['C',4],['G',4],['D',4]]]]},
- {id:'standby',n:'Stand by Me',a:'Ben E. King',bpm:110,g:'pop',k:'nach G versetzt',s:[['Durchgehend',[['G',8],['Em',8],['C',4],['D',4],['G',8]]]]},
- {id:'jetplane',n:'Leaving on a Jet Plane',a:'John Denver',bpm:90,g:'pop',s:[['Strophe & Refrain',[['G',4],['C',4],['G',4],['C',4],['G',4],['C',4],['D',8]]]]},
- {id:'browneyed',n:'Brown Eyed Girl',a:'Van Morrison',bpm:120,g:'rock',s:[['Strophe',[['G',4],['C',4],['G',4],['D',4],['G',4],['C',4],['G',4],['D',4]]],['Refrain',[['C',4],['D',4],['G',4],['Em',4],['C',4],['D',4],['G',4],['D',4]]]]},
- {id:'alabama',n:'Sweet Home Alabama',a:'Lynyrd Skynyrd',bpm:96,g:'rock',s:[['Durchgehend',[['D',2],['C',2],['G',4]]]]},
- {id:'riptide',n:'Riptide',a:'Vance Joy',bpm:100,g:'pop',s:[['Durchgehend',[['Am',4],['G',4],['C',8]]]]},
- {id:'roads',n:'Take Me Home, Country Roads',a:'John Denver',bpm:80,g:'pop',k:'nach G versetzt',s:[['Strophe',[['G',4],['Em',4],['D',4],['C',4],['G',8]]],['Refrain',[['G',4],['D',4],['Em',4],['C',4],['G',4],['D',4],['C',4],['G',4]]]]},
- {id:'pop4',n:'Pop-Folge I–V–vi–IV',a:'steckt in hunderten Hits',bpm:90,g:'pop',s:[['Durchgehend',[['G',4],['D',4],['Em',4],['C',4]]]]},
- {id:'fifties',n:'50er-Folge I–vi–IV–V',a:'klassische Doo-Wop-Folge',bpm:100,g:'pop',s:[['Durchgehend',[['G',4],['Em',4],['C',4],['D',4]]]]}
+ {id:'heaven',n:"Knockin' on Heaven's Door",a:'Bob Dylan',bpm:68,g:'ballade',s:[['Durchgehend',[['G',2],['D',2],['Am',4],['G',2],['D',2],['C',4]]]]}
 ];
 const STRUMS={off:{n:'Aus'},one:{n:'Einmal anschlagen, klingen lassen',p:'D.......'},q:{n:'Nur Abschläge',p:'D.D.D.D.'},e:{n:'Achtel ↓↑',p:'DUDUDUDU'},folk:{n:'Standard ↓ ↓↑ ↑↓↑',p:'D.DU.UDU'},ball:{n:'Ballade',p:'D...D.DU'}};
 const DEF_ACTIVE=['Em','Am','C','D','G'];
@@ -531,8 +571,8 @@ function pattern(g,m){
 const K2=k=>k.replace(/^gu\./,'gu2.');
 var isNew=false;try{isNew=!localStorage.getItem('gu2.chords')&&!localStorage.getItem('gu.chords')}catch(e){}
 const LS={get(k,d){try{const v=localStorage.getItem(K2(k))??localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K2(k),JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',slots:null,cevery:1,preview:true,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1,zp:'plaisir',zt:40,zsnd:true,zclk:true,zloop:true},LS.get('gu.settings',{}));
-const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],pieces:[],songs:[],ones:[]},LS.get('gu.chords',{}));
+const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',slots:null,cevery:1,preview:true,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1,zp:'',zt:40,zsnd:true,zclk:true,zloop:true,spd:100,ssrc:'band',svol:.7,smet:true,mvol:.7},LS.get('gu.settings',{}));
+const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],pieces:[],songs:[],ones:[],lyr:{},rec:{}},LS.get('gu.chords',{}));
 if(!Array.isArray(C.ones))C.ones=[];if(!Array.isArray(C.songs))C.songs=[];if(!Array.isArray(C.pieces))C.pieces=[];
 var uiOn=false;
 const saveS=()=>{LS.set('gu.settings',S);if(uiOn)uiSum()},saveC=()=>{LS.set('gu.chords',C);if(uiOn)uiSum()};
@@ -548,6 +588,9 @@ if(!S.pvv){S.preview=true;S.pvv=1;LS.set('gu.settings',S)}
 if(!S.slots||typeof S.slots!=='object'){S.slots={[S.cbeat||1]:'*'};delete S.cbeat;LS.set('gu.settings',S)}
 // Version 17: Anschlag-Messung überhört jetzt die eigenen Klicks der App; ein früher eingemessener Wert passt nicht mehr sicher
 if(S.latv!==17){S.lat=0;S.latAt=0;S.latv=17;LS.set('gu.settings',S)}
+// Version 18: Heiko lernt „Knockin' on Heaven's Door“. Einmalig dorthin springen, danach gelten wieder seine eigenen Einstellungen
+if(S.sgv!==18){S.sgv=18;if(!isNew)Object.assign(S,{mode:'song',song:'heaven',groove:'ballade',meter:'4/4',strum:'one',spd:100});LS.set('gu.settings',S)}
+if(!allSongs().some(x=>x.id===S.song))S.song='heaven';
 delete C.errlog;if(!C.hintx||typeof C.hintx!=='object')C.hintx={};
 
 const $=id=>document.getElementById(id);
@@ -705,17 +748,18 @@ function diagram(fr,marks,hi){
 }
 
 // ---------- Audio ----------
-let ctx,master,comp,noise;
+let ctx,master,comp,noise,songG=null,metG=null,bus=null;
 function initAudio(){
  if(ctx)return;
  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
  comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
  ctx.onstatechange=()=>{if(playing&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})};
  master=ctx.createGain();master.gain.value=S.vol;master.connect(comp);comp.connect(ctx.destination);
+ songG=ctx.createGain();songG.gain.value=S.svol;songG.connect(comp);metG=ctx.createGain();metG.gain.value=S.mvol;metG.connect(comp);
  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 }
 const own=[];
-function env(t,v,dec){if(own[own.length-1]!==t){own.push(t);if(own.length>80)own.shift()}const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+dec);g.connect(master);return g}
+function env(t,v,dec){if(own[own.length-1]!==t){own.push(t);if(own.length>80)own.shift()}const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+dec);g.connect(bus||master);return g}
 function nz(t,dec,dest,type,freq,q){const s=ctx.createBufferSource();s.buffer=noise;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;s.connect(f);f.connect(dest);s.start(t,Math.random()*1.5);s.stop(t+dec+.05)}
 function tone(t,dec,dest,type,f0,f1,fall){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+fall);o.connect(dest);o.start(t);o.stop(t+dec+.05)}
 const hits=[];
@@ -752,7 +796,7 @@ function buildSong(){
  const so=curSong();so.s.forEach(([sec,seq])=>seq.forEach(([c,b])=>songSeq.push([c,b,sec])));
 }
 let playing=false,timer=null,nextT=0,step=0,bar=0,cfg=null,prevFill=false,queue=[],current=null,upcoming=null,wake=null;
-function stepDur(){return 60/S.bpm/METERS[S.meter][1]}
+function stepDur(){if(recRun)return recBar(Math.max(bar,startBar))/METERS[S.meter][0]/METERS[S.meter][1]/recRun.rate;return 60/S.bpm/METERS[S.meter][1]}
 function barSetup(){
  const [b,spb]=METERS[S.meter];
  const c={b,spb,n:b*spb,p:pattern(S.groove,S.meter),fill:false,fs:99,ft:0,crash:bar===0||prevFill};
@@ -791,19 +835,21 @@ function schedule(t){
  if(step===0)cfg=barSetup();
  if(step>=cfg.n){step=0;cfg=barSetup()}
  const {spb,p}=cfg,soft=(GROOVES[S.groove].soft ? .7 : 1);
- if(step%spb===0){queue.push({t,type:'beat',beat:step/spb,bar});if(bar>=0){beatLog.push({t,one:step===0,d:spb*stepDur(),exp:step===0&&S.strum!=='off'&&strumPat()?.[0]==='D'});if(beatLog.length>32)beatLog.shift()}}
+ if(step%spb===0){queue.push({t,type:'beat',beat:step/spb,bar});if(bar>=0){beatLog.push({t,one:step===0,d:spb*stepDur(),bt:step/spb+1,exp:step===0&&S.strum!=='off'&&strumPat()?.[0]==='D'});if(beatLog.length>32)beatLog.shift()}}
  if(bar<0){if(step%spb===0)DR.stick(t,step===0);return}
  if(spb===4?step%2===0:true){const sl=spb===4?step/2:step;queue.push({t,type:'sub',sl});
   const sp=strumPat();if(sp&&S.shaker){const c=sp[sl%sp.length];if(c!=='.')DR.shaker(t,c==='U')}}
  if((S.mode==='song'||S.mode==='prog')&&step%spb===0){
   if(!songSeq.length)buildSong();
-  if(songRem<=0){songIdx=(songIdx+1)%songSeq.length;songRem=songSeq[songIdx][1];queue.push({t,type:'chord',n:songSeq[songIdx][0],next:songSeq[(songIdx+1)%songSeq.length][0],sec:songSeq[songIdx][2]})}
+  if(songRem<=0){songIdx=(songIdx+1)%songSeq.length;songRem=songSeq[songIdx][1]-songSkip;songSkip=0;if(isSong()&&songSrc()==='band'&&S.svol>0)bandChord(t,songSeq[songIdx][0],songRem);queue.push({t,type:'chord',n:songSeq[songIdx][0],next:songSeq[(songIdx+1)%songSeq.length][0],sec:songSeq[songIdx][2]})}
   songRem--;
  }
- if(step%spb===0&&S.click!=='off'&&S.kit!=='click')DR.bell(t,step===0,S.click==='loud'?1:.55);
+ if(!isSong()&&step%spb===0&&S.click!=='off'&&S.kit!=='click')DR.bell(t,step===0,S.click==='loud'?1:.55);
  if(S.mode==='train'&&step%spb===0&&bar%S.cevery===0&&slotList().includes(step/spb+1))queue.push({t,type:'chord',sl:step/spb+1});
+ // Lied: Metronom und Musik laufen über zwei getrennte Regler
+ if(isSong()){if(S.smet&&S.mvol>0&&step%spb===0)DR.clk(t,step===0);if(songSrc()!=='band'||S.svol<=0)return;bus=songG}
  // „Nur Klick“: kein Schlagzeug, nur Klick auf jedem Schlag (die 1 heller)
- if(S.kit==='click'){if(step%spb===0)DR.clk(t,step===0);return}
+ else if(S.kit==='click'){if(step%spb===0)DR.clk(t,step===0);return}
  if(step===0&&cfg.crash){DR.c(t,.9);DR.k(t,1)}
  if(cfg.fill&&step>=cfg.fs){
   const i=step-cfg.fs,len=cfg.n-cfg.fs,q=Math.floor(i/len*4),vel=.55+.45*i/len;
@@ -823,16 +869,19 @@ function schedule(t){
 }
 function loop(){
  while(nextT<ctx.currentTime+.12){
-  schedule(nextT);nextT+=stepDur();step++;
-  if(step>=cfg.n){step=0;bar++}
+  if(recRun&&bar>=recRun.n){if(!recRun.end){recRun.end=1;queue.push({t:nextT,type:'end'})}return}
+  bus=isSong()?metG:null;try{schedule(nextT)}finally{bus=null}
+  nextT+=stepDur();step++;
+  if(step>=cfg.n){step=0;bar=bar<0?startBar:bar+1}
  }
 }
 let beatLog=[];
-async function start(){
+async function start(from){
+ startBar=0;recRun=null;songPos=null;if(isSong()&&songSrc()==='rec'&&!await recReady(S.song)){S.ssrc='band';saveS();mixUI();toast('Die Aufnahme lässt sich nicht öffnen. Es spielt die App-Band.')}
  try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
  initAudio();await ctx.resume();
- beatLog=[];tm.lastOn=0;tm.pend=[];tm.st=[];tm.mask=[];tm.miss=[];tS.a=[];playing=true;bar=S.countin?-1:0;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
- current=null;prevChord=null;upcoming=null;lastSlot=0;if(S.mode==='train')planNext();buildSong();idleReset();updScore();renderStats();
+ beatLog=[];tm.lastOn=0;tm.pend=[];tm.st=[];tm.mask=[];tm.miss=[];tS.a=[];playing=true;startBar=from||0;bar=S.countin?-1:startBar;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
+ current=null;prevChord=null;upcoming=null;lastSlot=0;if(S.mode==='train')planNext();buildSong();if(isSong()){if(songSrc()==='rec')recBegin();songSeek(startBar*METERS[S.meter][0])}songUI();idleReset();updScore();renderStats();
  timer=setInterval(loop,25);loop();
  $('play').textContent='Stopp';$('play').classList.add('on');
  $('status').textContent=S.countin?'Einzählen …':'Läuft';
@@ -840,12 +889,220 @@ async function start(){
  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
 }
 function stop(){
- playing=false;session.last=Date.now();clearInterval(timer);queue=[];
+ playing=false;if(recRun){recStop(recRun.run);recRun=null}if(bandOut){try{bandOut.gain.setTargetAtTime(0,ctx.currentTime,.03)}catch(e){}bandOut=null}lyrTapEnd();session.last=Date.now();clearInterval(timer);queue=[];
 win=null; current=null;calEnd();oneSum();
  $('play').textContent='Start';$('play').classList.remove('on');$('status').textContent='Pausiert';
- document.querySelectorAll('.beats i').forEach(e=>e.classList.remove('on'));$('count').textContent='';
+ document.querySelectorAll('.beats i').forEach(e=>e.classList.remove('on'));$('count').textContent='';songPos=null;songUI();
  try{wake&&wake.release()}catch(e){}wake=null;
 }
+
+// ================= Lied: Musik zum Mitspielen, Taktblatt, Songtext =================
+// Die App liefert weder Aufnahme noch Songtext mit. Beides fügt man selbst ein, es bleibt auf dem Gerät:
+// Aufnahme in IndexedDB („gu2-audio“), Takte dazu in C.rec, Songtext in C.lyr
+if(!C.lyr||typeof C.lyr!=='object')C.lyr={};if(!C.rec||typeof C.rec!=='object')C.rec={};
+let recRun=null,startBar=0,songSkip=0,songPos=null,bandOut=null,recMem=null,tapRun=null,lyrTap=null,liedTab='rec';
+const isSong=()=>S.mode==='song'&&!tm.cal;
+const songSrc=()=>S.ssrc==='rec'&&!C.rec[S.song]?'band':S.ssrc;
+const songBeats=()=>METERS[S.meter][0];
+const songBase=()=>songSrc()==='rec'?C.rec[S.song].bpm:curSong().bpm;
+function songPct(p){S.spd=Math.max(50,Math.min(110,Math.round(p)));const old=S.bpm;S.bpm=songBase()*S.spd/100;saveS();drawTempo();
+ // Eine laufende Aufnahme setzt nach dem Verstellen am selben Takt neu an, mit Einzählen
+ if(recRun&&old!==S.bpm){clearTimeout(songPct.t);songPct.t=setTimeout(()=>{if(!recRun)return;const b=Math.max(startBar,songPos?Math.floor(songPos.p/songBeats()):0);stop();start(b).catch(report)},500)}}
+function drawTempo(){const so=S.mode==='song',r=$('bpm'),v=$('bpmv');r.min=so?50:40;r.max=so?110:220;r.value=so?S.spd:S.bpm;v.firstChild.nodeValue=so?S.spd+' %':Math.round(S.bpm);v.querySelector('small').textContent=so?`${S.spd===100?'Originaltempo':'vom Original'} · ${Math.round(S.bpm)} Schläge pro Minute`:'Schläge pro Minute';r.setAttribute('aria-label',so?'Tempo in Prozent vom Original':'Tempo')}
+
+// ---------- Welcher Akkord liegt auf welchem Schlag? ----------
+function songTotal(){return songSeq.reduce((a,x)=>a+x[1],0)}
+const songShift=()=>songSrc()==='rec'?(C.rec[S.song].sh||0)*songBeats():0;
+function chordAt(p){if(!songSeq.length)buildSong();const T=songTotal(),q=p-songShift(),m=((q%T)+T)%T;let a=0;for(let i=0;i<songSeq.length;i++){const l=songSeq[i][1];if(m<a+l)return{i,n:songSeq[i][0],p:p-(m-a),l};a+=l}}
+function songSeek(p){const c=chordAt(p);songIdx=c.i-1;songRem=0;songSkip=p-c.p}
+function songCount(){if(!isSong()||!songPos||songPos.p<0)return'';const c=chordAt(songPos.p),r=c.p+c.l-songPos.p;return `<small>${r===1?'auf dem nächsten Schlag':`in ${r} Schlägen`}</small>`}
+
+// ---------- App-Band: Bass und weiche Orgel aus den Akkorden, Schlagzeug kommt vom Rhythmus ----------
+function bandChord(t,n,beats){const c=chordByName(n),f=c&&parseFrets(c.f);if(!f)return;const ns=f.map((x,i)=>x<0?null:OPEN[i]+x).filter(x=>x!=null),d=beats*60/S.bpm;
+ if(!bandOut){bandOut=ctx.createGain();bandOut.connect(songG)}
+ const hz=m=>440*Math.pow(2,(m-69)/12),bass=Math.min(...ns),pcs=[...new Set(ns.map(x=>x%12))].slice(0,4);
+ const lp=ctx.createBiquadFilter(),g=ctx.createGain();lp.type='lowpass';lp.frequency.value=1100;lp.connect(g);g.connect(bandOut);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.075,t+.06);g.gain.setValueAtTime(.075,t+Math.max(.07,d-.09));g.gain.linearRampToValueAtTime(.0001,t+d+.05);
+ for(const p of pcs)for(const cent of [-4,4]){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=hz(55+((p-7+12)%12));o.detune.value=cent;o.connect(lp);o.start(t);o.stop(t+d+.08)}
+ const low=bass>45?bass-12:bass;for(let b=0;b<beats;b+=2)zPluck(low,t+b*60/S.bpm,Math.min(2,beats-b)*60/S.bpm*.9,bandOut)}
+
+// ---------- Schon vermessene Aufnahmen: nur Zeitpunkte der Einsen, keine Musik ----------
+// Erkannt an Länge und erstem lauten Moment; der gleicht auch aus, wenn ein Gerät die Datei minimal versetzt öffnet
+const KNOWN={heaven:[{dur:184.29,first:1.655,sing:8,lines:2,B:[2.508,5.924,9.335,12.748,16.161,19.579,22.987,26.390,29.806,33.226,36.647,40.057,43.464,46.877,50.300,53.697,57.115,60.522,63.939,67.351,70.767,74.176,77.590,80.996,84.412,87.813,91.218,94.630,98.047,101.468,104.885,108.296,111.708,115.104,118.511,121.925,125.344,128.759,132.172,135.587,139.002,142.409,145.816,149.221,152.632,156.054,159.468,162.886,166.300,169.713,173.121,176.528,179.934,183.344]}]};
+function recKnown(id,m){for(const k of KNOWN[id]||[]){if(Math.abs(m.dur-k.dur)>.5)continue;const A=m.ch[0],Q=m.ch[1]||A;let mx=0;for(let i=0;i<m.n;i++){const x=Math.abs(A[i]+Q[i]);if(x>mx)mx=x}
+  let f=0;while(f<m.n&&Math.abs(A[f]+Q[f])<.1*mx)f++;const d=f/m.sr-k.first;if(Math.abs(d)>.15)continue;const B=k.B.map(x=>+(x+d).toFixed(4));
+  return{B,bpm:+(60*songBeats()*(B.length-1)/(B[B.length-1]-B[0])).toFixed(2),off:0,sh:0,sing:k.sing,lines:k.lines}}return null}
+
+// ---------- Aufnahme speichern und laden ----------
+function recDb(){return new Promise((ok,no)=>{const q=indexedDB.open('gu2-audio',1);q.onupgradeneeded=()=>q.result.createObjectStore('rec');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function recDo(mode,fn){const d=await recDb();try{return await new Promise((ok,no)=>{const x=d.transaction('rec',mode),r=fn(x.objectStore('rec'));x.oncomplete=()=>ok(r&&r.result);x.onerror=x.onabort=()=>no(x.error)})}finally{d.close()}}
+function recDel(id){if(recMem&&recMem.id===id)recMem=null;return recDo('readwrite',s=>s.delete(id)).catch(()=>{})}
+function recDecode(data){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,o=new O(1,1,44100);return new Promise((ok,no)=>{const p=o.decodeAudioData(data.slice(0),ok,no);if(p&&p.catch)p.catch(no)})}
+async function recReady(id){if(recMem&&recMem.id===id)return recMem;$('status').textContent='Aufnahme wird geöffnet …';
+ try{const data=await recDo('readonly',s=>s.get(id));if(!data)throw new Error('Aufnahme nicht mehr auf dem Gerät');recMem=recPrep(id,await recDecode(data));return recMem}catch(e){report(e);return null}}
+function recPrep(id,buf){const ch=[...Array(Math.min(2,buf.numberOfChannels))].map((_,i)=>buf.getChannelData(i));return{id,ch,sr:buf.sampleRate,n:buf.length,dur:buf.duration}}
+async function recImport(f){const id=S.song;let mem;
+ try{if(playing)stop();toast('Aufnahme wird gelesen …');const data=await f.arrayBuffer();
+  try{mem=recPrep(id,await recDecode(data))}catch(e){toast('Diese Datei lässt sich nicht abspielen. Dateien aus dem Apple-Music-Abo sind gesperrt, gekaufte Dateien (m4a, mp3) gehen.');return}
+  await recDo('readwrite',s=>s.put(data,id));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  recMem=mem;delete C.rec[id];const kn=recKnown(id,mem);if(kn)C.rec[id]=kn;C.recName=Object.assign(C.recName||{},{[id]:f.name});saveC();S.ssrc=kn?'rec':'band';songPct(S.spd);songUI();liedDraw();toast(kn?'Aufnahme erkannt. Die Takte sind schon eingestellt.':'Aufnahme geladen. Jetzt einmal mittippen.')
+ }catch(e){report(e);toast('Speichern hat nicht geklappt. Ist auf dem Gerät noch Platz?')}}
+
+// ---------- Abspielen in jedem Tempo bei gleicher Tonhöhe ----------
+// Die Aufnahme wird in kurze, überlappende Stücke geschnitten. Langsamer heißt: Die Stücke rücken im Original enger
+// zusammen. Jedes Stück darf sich ein wenig verschieben, bis seine Welle an die vorige passt, sonst klänge es rau.
+const WL=3528,WH=1764,WS=440,WM=20;let wWin=null;
+function wsola(m,r,k0){
+ if(!wWin){wWin=new Float32Array(WL);for(let i=0;i<WL;i++)wWin[i]=.5-.5*Math.cos(2*Math.PI*i/WL)}
+ const out=m.ch.map(()=>new Float32Array(WM*WH+WH)),A=m.ch[0],B=m.ch[1]||A,at=i=>i>=0&&i<m.n?A[i]+B[i]:0;
+ for(let j=0;j<WM;j++){let p=Math.round(r.s0*m.sr+r.rate*((k0+j)*WH+WL/2)-WL/2);
+  if(r.prev!=null){const w=r.prev+WH;if(r.rate===1)p=w;else{let b=p,bs=-Infinity;
+    const sc=(q,st)=>{let x=0,e=1e-6;for(let i=0;i<WH;i+=st){const y=at(q+i);x+=at(w+i)*y;e+=y*y}return x/Math.sqrt(e)};
+    for(let q=p-WS;q<=p+WS;q+=8){const s=sc(q,12);if(s>bs){bs=s;b=q}}
+    const c=b;bs=-Infinity;for(let q=c-8;q<=c+8;q++){const s=sc(q,5);if(s>bs){bs=s;b=q}}p=b}}
+  r.prev=p;const o=j*WH;for(let c=0;c<out.length;c++){const x=m.ch[c],y=out[c];for(let i=0;i<WL;i++){const q=p+i;if(q>=0&&q<m.n)y[o+i]+=x[q]*wWin[i]}}}
+ return out}
+// Startet die Aufnahme: Zur Uhrzeit t0 klingt die Stelle s0 (Sekunden im Original)
+function recPlay(m,t0,s0,rate){const g=ctx.createGain();g.connect(songG);const r={m,t0,s0,rate,k:0,prev:null,g,src:[],ctx};
+ const fill=()=>{if(r.ctx!==ctx)return recStop(r);while(t0+r.k*WH/m.sr<ctx.currentTime+1.6&&s0+r.k*WH/m.sr*rate<m.dur){
+   const ch=wsola(m,r,r.k),b=ctx.createBuffer(ch.length,ch[0].length,m.sr);ch.forEach((x,i)=>b.getChannelData(i).set(x));
+   const s=ctx.createBufferSource(),t=t0+r.k*WH/m.sr;s.buffer=b;s.connect(g);t<ctx.currentTime?s.start(ctx.currentTime,Math.min(b.duration,ctx.currentTime-t)):s.start(t);r.src.push(s);if(r.src.length>8)r.src.shift();r.k+=WM}};
+ r.timer=setInterval(()=>{try{fill()}catch(e){clearInterval(r.timer);report(e)}},120);fill();return r}
+function recStop(r){if(!r)return;clearInterval(r.timer);try{r.g.gain.setTargetAtTime(0,ctx.currentTime,.02);setTimeout(()=>{r.src.forEach(s=>{try{s.stop()}catch(e){}});r.g.disconnect()},150)}catch(e){}}
+const recPos=r=>r.s0+(ctx.currentTime-outLat()-r.t0)*r.rate;
+
+// ---------- Takte der Aufnahme: aus dem Mittippen der Einsen ----------
+// Ausgleichsgerade über die Nachbar-Tipps glättet das Zittern der Hand, folgt aber dem Tempo der Band
+function recMap(taps,dur,b,bpm){
+ const t=taps.slice().sort((x,y)=>x-y),df=t.slice(1).map((x,i)=>x-t[i]).sort((x,y)=>x-y);let m=df[df.length>>1];if(!(m>.15))return null;
+ const pt=[[0,t[0]]];let last=t[0],ix=0;for(const x of t.slice(1)){const k=Math.round((x-last)/m);if(k<1)continue;ix+=k;last=x;pt.push([ix,x])}
+ if(pt.length<5)return null;
+ const fit=i=>{const q=pt.slice().sort((x,y)=>Math.abs(x[0]-i)-Math.abs(y[0]-i)).slice(0,9);let sx=0,sy=0,xx=0,xy=0;for(const[x,y]of q){sx+=x;sy+=y;xx+=x*x;xy+=x*y}const n=q.length,k=(n*xy-sx*sy)/(n*xx-sx*sx);return(sy-k*sx)/n+k*i};
+ let B=[];for(let i=0;i<=ix;i++)B.push(fit(i));
+ // Wer jeden Schlag statt nur die Einsen tippt, meint dasselbe: dann zählt jeder b-te Tipp als Eins
+ const each=Math.round(b*60/bpm/m)===b&&b>1;if(each)B=B.filter((_,i)=>i%b===0);
+ if(B.length<3)return null;const n=B.length,q=Math.min(8,n-1),st=(B[n-1]-B[n-1-q])/q;while(B[B.length-1]+st*.98<dur)B.push(B[B.length-1]+st);
+ for(let i=1;i<B.length;i++)if(B[i]-B[i-1]<.2)return null;
+ return{B:B.map(x=>+x.toFixed(4)),bpm:+(60*b*(B.length-1)/(B[B.length-1]-B[0])).toFixed(2),each}}
+function recBar(i){const B=recRun.B,k=Math.min(i,B.length-2);return B[k+1]-B[k]}
+// Vor dem Einzählen: Uhrzeit der ersten 1 festlegen und die Aufnahme genau darauf starten
+function recBegin(){const c=C.rec[S.song],B=c.B.map(x=>x+(c.off||0)),n=B.length-1;if(startBar>=n)startBar=0;if(bar>=0)bar=startBar;
+ recRun={B,n,rate:S.spd/100};nextT=ctx.currentTime+(S.countin?.12:.3);
+ const t1=nextT+(S.countin?recBar(startBar)/recRun.rate:0),lead=.06;recRun.run=recPlay(recMem,t1-lead,B[startBar]-lead*recRun.rate,recRun.rate)}
+
+// ---------- Songtext: jede Zeile hat einen Startschlag, Akkorde stehen über den Wörtern ----------
+const CHTOK=/^[A-H][#b]?(m|maj|min|sus|add|dim|aug)?\d*(\/[A-H][#b]?)?$/;
+// Reine Zwischenrufe bekommen keinen eigenen Platz, sonst rutscht alles danach um Takte nach hinten
+const CALL=/^(o+h*|a+h*|u+h*|e+h*|h?ey+|yeah|yea|wh?oa+h*|wow|la+|na+|hm+|mm+|no|ja|juhu)$/i;
+function lyrSplit(t){const out=[];let head='';for(const raw of t.replace(/^\uFEFF/,'').split(/\r?\n/)){let x=raw.trim().replace(/^>\s*/,'').replace(/^[*-]\s+(?=\S)/,'').replace(/\*\*|__/g,'').trim(),tk=null;if(!x||/^(-{3,}|\*{3,})$/.test(x))continue;
+  const m=x.match(/^\[Takt (\d+)\]\s*(.*)$/i);if(m){tk=+m[1];x=m[2].trim();if(!x)continue}
+  if(tk==null&&(/^#{1,6}\s/.test(x)||/^\[[^\]]*\]$/.test(x)||/^[^\s]+( \d+)?:$/.test(x))){head=x.replace(/^#+\s*/,'').replace(/[\[\]:]/g,'');continue}
+  const w=x.split(/\s+/);if(w.every(y=>CHTOK.test(y)||y==='|')&&(w.length>1||/\d|m$/.test(x)))continue;
+  out.push({w:/^[-–]$/.test(x)?['♪']:w,h:head,tk,call:w.every(y=>CALL.test(y.replace(/[^\p{L}]/gu,''))||!/\p{L}/u.test(y))&&/\p{L}/u.test(x)})}
+ return out}
+function lyrLines(id,all){const L=C.lyr[id];if(!L||!L.t)return[];const b=songBeats(),rc=songSrc()==='rec'?C.rec[id]:null,src=lyrSplit(L.t),out=[];
+ let p=(L.intro!=null?L.intro:rc&&rc.sing!=null?rc.sing:4)*b;const len=(L.bars||2)*b;
+ src.forEach((l,x)=>{l.x=x;l.sk=L.sk&&L.sk[x]!=null?!!L.sk[x]:l.call;if(l.sk){l.p=p;out.push(l);return}
+  if(L.at&&L.at[x]!=null)p=L.at[x];else if(l.tk!=null)p=(l.tk-1)*b;if(L.dl&&L.dl[x])p+=L.dl[x]*b;l.p=Math.max(0,p);p=l.p+len;out.push(l)});
+ const on=out.filter(l=>!l.sk);
+ on.forEach((l,i)=>{l.e=i+1<on.length?Math.max(l.p+1,on[i+1].p):l.p+len;l.e=Math.min(l.e,l.p+len*2);
+  l.c=[];for(let q=chordAt(l.p);q.p<l.e;q=chordAt(q.p+q.l))if(q.p>=l.p)l.c.push(q);
+  const mk=L.mk&&L.mk[l.x];l.k=l.c.map((c,j)=>Math.min(l.w.length-1,mk&&mk.length===l.c.length?mk[j]:Math.floor((c.p-l.p)/(l.e-l.p)*l.w.length)))});
+ return all?out:on}
+// Text mit Taktangaben als MD-Datei: so lässt er sich auf jedem Gerät wieder laden
+function lyrMd(id){const b=songBeats();let h='',o=`# ${curSong().n}\n`;for(const l of lyrLines(id,true)){if(l.h&&l.h!==h&&l.h!==curSong().n){h=l.h;o+=`\n## ${h}\n`}const w=l.w[0]==='♪'?'-':l.w.join(' ');o+=l.sk?w+'\n':`[Takt ${Math.floor(l.p/b)+1}] ${w}\n`}return o}
+async function lyrExport(id){const f=curSong().n.replace(/[^\p{L}\d]+/gu,'-').replace(/^-|-$/g,'')+'.md',t=lyrMd(id);
+ try{const F=new File([t],f,{type:'text/markdown'});if(navigator.maxTouchPoints>1&&navigator.canShare&&navigator.canShare({files:[F]})){await navigator.share({files:[F]});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/markdown'}));a.download=f;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function lineHTML(l,pos,attr){let act=-1;if(pos!=null)l.c.forEach((c,j)=>{if(c.p<=pos)act=j});const from=act<0?-1:l.k[act],to=act<0?-1:act+1<l.k.length?Math.max(from+1,l.k[act+1]):l.w.length;
+ return l.w.map((w,i)=>`<span class="${i>=from&&i<to?'now':''}" ${attr?`data-w="${i}"`:''}><u>${l.c.filter((_,j)=>l.k[j]===i).map(c=>esc(c.n)).join(' ')}</u>${esc(w)}</span>`).join('')}
+let lyrCache={k:'',l:[]};
+function lyrGet(){const k=[S.song,S.meter,songSrc(),JSON.stringify(C.lyr[S.song]||0),JSON.stringify(curSong().s),songShift()].join('|');if(k!==lyrCache.k)lyrCache={k,l:lyrLines(S.song)};return lyrCache.l}
+function drawLyr(){const el=$('lyr'),l=lyrGet(),on=S.mode==='song'&&!tm.cal&&l.length>0;el.hidden=!on;document.querySelector('#v-ueben .stage').classList.toggle('haslyr',on);if(!on){el.innerHTML='';return}
+ let p=songPos?songPos.p:-1;
+ if(lyrTap){const i=lyrTap.at.length,a=l[i-1],n=l[i];const h=`<div class="lyh">Tippe genau dann, wenn die nächste Zeile beginnt</div>${a?`<div class="lyl">${a.w.map(esc).join(' ')}</div>`:''}<div class="lyl nxt">${n?'Als Nächstes: '+n.w.map(esc).join(' '):'Fertig'}</div><button class="btn hot" id="lyrTap">Jetzt beginnt die Zeile</button>`;
+  if(el.dataset.t!==String(i)){el.dataset.t=i;el.innerHTML=h}return}
+ delete el.dataset.t;
+ // Die App-Band spielt endlos: Nach der letzten Zeile beginnt der Text wieder von vorn
+ if(p>=0&&songSrc()!=='rec'){const T=songTotal(),sp=Math.ceil(l[l.length-1].e/T)*T;p%=sp}
+ let i=-1;l.forEach((x,j)=>{if(x.p<=p)i=j});const a=i>=0&&p<l[i].e+songBeats()?l[i]:null,n=l[i+1];
+ el.innerHTML=`<div class="lyh">${esc((a||n||{h:''}).h)}</div>${a?`<div class="lyl">${lineHTML(a,p)}</div>`:''}${n?`<div class="lyl ${a?'nxt':''}">${lineHTML(n)}</div>`:''}`}
+function lyrTapEnd(save){if(!lyrTap)return;const t=lyrTap;lyrTap=null;delete $('lyr').dataset.t;
+ if(t.at.length&&C.lyr[t.id]){const L=C.lyr[t.id],on=lyrLines(t.id);L.at={};t.at.forEach((p,i)=>{if(on[i])L.at[on[i].x]=p});delete L.dl;saveC();toast(`${t.at.length} Zeilen gemerkt.`)}}
+$('lyr').addEventListener('pointerdown',e=>{if(!e.target.closest('#lyrTap')||!lyrTap||!songPos)return;e.preventDefault();
+ const p=Math.max(0,Math.round(songPos.p+Math.min(1,(ctx.currentTime-outLat()-songPos.t)/songPos.d))),at=lyrTap.at;if(at.length&&p<=at[at.length-1])return;at.push(p);if(at.length>=lyrGet().length){lyrTapEnd();}drawLyr()});
+
+// ---------- Taktblatt wie im Unterricht: je Zeile zwei Takte, Raute = anschlagen ----------
+function drawChart(){const el=$('chart'),on=S.mode==='song'&&!tm.cal;el.hidden=!on;if(!on)return;const b=songBeats();buildSongIf();
+ const p=songPos?songPos.p:-1,cyc=songTotal()/b,per=Number.isInteger(cyc)&&cyc<=4?cyc:4,sh=songShift()/b,bn=Math.floor(Math.max(0,p)/b),pg=Math.floor((bn-sh)/per)*per+sh;
+ const c=p>=0?chordAt(p):null,nx=c?c.p+c.l:chordAt(0).p;let h='';
+ for(let r=0;r<per;r+=2){h+='<div class="crow">';for(let k=r;k<Math.min(per,r+2);k++){h+='<div class="cbar">';for(let j=0;j<b;j++){const q=(pg+k)*b+j,x=chordAt(q),hit=x.p===q;
+   // Liegt der nächste Akkord schon auf der folgenden Seite, wird er am Seitenanfang markiert
+   const isN=q===nx||q+per*b===nx;h+=`<i class="${hit?'hit ':''}${q===p?'on ':''}${hit&&isN?'nx':''}"><b>${hit?esc(x.n):''}</b><em>${hit?'◆':''}</em>${j+1}</i>`}h+='</div>'}h+='</div>'}
+ el.innerHTML=h}
+function buildSongIf(){if(!songSeq.length||!playing)buildSongSafe()}
+function buildSongSafe(){const i=songIdx,r=songRem;buildSong();if(playing){songIdx=i;songRem=r}}
+function songBeat(e){const b=songBeats();songPos={p:e.bar<0?-b+e.beat:e.bar*b+e.beat,t:e.t,d:beatD()};drawChart();drawLyr();
+ if(e.bar>=0&&current&&upcoming)$('next').innerHTML='Danach: <b>'+esc(upcoming)+'</b>'+songCount()}
+const beatD=()=>stepDur()*METERS[S.meter][1];
+
+// ---------- Mischpult unter der Bühne ----------
+function songUI(){const so=S.mode==='song',cal=!!tm.cal;$('v-ueben').querySelector('.stage').classList.toggle('song',so&&!cal);$('mix').hidden=!so;$('kit').hidden=so;$('metBtn').hidden=!so;mixUI();drawChart();drawLyr()}
+function mixUI(){const id=S.song,r=C.rec[id];
+ $('ssrc').innerHTML=[['band','App-Band'],['rec','Meine Aufnahme'],['off','Aus']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${songSrc()===v}">${t}</button>`).join('');
+ $('metBtn').innerHTML=`<i class="led"></i>Metronom: ${S.smet?'an':'aus'}`;$('metBtn').setAttribute('aria-pressed',S.smet);
+ $('recBtn').textContent=r?'Aufnahme ändern':'+ Eigene Aufnahme';$('lyrBtn').textContent=C.lyr[id]?'Songtext ändern':'+ Songtext';
+ $('mixNote').textContent=songSrc()==='off'?'Nur du und das Metronom.':'Mit Mikrofon bitte Kopfhörer benutzen. Sonst hört die App das Lied mit und wertet falsch.'}
+$('ssrc').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(playing)stop();if(b.dataset.v==='rec'&&!C.rec[S.song]){liedOpen('rec');return}S.ssrc=b.dataset.v;songPct(S.spd);songUI()});
+$('metBtn').addEventListener('click',()=>{S.smet=!S.smet;saveS();mixUI()});
+for(const [id,g]of [['svol',()=>songG],['mvol',()=>metG]]){$(id).value=S[id];$(id).addEventListener('input',e=>{S[id]=Number(e.target.value);const n=g();if(n)n.gain.setTargetAtTime(S[id],ctx.currentTime,.02);saveS()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lied]');if(b)liedOpen(b.dataset.lied)});
+
+// ---------- Fenster „Lied einrichten“ ----------
+function liedOpen(t){if(playing)stop();liedTab=t;openSh('sh-lied');liedDraw()}
+function tapStop(){if(tapRun){recStop(tapRun.run);tapRun=null}}
+function liedDraw(){const id=S.song,so=curSong(),r=C.rec[id],nm=(C.recName||{})[id],L=C.lyr[id];$('liedT').textContent=so.n;
+ const tabs=`<div class="seg sm" style="margin:0"><button data-lt="rec" aria-pressed="${liedTab==='rec'}">Aufnahme</button><button data-lt="lyr" aria-pressed="${liedTab==='lyr'}">Songtext</button></div>`;
+ if(liedTab==='rec'){
+  $('liedB').innerHTML=tabs+(tapRun?`<div class="taprow"><p style="margin:0"><b>Tippe auf jede 1.</b> Die erste, sobald das ${esc(chordAt(0).n)} vom Anfang kommt, dann einmal pro Takt bis zum Schluss. Eine verpasst? Einfach weitertippen.</p><button class="tapbig" data-l="hit">1</button><div class="row between"><b id="tapN">Noch kein Takt</b><button class="btn hot" data-l="done">Fertig</button></div></div>`
+  :`<div class="help"><b>Schritt 1: Datei wählen.</b> Du brauchst das Lied als Datei, zum Beispiel gekauft (m4a, mp3) oder von deiner CD. Lieder aus dem Apple-Music-Abo sind gesperrt. Die Datei bleibt nur auf diesem Gerät.<button class="btn ${nm?'':'hot'}" data-l="file">${nm?'Andere Datei wählen':'Datei wählen'}</button>${nm?`<p class="note">Geladen: ${esc(nm)}</p>`:''}</div>
+  ${nm?`<div class="help"><b>Schritt 2: Einmal mittippen.</b> Das Lied läuft, und du tippst auf jede 1. So weiß die App, wo die Takte liegen, und Metronom, Akkorde und Text passen dazu.<button class="btn ${r?'':'hot'}" data-l="tap">${r?'Nochmal mittippen':'Lied starten und mittippen'}</button>${r?`<p class="note">✓ ${r.sing!=null?'Diese Aufnahme kennt die App schon, du musst nichts tippen. ':''}${r.B.length-1} Takte, etwa ${Math.round(r.bpm)} Schläge pro Minute.</p>`:''}</div>`:''}
+  ${r?`<div class="help"><b>Passt etwas nicht genau?</b><p class="note">Metronom gegen das Lied verschieben: ${Math.round((r.off||0)*1000)} Millisekunden</p><div class="row"><button class="btn" data-l="off-">Metronom früher</button><button class="btn" data-l="off+">Metronom später</button></div><p class="note">Akkorde um ganze Takte verschieben: ${r.sh||0}</p><div class="row"><button class="btn" data-l="sh-">1 Takt früher</button><button class="btn" data-l="sh+">1 Takt später</button></div></div><button class="btn hot" data-l="use">Damit üben</button>`:''}
+  ${nm?'<button class="btn" data-l="del">Aufnahme entfernen</button>':''}`)}
+ else{const ls=L?lyrLines(id,true):[],b=songBeats(),rcN=songSrc()==='rec'?C.rec[id].B.length-1:0,late=rcN?ls.filter(l=>!l.sk&&l.p>=rcN*b).length:0;
+  $('liedB').innerHTML=tabs+`<div class="help"><b>Songtext laden oder einfügen,</b> eine gesungene Zeile pro Zeile. Er bleibt nur auf diesem Gerät.<div class="row"><button class="btn ${L?'':'hot'}" data-l="lfile">Textdatei laden (.md oder .txt)</button>${L?'<button class="btn" data-l="lexp">Als MD-Datei sichern</button>':''}</div></div>
+  <textarea class="txt" id="lyT" aria-label="Songtext" placeholder="… oder den Text hier einfügen"></textarea>
+  <div class="row"><button class="btn hot" data-l="lsave">Text übernehmen</button>${L?'<button class="btn" data-l="ltap">Zeilen zum Lied mittippen</button><button class="btn" data-l="ldel">Text entfernen</button>':''}</div>
+  ${ls.length?`<div><p style="margin:0 0 8px"><b>Passt jede Zeile zum Takt?</b> Mit − und + schiebst du eine Zeile, alle danach rücken mit. Tippst du auf ein Wort, rückt der nächste Akkord dorthin. Zwischenrufe wie „Oh yeah“ sind erst einmal weggelassen.</p>${late?`<p class="note" style="margin:0 0 8px">Die Aufnahme hat ${rcN} Takte. Die letzten ${late} Zeilen kommen danach und werden nicht gezeigt.</p>`:''}<div class="lypv">${ls.map(l=>`<div class="lyrow ${l.sk?'sk':''}"><div class="row">${l.sk?`<button class="btn" data-ls="${l.x}">Mitsingen</button>`:`<button class="btn" data-lm="${l.x}" aria-label="Zeile einen Takt früher">−</button><span class="tk">Takt ${Math.floor(l.p/b)+1}</span><button class="btn" data-lp="${l.x}" aria-label="Zeile einen Takt später">+</button><button class="btn" data-ls="${l.x}">Weglassen</button>`}</div><div class="lyl" data-li="${l.x}">${l.sk?esc(l.w.join(' ')):lineHTML(l,null,1)}</div></div>`).join('')}</div></div>`:''}`;
+  $('lyT').value=L?L.t:''}}
+function lyrSet(id,t){if(!lyrSplit(t).length){toast('Darin steckt noch keine Textzeile.');return false}const o=C.lyr[id];if(!o||o.t!==t){C.lyr[id]={t};saveC()}songUI();return true}
+$('lyrFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>200000){toast('Das ist keine Textdatei.');return}
+ try{const t=(await f.text()).trim();if(/\u0000/.test(t)||/^\{\\rtf/.test(t)){toast('Bitte als reine Textdatei sichern (.md oder .txt).');return}if(lyrSet(S.song,t)){liedDraw();toast('Songtext geladen.')}}catch(x){report(x)}});
+$('recFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)recImport(f)});
+// Beim Tippen zählt der Moment des Berührens, nicht des Loslassens
+$('liedB').addEventListener('pointerdown',e=>{if(!e.target.closest('[data-l=hit]')||!tapRun||!tapRun.run)return;e.preventDefault();const p=recPos(tapRun.run);if(p<0)return;tapRun.t.push(p);$('tapN').textContent=tapRun.t.length+(tapRun.t.length===1?' Takt':' Takte')});
+$('liedB').addEventListener('click',async e=>{const id=S.song,r=C.rec[id],lt=e.target.closest('[data-lt]');if(lt){tapStop();liedTab=lt.dataset.lt;liedDraw();return}
+ const mv=e.target.closest('[data-lm],[data-lp],[data-ls]');if(mv){const L=C.lyr[id],d=mv.dataset,x=+(d.lm??d.lp??d.ls),b=songBeats(),st=d.lp!=null?1:-1;
+  if(d.ls!=null){const l=lyrLines(id,true)[x];(L.sk||(L.sk={}))[x]=!l.sk}
+  else{const cur=lyrLines(id).find(q=>q.x===x);if(cur.p+st*b<0)return;if(L.at&&L.at[x]!=null)for(const k in L.at){if(+k>=x)L.at[k]+=st*b}else (L.dl||(L.dl={}))[x]=((L.dl[x]||0)+st)}
+  saveC();const y=$('sh-lied').scrollTop;liedDraw();$('sh-lied').scrollTop=y;drawLyr();return}
+ const w=e.target.closest('[data-w]');if(w){const i=+w.parentNode.dataset.li,l=lyrGet().find(q=>q.x===i),k=l.k.slice(),n=+w.dataset.w;if(!k.length)return;let j=0;k.forEach((x,q)=>{if(Math.abs(x-n)<Math.abs(k[j]-n))j=q});k[j]=n;k.sort((a,b)=>a-b);const L=C.lyr[id];(L.mk||(L.mk={}))[i]=k;saveC();w.parentNode.innerHTML=lineHTML(lyrGet().find(q=>q.x===i),null,1);drawLyr();return}
+ const b=e.target.closest('[data-l]');if(!b)return;const a=b.dataset.l;
+ if(a==='file')$('recFile').click();
+ if(a==='tap'){if(tapRun)return;tapRun={t:[]};try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(_){}initAudio();const T=tapRun,go=ctx.resume(),m=await recReady(id);await go;if(tapRun!==T)return;if(!m){tapRun=null;toast('Die Aufnahme lässt sich nicht öffnen. Bitte neu wählen.');return}
+  T.run=recPlay(m,ctx.currentTime+.4,0,1);liedDraw()}
+ if(a==='done'){if(!tapRun||!recMem)return;const m=recMap(tapRun.t,recMem.dur,songBeats(),curSong().bpm);if(!m){toast(tapRun.t.length<5?'Bitte mindestens 5 Takte mittippen.':'Das war zu ungleichmäßig. Bitte nochmal.');if(tapRun.t.length>=5){tapStop();liedDraw()}return}
+  tapStop();C.rec[id]={B:m.B,bpm:m.bpm,off:0,sh:0};saveC();S.ssrc='rec';songPct(S.spd);songUI();liedDraw();toast('Takte gemerkt. Tippe auf „Damit üben“.')}
+ if(a==='off-'||a==='off+'){r.off=+((r.off||0)+(a==='off+'?.02:-.02)).toFixed(3);saveC();liedDraw()}
+ if(a==='sh-'||a==='sh+'){r.sh=(r.sh||0)+(a==='sh+'?1:-1);saveC();liedDraw();songUI()}
+ if(a==='use'){S.ssrc='rec';songPct(S.spd);songUI();closeSh()}
+ if(a==='del'||a==='ldel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich entfernen? Nochmal tippen';return}
+  if(a==='del'){recDel(id);delete C.rec[id];if(C.recName)delete C.recName[id];S.ssrc='band';songPct(S.spd)}else delete C.lyr[id];saveC();songUI();liedDraw()}
+ if(a==='lfile')$('lyrFile').click();
+ if(a==='lexp')lyrExport(id).catch(report);
+ if(a==='lsave'||a==='ltap'){const t=$('lyT').value.trim();if(!t){toast('Bitte zuerst den Text einfügen.');return}if(!lyrSet(id,t))return;
+  if(a==='lsave'){liedDraw();toast('Songtext gespeichert.')}else{closeSh();lyrTap={id,at:[]};try{await start()}catch(x){lyrTap=null;report(x)}drawLyr();document.querySelector('.stage').scrollIntoView({block:'start'})}}
+});
 
 // ---------- Anzeige ----------
 const IDLE=10*60*1000;
@@ -860,7 +1117,7 @@ function showChord(n,msg,keep){
  if(tm.cal){n=C.active.find(chordByName)||null;$('chord').className=n?'':'small';$('chord').textContent=n||'Einmessen';const k=n&&chordByName(n);$('dia').innerHTML=k?diagram(k.f):'';$('next').innerHTML='Auf <b>jede</b> Zahl einmal anschlagen';return}
  const el=$('chord');if(!keep)el.className=n?'':'small';el.textContent=n||msg||'';
  const c=n&&chordByName(n);$('dia').innerHTML=c?diagram(c.f):'';
- $('next').innerHTML=(S.preview||S.mode==='song'||S.mode==='prog')&&upcoming&&n?'Danach: <b>'+esc(upcoming)+'</b>':'';
+ $('next').innerHTML=(S.preview||S.mode==='song'||S.mode==='prog')&&upcoming&&n?'Danach: <b>'+esc(upcoming)+'</b>'+songCount():'';
 }
 // Beim Einzählen schon den ersten Akkord zeigen, damit man ihn vor der 1 greifen kann
 function firstChord(){if(S.mode==='train')return upcoming;if(S.mode==='song'||S.mode==='prog'){if(!songSeq.length)buildSong();return songSeq.length?songSeq[(songIdx+1)%songSeq.length][0]:null}return null}
@@ -979,9 +1236,11 @@ function frameBody(){
     const els=$('beats').children;for(let i=0;i<els.length;i++)els[i].classList.toggle('on',i===e.beat);
     pulse(e.beat);
     {const b=beatLog.find(x=>x.t===e.t);if(b)b.ch=current}
+    if(isSong())songBeat(e);
     if(e.bar<0){$('status').textContent='Einzählen: '+(e.beat+1);showFirst(e.beat)}
     else if(e.bar===0&&e.beat===0){$('status').textContent='Läuft';if(S.mode==='accomp')showChord(null,'Spiel einfach mit')}
-   }else if(e.type==='sub'){const els=$('strum').children;for(let i=0;i<els.length;i++)els[i].classList.toggle('on',i===e.sl%els.length)}
+   }else if(e.type==='end'){stop();$('status').textContent='Lied zu Ende. Start spielt es von vorn.'}
+   else if(e.type==='sub'){const els=$('strum').children;for(let i=0;i<els.length;i++)els[i].classList.toggle('on',i===e.sl%els.length)}
    else try{onChord(e)}catch(err){report(err)}
   }
  }
@@ -1199,7 +1458,7 @@ const TOL=50,sek=ms=>(Math.abs(ms)/1000).toFixed(2).replace('.',',')+' Sek.';
 function timWord(ms){return Math.abs(ms)<=TOL?'auf den Punkt':`${sek(ms)} zu ${ms<0?'früh':'spät'}`}
 function showTiming(off,b){
  const k=$('timk'),x=Math.max(-.15,Math.min(.15,off)),ms=Math.round(off*1000);k.style.left=(50+x/.15*50)+'%';k.className=Math.abs(ms)<=TOL?'ok':'off';
- $('timt').textContent=`${b.one?'Die 1'+(b.ch?' bei '+b.ch:''):'Schlag'}: ${timWord(ms)}`;
+ $('timt').textContent=`${b.one?'Die 1'+(b.ch?' bei '+b.ch:''):'Schlag '+b.bt+(b.ch?' bei '+b.ch:'')}: ${timWord(ms)}`;
 }
 // ---------- Auswertung der 1: wie gut, welcher Akkord, früh oder spät, was ändern ----------
 function oneStat(a){
@@ -1289,13 +1548,8 @@ function drawTune(){
 }
 
 // ---------- Zupfen: mitlaufende Tabulatur ----------
-// Stücke stehen als Text (siehe zParse). Hier liegt nur Gemeinfreies; eigene Stücke bleiben in localStorage.
-const ZP=[{id:'plaisir',txt:`Titel: Plaisir d'amour (Martini, um 1784)
-Info: die alte Melodie hinter „Can't Help Falling in Love“ · einfache Fassung auf 3 Saiten, Tempo wie bei Elvis
-Tempo: 100
-Takt: 3
-D0/1 | G0/3 | G2/3 | H0/3 | H0/2 H0/1 | H1/2 H1/1 | H0/1 G0/1 H0/1 | G2/3 | G2/2 D0/1
-D2/3 | D4/3 | G0/1 G2/1 H0/1 | D2/1 G2/1 H1/1 | H0/3 | G2/3 | G0/3 | G0/2`}];
+// Stücke stehen als Text (siehe zParse). Mitgeliefert wird keins; eigene Stücke bleiben in localStorage.
+const ZP=[];
 const ZS={E:0,A:1,D:2,G:3,H:4,B:4,e:5},ZN=['E','A','D','G','H','e'],ZF=['Daumen','Daumen','Daumen','Zeigefinger','Mittelfinger','Ringfinger'];
 function zParse(txt){
  const o={n:'',info:'',bpm:80,m:4,notes:[],bars:[],len:0},body=[];
@@ -1322,7 +1576,9 @@ function zAll(){const a=ZP.slice();for(const p of C.pieces||[])a.push(p);return 
 const zA=()=>z.bars[zFrom].p,zL=()=>z.bars[zTo].p+z.bars[zTo].l-zA(),zRate=()=>z.bpm*S.zt/6000;
 function zLoad(id){
  zStop();const a=zAll();let p=a.find(x=>x.id===id)||a[0];
- try{z=zParse(p.txt)}catch(e){p=ZP[0];z=zParse(p.txt)}
+ try{z=p?zParse(p.txt):null}catch(e){z=null}
+ $('zfull').hidden=!z;$('zempty').hidden=!!z;$('zplay').disabled=!z;
+ if(!z){zStop();zFrom=zTo=0;$('zfrom').innerHTML=$('zto').innerHTML='';$('zpickT').textContent='Noch leer';$('zpickD').textContent='Hier kommen deine Stücke hin';$('zpct').innerHTML=`${S.zt} %<small>vom Original</small>`;zDrawList();return}
  S.zp=p.id;saveS();zFrom=0;zTo=z.bars.length-1;
  z.str=[...new Set(z.notes.flatMap(n=>n.t.map(t=>t.s)))].sort((x,y)=>y-x);z.mf=Math.max(5,...z.notes.flatMap(n=>n.t.map(t=>t.f)));
  z.ppc=Math.max(80,Math.min(190,54/Math.min(...z.notes.map(n=>n.d))));
@@ -1334,12 +1590,12 @@ function zDrawList(){$('zlist').innerHTML=(C.pieces||[]).concat(ZP).map(p=>{let 
 function zTempo(v){const now=zRun&&zNow(true);S.zt=Math.max(10,Math.min(100,Math.round(v)));saveS();
  // Beim Verstellen an der aktuellen Stelle neu ansetzen, damit die Anzeige nicht springt
  if(zRun){zRun.t0=ctx.currentTime;zRun.p0=now}
- $('zspeed').value=S.zt;$('zpct').innerHTML=`${S.zt} %<small>${Math.round(z.bpm*S.zt/100)} Schläge pro Minute</small>`;
+ $('zspeed').value=S.zt;$('zpct').innerHTML=`${S.zt} %<small>${z?Math.round(z.bpm*S.zt/100)+' Schläge pro Minute':'vom Original'}</small>`;
  $('zquick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.zs===S.zt))}
 // Zählposition seit Start der Auswahl (negativ = Einzählen, läuft bei Wiederholung weiter hoch)
 function zNow(raw){const lat=raw?0:(ctx.outputLatency||0)+(ctx.baseLatency||0);return zRun.p0+(ctx.currentTime-lat-zRun.t0)*zRate()}
 async function zStart(){
- if(zRun||zStart.busy)return;zStart.busy=1;
+ if(!z||zRun||zStart.busy)return;zStart.busy=1;
  try{if(playing)stop();
   try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
   initAudio();await ctx.resume();if($('v-zupfen').hidden)return;
@@ -1436,7 +1692,7 @@ function seg(id,items,key,fmt,after){
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const raw=b.dataset.v;S[key]=typeof S[key]==='number'?Number(raw):raw;saveS();draw();after&&after()});
  draw();return draw;
 }
-function setBpm(v){S.bpm=Math.max(40,Math.min(220,Math.round(v)));$('bpm').value=S.bpm;$('bpmv').firstChild.nodeValue=S.bpm;saveS();slotNote()}
+function setBpm(v){if(S.mode==='song'){songPct(v/songBase()*100);return}S.bpm=Math.max(40,Math.min(220,Math.round(v)));saveS();drawTempo();slotNote()}
 // Schläge antippen (mehrere möglich); darunter je Schlag: Zufall oder ein fester Akkord
 function redrawBeat(){
  const on=slotList();
@@ -1458,10 +1714,10 @@ const kitUI=()=>{$('grooveBox').hidden=S.kit==='click'};seg('kit',()=>['drums','
 seg('fill',()=>[0,4,8],'fill',v=>v?v+' Takten':'aus');
 seg('cevery',()=>[1,2,4],'cevery',v=>v===1?'1 Takt':v+' Takte',slotNote);
 function modeUI(){$('trainOpts').hidden=S.mode!=='train';$('songOpts').hidden=S.mode!=='song';$('progOpts').hidden=S.mode!=='prog'}
-seg('mode',()=>['accomp','train','prog','song'],'mode',v=>({accomp:'Nur begleiten',train:'Einzelakkorde',prog:'Akkordfolgen',song:'Lied'})[v],()=>{if(S.mode==='prog'){buildSong();drawProgs();if(S.strum==='off'){S.strum='one';saveS();drawStrumSel();drawStrum()}}modeUI();drawBeats();drawStrum();win=null;if(S.mode==='accomp'&&playing)showChord(null,'Spiel einfach mit');if(S.mode==='train'&&playing){lastSlot=0;planNext()}if(S.mode==='song'){buildSong();drawSongs()}});
+seg('mode',()=>['accomp','train','prog','song'],'mode',v=>({accomp:'Nur begleiten',train:'Einzelakkorde',prog:'Akkordfolgen',song:'Lied'})[v],()=>{if(S.mode==='prog'){buildSong();drawProgs();if(S.strum==='off'){S.strum='one';saveS();drawStrumSel();drawStrum()}}modeUI();if(playing&&(S.mode==='song'||recRun))stop();songUI();S.mode==='song'?songPct(S.spd):setBpm(S.bpm);drawBeats();drawStrum();win=null;if(S.mode==='accomp'&&playing)showChord(null,'Spiel einfach mit');if(S.mode==='train'&&playing){lastSlot=0;planNext()}if(S.mode==='song'){buildSong();drawSongs()}});
 modeUI();
-$('bpm').addEventListener('input',e=>setBpm(e.target.value));
-document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>setBpm(S.bpm+Number(b.dataset.b))));
+$('bpm').addEventListener('input',e=>S.mode==='song'?songPct(+e.target.value):setBpm(e.target.value));
+document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{const d=Number(b.dataset.b);S.mode==='song'?songPct(S.spd+Math.sign(d)*5):setBpm(S.bpm+d)}));
 let taps=[];$('tap').addEventListener('click',()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>1){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);setBpm(60000/d)}if(taps.length>5)taps.shift()});
 $('vol').value=S.vol;$('vol').addEventListener('input',e=>{S.vol=Number(e.target.value);$('zvol').value=S.vol;if(master)master.gain.value=S.vol;saveS()});
 $('preview').checked=S.preview;$('preview').addEventListener('change',e=>{S.preview=e.target.checked;saveS();if(current)showChord(current)});
@@ -1471,6 +1727,7 @@ $('bigcount').checked=S.bigcount;$('bigcount').addEventListener('change',e=>{S.b
 const drawStrumSel=seg('strumSel',()=>Object.keys(STRUMS),'strum',v=>STRUMS[v].n,drawStrum);
 $('shaker').checked=S.shaker;$('shaker').addEventListener('change',e=>{S.shaker=e.target.checked;saveS()});
 function drawStrum(){
+ if(S.mode==='song'&&S.strum==='one'){$('strum').innerHTML='';return}
  const p=strumPat(),[b,spb]=METERS[S.meter];
  if(!p){$('strum').innerHTML='';return}
  const n=spb===4?b*2:b;
@@ -1484,7 +1741,7 @@ function drawSongs(){
  $('songs').innerHTML=h(1);$('mySongs').innerHTML=h(0);
 }
 $('songs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const so=allSongs().find(x=>x.id===b.dataset.id);if(!so)return;
- S.song=so.id;S.groove=so.g;S.meter=so.m||'4/4';setBpm(so.bpm);saveS();drawSongs();drawGroove();drawMeter();drawBeats();drawStrum();if(playing){buildSong()}});
+ if(playing)stop();S.song=so.id;S.groove=so.g;S.meter=so.m||'4/4';if(S.strum==='off'){S.strum='one';drawStrumSel()}S.spd=100;songPct(100);songUI();saveS();drawSongs();drawGroove();drawMeter();drawBeats();drawStrum()});
 $('micgain').value=S.micgain;$('micgain').addEventListener('input',e=>{S.micgain=Number(e.target.value);if(mg)mg.gain.value=S.micgain;saveS()});
 function drawProgs(){
  const h=sel=>allProgs().filter(p=>p.own).concat(PROGS).map(p=>itm('prog',p,sel&&S.prog===p.id,p.all?'Zeile 1 bis 6, jede zweimal':p.c.map(esc).join(' – '))).join('');
@@ -1521,7 +1778,7 @@ $('lib').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 // ---------- Schubladen ----------
 let shOpen=null,shBack=null;
 function openSh(id){if(shOpen)closeSh(true);shOpen=$(id);shBack=document.activeElement;shOpen.hidden=false;$('veil').hidden=false;shOpen.scrollTop=0;if(id==='sh-was')drawChips();shOpen.querySelector('[data-close]').focus({preventScroll:true})}
-function closeSh(swap){if(!shOpen)return;shOpen.hidden=true;shOpen=null;ht=null;$('veil').hidden=true;edStop();if(!swap&&shBack&&shBack.isConnected)shBack.focus({preventScroll:true})}
+function closeSh(swap){if(!shOpen)return;shOpen.hidden=true;shOpen=null;ht=null;tapStop();$('veil').hidden=true;edStop();if(!swap&&shBack&&shBack.isConnected)shBack.focus({preventScroll:true})}
 $('veil').addEventListener('click',()=>{if(shOpen&&shOpen.id==='sh-ed'&&edDirty){toast('Noch nicht gespeichert. Mit „Schließen“ verwerfen.');return}closeSh()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shOpen)closeSh()});
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
@@ -1625,12 +1882,12 @@ function renameChord(a,b){const sw=x=>x===a?b:x;C.custom.forEach(c=>c.n=sw(c.n))
 function seqEdit(kind,id){edReset();const song=kind==='song',src=id&&(song?C.songs:C.progs).find(x=>x.id===id);let all=false;
  ed=song?{n:src?src.n:'',a:src?src.a:'',bpm:src?src.bpm:S.bpm,g:src?src.g:'pop',m:src?src.m:'4/4',p:src?src.s.map(([n,c])=>({n,c:c.map(x=>x.slice())})):[{n:'Strophe',c:[]}]}:{n:src?src.n:'',m:'4/4',p:[{n:'',c:src?src.c.map(x=>[x,4]):[]}]};ed.cur=0;
  edOpen(src?`${src.n} bearbeiten`:song?'Eigenes Lied':'Eigene Akkordfolge');
- $('edB').innerHTML=`<div class="edg"><div class="help"><b>${song?'Du brauchst nur die Akkorde des Lieds.':'Eine Folge sind Akkorde, die sich immer wiederholen.'}</b> ${song?'Sie stehen als Buchstaben über dem Text, zum Beispiel im Liederbuch oder auf dem Blatt aus dem Unterricht. Tippe sie unten in dieser Reihenfolge an. Den Liedtext gibst du nicht ein.':'Tippe sie unten der Reihe nach an, zum Beispiel G, D, Em, C.'} ${src?'':'<button class="btn" data-x="demo">Beispiel einsetzen</button>'}</div><div class="fields"><label class="field">1. Name<input id="sn" maxlength="40" placeholder="${song?'z. B. Mein Lieblingslied':'z. B. Hausaufgabe'}"></label></div>
+ $('edB').innerHTML=`<div class="edg"><div class="help"><b>${song?'Du brauchst nur die Akkorde des Lieds.':'Eine Folge sind Akkorde, die sich immer wiederholen.'}</b> ${song?'Sie stehen als Buchstaben über dem Text, zum Beispiel im Liederbuch oder auf dem Blatt aus dem Unterricht. Tippe sie unten in dieser Reihenfolge an. Den Liedtext kannst du danach im Üben einfügen.':'Tippe sie unten der Reihe nach an, zum Beispiel G, D, Em, C.'} ${src?'':'<button class="btn" data-x="demo">Beispiel einsetzen</button>'}</div><div class="fields"><label class="field">1. Name<input id="sn" maxlength="40" placeholder="${song?'z. B. Mein Lieblingslied':'z. B. Hausaufgabe'}"></label></div>
  <div><p class="lbl">2. Akkorde der Reihe nach antippen${song?'':'. Antippen im Kasten entfernt sie wieder'}</p><div class="seg" id="spal"></div></div>
  <div id="sparts" class="edg"></div>${song?'<p class="note" style="margin:0">Jeder Akkord dauert erst einmal einen Takt, also meist 4 Schläge. Wechselt er schneller oder langsamer, tippe ihn im Kasten an.</p><button class="btn" data-x="part">+ Weiterer Teil, z. B. Refrain</button>':''}
  ${song?`<div><p class="lbl">3. Tempo (Schläge pro Minute). Nicht bekannt? Hör das Lied und tippe im Takt mit</p><div class="row"><input class="zsel" style="width:100px" aria-label="Tempo" id="sb" type="number" inputmode="numeric" min="40" max="220"><button class="btn" data-x="tap">Im Takt mittippen</button></div></div><details class="fold"><summary>Mehr einstellen (muss nicht sein)</summary><div class="fields" style="padding-bottom:14px"><label class="field">Von wem<input id="sa" maxlength="40"></label><label class="field">Taktart, meist 4/4<select id="sm">${Object.keys(METERS).map(m=>`<option>${m}</option>`).join('')}</select></label><label class="field">Schlagzeug<select id="sg">${Object.entries(GROOVES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('')}</select></label></div></details>`:''}
  <div class="row"><button class="btn hot" data-x="save">Speichern und üben</button><button class="btn" data-x="undo">Letzten entfernen</button>${src?'<button class="btn" data-x="del">Löschen</button>':''}</div>
- ${song?'<p class="note">Bleibt nur auf diesem Gerät. Gespeichert werden Akkorde, kein Liedtext.</p>':''}</div>`;
+ ${song?'<p class="note">Bleibt nur auf diesem Gerät. Aufnahme und Songtext fügst du danach im Üben hinzu.</p>':''}</div>`;
  $('sn').value=ed.n;if(song){$('sa').value=ed.a;$('sb').value=ed.bpm;$('sm').value=ed.m;$('sg').value=ed.g}
  const bb=()=>METERS[ed.m][0],len=b=>b===bb()?'1 Takt':b%bb()===0?b/bb()+' Takte':b+(b===1?' Schlag':' Schläge');
  const draw=()=>{$('sparts').innerHTML=ed.p.map((p,i)=>`<div class="part ${song&&i===ed.cur?'cur':''}" data-p="${i}">${song?`<div class="row between"><input class="zsel" data-pn="${i}" id="pn${i}" maxlength="24" aria-label="Name des Teils" value="${esc(p.n)}">${ed.p.length>1?`<button class="btn" data-pd="${i}">Teil entfernen</button>`:''}</div>`:''}<div class="chips">${p.c.length?p.c.map(([c,b],j)=>`<button data-c="${j}" data-i="${i}">${esc(c)}${song?`<small>${len(b)}</small>`:''}</button>`).join(''):'<span class="note">Noch leer. Tippe oben auf Akkorde.</span>'}</div></div>`).join('');
@@ -1651,7 +1908,7 @@ function seqEdit(kind,id){edReset();const song=kind==='song',src=id&&(song?C.son
    if(song){const bpm=Math.max(40,Math.min(220,Math.round(+$('sb').value)||90));o={id:nid,n:n||'Mein Lied',a:$('sa').value.trim(),bpm,g:$('sg').value,m:ed.m,own:1,s:parts.map(p=>[p.n.trim()||'Teil',p.c])}}else{const c=parts[0].c.map(x=>x[0]);o={id:nid,n:n||c.join(' '),c}}
    const L=song?C.songs:C.progs,i=L.findIndex(x=>x.id===nid);i<0?L.push(o):L[i]=o;edDirty=false;saveC();closeSh();useSeq(kind,nid);toast(`„${o.n}“ gespeichert. Tippe auf Start.`)}});
  draw()}
-function delSeq(kind,id){if(kind==='song'){C.songs=C.songs.filter(x=>x.id!==id);if(S.song===id)S.song='heaven'}else{C.progs=C.progs.filter(x=>x.id!==id);if(S.prog===id)S.prog='z1'}saveC();saveS();drawProgs();drawSongs();buildSong();toast('Gelöscht.')}
+function delSeq(kind,id){if(kind==='song'){C.songs=C.songs.filter(x=>x.id!==id);if(S.song===id)S.song='heaven';delete C.lyr[id];delete C.rec[id];recDel(id);songUI()}else{C.progs=C.progs.filter(x=>x.id!==id);if(S.prog===id)S.prog='z1'}saveC();saveS();drawProgs();drawSongs();buildSong();toast('Gelöscht.')}
 function useSeq(kind,id){if(playing)stop();setMode(kind);const l=$(kind==='song'?'songs':'progs');kind==='song'?drawSongs():drawProgs();const b=l.querySelector(`[data-id="${CSS.escape(id)}"]`);if(b)b.click();goTab('ueben');window.scrollTo(0,0)}
 function setMode(m){const b=$('mode').querySelector(`[data-v=${m}]`);if(b)b.click()}
 for(const [el,k]of [['myProgs','prog'],['mySongs','song']])$(el).addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)useSeq(k,b.dataset.id)});
@@ -1746,8 +2003,9 @@ function hello(){edReset();edOpen('Willkommen im Übungsraum');$('edB').innerHTM
  onEd('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;closeSh();goTab(b.dataset.x==='tune'?'stimmen':'ueben')})}
 
 if(!Array.isArray(C.pieces))C.pieces=[];zLoad(S.zp);
-setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();renderOne();uiOn=true;uiSum();if(isNew)hello();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 17';}
+S.mode==='song'?songPct(S.spd):setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();renderOne();uiOn=true;uiSum();if(isNew)hello();requestAnimationFrame(frame);
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 18';}
+songUI();if(S.mode==='song')songPct(S.spd);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();zStop()}});
 }
 </script>
