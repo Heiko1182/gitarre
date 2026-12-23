@@ -91,6 +91,11 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 .onerow svg{display:block;width:100%;height:26px}.oneax{display:grid;grid-template-columns:3.2em minmax(0,1fr) 11.5em;gap:12px;padding:0 13px;color:var(--mute);font-size:13px}.oneax div{display:flex;justify-content:space-between}
 @media(max-width:480px){.onerow,.oneax{grid-template-columns:2.4em minmax(0,1fr) 7.2em;gap:8px}}
 .evs{display:grid;gap:6px}
+#long h2{font:600 24px/1.1 "Barlow Condensed",sans-serif;margin:0}.lgsel{display:grid;gap:4px;margin:0 0 12px}.lgsel select{width:100%;max-width:560px}
+.lgc{margin:0 0 14px}.lgc h3{font:600 19px/1.2 "Barlow Condensed",sans-serif;margin:0}.lgc svg{display:block;width:100%;height:auto;touch-action:manipulation}.lgc text{fill:var(--mute);font:13px Barlow,sans-serif}.lgc .v{fill:var(--ink);font-weight:600;font-size:15px}.lgc rect{cursor:pointer}
+.lgpt{font-size:15px;margin:2px 0 0;min-height:1.5em}
+.lgt{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px;font-variant-numeric:tabular-nums}.lgt th{text-align:left;font-weight:500;color:var(--mute);font-size:13px}.lgt :is(td,th){padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#long .fold summary{font-size:19px}
 .evrow{display:grid;grid-template-columns:3.6em minmax(0,1fr) 6.5em 1.2em;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:48px;background:none}
 .evrow b{font:600 24px "Barlow Condensed",sans-serif}.evrow small{color:var(--mute);display:block;font-size:13px}
 .evbar{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}.evbar i{display:block;height:100%}
@@ -364,8 +369,8 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
    <p class="note" id="mixNote"></p>
   </div>
   <div class="card">
-   <div class="seg sm" id="evalTab"><button data-e="stats" aria-pressed="true">Diese Übung</button><button data-e="one" aria-pressed="false">Die 1 im Takt</button><button data-e="errs" aria-pressed="false">Auswertung je Akkord</button></div>
-   <div id="stats"></div><div id="one" hidden></div><div id="errs" hidden></div>
+   <div class="seg sm" id="evalTab"><button data-e="stats" aria-pressed="true">Dieser Durchgang</button><button data-e="one" aria-pressed="false">Die 1 im Takt</button><button data-e="errs" aria-pressed="false">Je Akkord</button><button data-e="long" aria-pressed="false">Langzeit</button></div>
+   <div id="stats"></div><div id="one" hidden></div><div id="errs" hidden></div><div id="long" hidden></div>
   </div>
  </div>
 </section>
@@ -442,7 +447,8 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
    <li><b>Reihenfolge:</b> „Nur Abschläge“, dann „Achtel“, dann „Standard“. Erst mit einem gehaltenen Akkord, dann mit Wechseln.</li>
    <li><b>Schummeln ist erlaubt:</b> Der letzte Aufschlag vor dem neuen Akkord darf leer klingen.</li></ul></details>
   <details class="fold"><summary>Was die Farben bedeuten</summary><ul>
-   <li><b>Auswertung:</b> grün ab 75 % richtig, rot darunter.</li>
+   <li><b>Auswertung:</b> grün ab 75 % richtig, rot darunter. Sie gehört immer zu dem Lied oder der Übung oben und beginnt bei jedem Start neu.</li>
+   <li><b>Langzeit:</b> sammelt deine Durchgänge für jedes Lied und jede Übung getrennt und vergleicht nur gleiches Tempo. Ein Durchgang zählt ab 8 gehörten Akkorden.</li>
    <li><b>Griffbild:</b> rot gestrichelt = hier fehlte ein Ton. Gelb = hier klang vermutlich etwas Falsches. Das Mikrofon hört Töne, keine Finger.</li>
    <li><b>Die 1 im Takt:</b> Strich im grünen Feld = auf den Punkt, links davon zu früh, rechts zu spät. Unter der Bühne zeigt „Die 1 im Takt“, bei welchem Akkord es hakt und was du ändern kannst. Dort misst du auch einmal dein Gerät ein.</li>
    <li><b>Zupfen:</b> Berührt ein Kreis die gelbe Linie, zupfst du ihn. Die Zahl ist der Bund, 0 = leere Saite.</li></ul></details>
@@ -876,12 +882,12 @@ function loop(){
  }
 }
 let beatLog=[];
-async function start(from){
+async function start(from,keep){
  startBar=0;recRun=null;songPos=null;if(isSong()&&songSrc()==='rec'&&!await recReady(S.song)){S.ssrc='band';saveS();mixUI();toast('Die Aufnahme lässt sich nicht öffnen. Es spielt die App-Band.')}
  try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
  initAudio();await ctx.resume();
- beatLog=[];tm.lastOn=0;tm.pend=[];tm.st=[];tm.mask=[];tm.miss=[];tS.a=[];playing=true;startBar=from||0;bar=S.countin?-1:startBar;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
- current=null;prevChord=null;upcoming=null;lastSlot=0;if(S.mode==='train')planNext();buildSong();if(isSong()){if(songSrc()==='rec')recBegin();songSeek(startBar*METERS[S.meter][0])}songUI();idleReset();updScore();renderStats();
+ beatLog=[];tm.lastOn=0;tm.pend=[];tm.st=[];tm.mask=[];tm.miss=[];playing=true;startBar=from||0;bar=S.countin?-1:startBar;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
+ current=null;prevChord=null;upcoming=null;lastSlot=0;if(S.mode==='train')planNext();buildSong();if(isSong()){if(songSrc()==='rec')recBegin();songSeek(startBar*METERS[S.meter][0])}songUI();if(!tm.cal){if(!keep||session.key!==runKey())session=newRun();evalDraw()}
  timer=setInterval(loop,25);loop();
  $('play').textContent='Stopp';$('play').classList.add('on');
  $('status').textContent=S.countin?'Einzählen …':'Läuft';
@@ -889,8 +895,8 @@ async function start(from){
  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
 }
 function stop(){
- playing=false;if(recRun){recStop(recRun.run);recRun=null}if(bandOut){try{bandOut.gain.setTargetAtTime(0,ctx.currentTime,.03)}catch(e){}bandOut=null}lyrTapEnd();session.last=Date.now();clearInterval(timer);queue=[];
-win=null; current=null;calEnd();oneSum();
+ playing=false;if(recRun){recStop(recRun.run);recRun=null}if(bandOut){try{bandOut.gain.setTargetAtTime(0,ctx.currentTime,.03)}catch(e){}bandOut=null}lyrTapEnd();clearInterval(timer);queue=[];
+const wasCal=!!tm.cal;if(!wasCal)runEnd();win=null; current=null;calEnd();if(!wasCal)oneSum();
  $('play').textContent='Start';$('play').classList.remove('on');$('status').textContent='Pausiert';
  document.querySelectorAll('.beats i').forEach(e=>e.classList.remove('on'));$('count').textContent='';songPos=null;songUI();
  try{wake&&wake.release()}catch(e){}wake=null;
@@ -907,7 +913,7 @@ const songBeats=()=>METERS[S.meter][0];
 const songBase=()=>songSrc()==='rec'?C.rec[S.song].bpm:curSong().bpm;
 function songPct(p){S.spd=Math.max(50,Math.min(110,Math.round(p)));const old=S.bpm;S.bpm=songBase()*S.spd/100;saveS();drawTempo();
  // Eine laufende Aufnahme setzt nach dem Verstellen am selben Takt neu an, mit Einzählen
- if(recRun&&old!==S.bpm){clearTimeout(songPct.t);songPct.t=setTimeout(()=>{if(!recRun)return;const b=Math.max(startBar,songPos?Math.floor(songPos.p/songBeats()):0);stop();start(b).catch(report)},500)}}
+ if(recRun&&old!==S.bpm){clearTimeout(songPct.t);songPct.t=setTimeout(()=>{if(!recRun)return;const b=Math.max(startBar,songPos?Math.floor(songPos.p/songBeats()):0);stop();start(b,true).catch(report)},500)}}
 function drawTempo(){const so=S.mode==='song',r=$('bpm'),v=$('bpmv');r.min=so?50:40;r.max=so?110:220;r.value=so?S.spd:S.bpm;v.firstChild.nodeValue=so?S.spd+' %':Math.round(S.bpm);v.querySelector('small').textContent=so?`${S.spd===100?'Originaltempo':'vom Original'} · ${Math.round(S.bpm)} Schläge pro Minute`:'Schläge pro Minute';r.setAttribute('aria-label',so?'Tempo in Prozent vom Original':'Tempo')}
 
 // ---------- Welcher Akkord liegt auf welchem Schlag? ----------
@@ -1105,10 +1111,42 @@ $('liedB').addEventListener('click',async e=>{const id=S.song,r=C.rec[id],lt=e.t
 });
 
 // ---------- Anzeige ----------
-const IDLE=10*60*1000;
-let session={hit:0,tot:0,per:{},last:Date.now()},win=null,prevChord=null,lastHint='';
-function idleReset(){if(!playing&&Date.now()-session.last>IDLE){session={hit:0,tot:0,per:{},last:Date.now()};renderStats()}}
-setInterval(()=>{if(playing)session.last=Date.now();else idleReset()},15000);
+// Ein Durchgang gehört zu genau einem Lied oder einer Übung und beginnt bei jedem Start neu.
+// Langzeit (eigener Speicher gu2.runs): je Lied/Übung eine Liste fertiger Durchgänge
+//  {d Zeit, t Tempo, u Einheit, q Einstellungen, h richtig, a Akkorde, p je Akkord, o [Einsen getroffen, Einsen], c eingemessen}
+const MINRUN=8,RMAX=1000,r5=x=>Math.round(x/5)*5;
+const runKey=()=>S.mode==='song'?'s:'+S.song:S.mode==='prog'?'p:'+S.prog:S.mode==='train'?'t':'a';
+const runName=()=>({song:curSong().n,prog:curProg().n,train:'Einzelakkorde',accomp:'Nur begleiten'})[S.mode];
+// Was die Schwierigkeit verändert, gehört zum Durchgang: Verglichen wird nur Gleiches mit Gleichem. „~“ = nicht anzeigen
+function runCfg(){const so=S.mode==='song',q=[S.meter+'-Takt','Schlagmuster '+STRUMS[S.strum].n];
+ if(S.mode!=='accomp')q.push(`Akkord zählt ab ${Math.round(S.strict*100)} %`);
+ if(so&&curSong().own)q.push('~'+curSong().s.map(x=>x[1].map(y=>y.join('')).join(' ')).join('/'));
+ if(S.mode==='prog'){q.push(S.pbeats+' Schläge pro Akkord');if(curProg().own)q.push(curProg().c.join(' '))}
+ if(S.mode==='train')q.push(C.active.filter(chordByName).sort().join(' '),`Wechsel auf ${slotList().map(x=>x+(fixedAt(x)?' '+fixedAt(x):'')).join(' + ')}, alle ${S.cevery} Takte`);
+ return{t:r5(so?S.spd:S.bpm),u:so?' %':'',q}}
+const cfgId=r=>r.t+r.u+'|'+r.q.join('|');
+const newSeg=()=>({...runCfg(),h:0,a:0,p:{},o:[0,0]});
+const newRun=()=>{const k=runKey();return SES[k]={key:k,t0:Date.now(),hit:0,tot:0,per:{},hints:{},hintx:{},ones:[],pn:[],name:runName(),paused:0,seg:newSeg(),end:''}};
+const SES={};let session=newRun(),win=null,prevChord=null,lastHint='';
+function runsLoad(){const r=LS.get('gu.runs',null);return r&&typeof r==='object'&&r.ex&&typeof r.ex==='object'?r:{v:1,ex:{}}}
+const runsOf=k=>{const e=runsLoad().ex[k];return e&&Array.isArray(e.r)?e.r:[]};
+// Zu kurze Stücke bleiben draußen: Ein versehentlicher Start soll die Langzeitwerte nicht verfälschen
+function segSave(){const g=session.seg,r={d:Date.now(),t:g.t,u:g.u,q:g.q};let ok=false;
+ if(g.a>=MINRUN){r.h=g.h;r.a=g.a;r.p=g.p;ok=true}
+ if(g.o[1]>=MINRUN){r.o=g.o;if(S.latAt)r.c=1;ok=true}
+ if(ok){const R=runsLoad(),e=R.ex[session.key]||(R.ex[session.key]={r:[]});e.n=session.name;e.r.push(r);if(e.r.length>RMAX)e.r=e.r.slice(-RMAX);LS.set('gu.runs',R);session.end='saved'}
+ else if((g.a||g.o[1])&&session.end!=='saved')session.end='short';
+ session.seg=newSeg()}
+function runEnd(){if(session.pn.length){session.paused+=session.pn.length;session.pn=[]}segSave();evalDraw()}
+// Übung oder Tempo mitten im Spiel geändert: andere Übung = neuer Durchgang, anderes Tempo = eigener Eintrag in der Langzeitstatistik
+function runCheck(){if(tm.cal)return;const k=runKey();if(k!==session.key){runEnd();session=newRun();evalDraw()}else if(cfgId(runCfg())!==cfgId(session.seg))segSave()}
+// Angezeigt wird immer, was oben ausgewählt ist
+function runSync(){if(tm.cal)return;if(runKey()===session.key){const n=runName();if(n!==session.name){session.name=n;evalDraw()}return}if(playing)runCheck();else{session=SES[runKey()]||newRun();lgSel=null;evalDraw()}}
+function runCount(n,ok){for(const [per,o] of [[session.per,session],[session.seg.p,session.seg]]){const x=per[n]||(per[n]=[0,0]);x[1]++;if(ok)x[0]++;if(o===session){o.tot++;if(ok)o.hit++}else{o.a++;if(ok)o.h++}}}
+// Mehr als zwei Akkorde hintereinander ohne Anschlag sind eine Pause, kein Fehler (wie bei „Die 1 im Takt“)
+function runChord(n,ok,heard){const s=session;if(!heard){s.pn.push(n);return}
+ if(s.pn.length<=2)s.pn.forEach(x=>runCount(x,false));else s.paused+=s.pn.length;s.pn=[];runCount(n,ok)}
+function evalDraw(){updScore();renderStats();renderErrs();renderOne();renderLong()}
 function drawBeats(){
  const [b]=METERS[S.meter];
  $('beats').innerHTML=Array.from({length:b},(_,i)=>`<i class="${i===0?'one':''} ${S.mode==='train'&&slotList().includes(i+1)?'chg':''}">${i+1}</i>`).join('');
@@ -1140,14 +1178,13 @@ function finish(ok,silent){
  const n=win.n,st=C.stats[n]||[0,0];st[1]++;if(ok)st[0]++;C.stats[n]=st;
  const v=ok?1:0;C.acc[n]=accOf(C.acc,n)*.8+v*.2;
  if(win.prev&&win.prev!==n){const k=win.prev+'>'+n;C.tacc[k]=accOf(C.tacc,k)*.75+v*.25}
- const ps=session.per[n]||[0,0];ps[1]++;if(ok)ps[0]++;session.per[n]=ps;
- session.tot++;if(ok)session.hit++;session.last=Date.now();updScore();
- if(!ok){const h=diagnose(win);if(h)addHint(n,h.k,h.t,h.marks);renderErrs()}
- saveC();renderStats();
+ const heard=ok||(win.k>=3&&win.mx>=.45);runChord(n,ok,heard);updScore();
+ if(!ok){const h=diagnose(win);if(h){addHint(n,h.k,h.t,h.marks);if(heard)addHint(n,h.k,h.t,h.marks,session)}}
+ saveC();renderStats();renderErrs();
  if(!silent){flash(ok);if(!ok)$('chord').classList.add('bad')}
 }
 // Fehler werden gesammelt (nicht jedes Mal angezeigt): pro Akkord Zähler, letzter Hinweistext und Griffbild-Markierung
-function addHint(n,k,t,marks){if(!k)return;const hm=C.hints[n]||(C.hints[n]={});hm[k]=(hm[k]||0)+1;const hx=C.hintx[n]||(C.hintx[n]={});hx[k]={t,m:marks||[]}}
+function addHint(n,k,t,marks,o=C){if(!k)return;const hm=o.hints[n]||(o.hints[n]={});hm[k]=(hm[k]||0)+1;const hx=o.hintx[n]||(o.hintx[n]={});hx[k]={t,m:marks||[]}}
 function showHint(t){const el=$('hint');el.textContent=t;clearTimeout(showHint.t);showHint.t=setTimeout(()=>{el.textContent=''},12000)}
 function diagnose(w){
  if(!w.k||w.k<3)return{t:'Nichts gehört. Kräftiger anschlagen oder Mikrofon-Empfindlichkeit höher stellen.',k:'nichts gehört',marks:[]};
@@ -1164,45 +1201,104 @@ function diagnose(w){
 }
 const hhmm=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 let evOpen=null;
-function renderErrs(){
- const el=$('errs');if(!el)return;
- const st=n=>C.stats[n]&&C.stats[n][1]>0,q=n=>st(n)?C.stats[n][0]/C.stats[n][1]:1;
- const names=[...new Set(Object.keys(C.stats).concat(Object.keys(C.hints)))].filter(n=>chordByName(n)&&(st(n)||Object.keys(C.hints[n]||{}).length)).sort((a,b)=>q(a)-q(b));
- let h=`<div class="sh"><h2>Auswertung je Akkord</h2><span>alle Übungen zusammen</span></div>`;
- if(!names.length){el.innerHTML=h+`<p class="note">Sobald du mit Mikrofon übst, sammelt die App hier, wie oft jeder Akkord richtig war und was dabei am häufigsten schiefging. Grün: ab 75 % richtig. Rot: darunter.</p><div class="row">${C.active.map(n=>`<button class="btn" data-chk="${esc(n)}">${esc(n)} Saite für Saite prüfen</button>`).join('')}</div>`;return}
- h+=`<p class="note">Grün: ab 75 % richtig. Rot: darunter. Tippe auf einen Akkord: Dann siehst du seine häufigsten Fehler und kannst ihn Saite für Saite üben.</p><div class="evs">`;
- for(const n of names){const [hi,t]=C.stats[n]||[0,0],pc=t?Math.round(hi/t*100):null,g=pc!=null&&pc>=75,op=evOpen===n;
+// Liste je Akkord: o = {stats,hints,hintx}, entweder dieser Durchgang oder alles seit Beginn
+function chordRows(o){
+ const st=n=>o.stats[n]&&o.stats[n][1]>0,q=n=>st(n)?o.stats[n][0]/o.stats[n][1]:1;
+ const names=[...new Set(Object.keys(o.stats).concat(Object.keys(o.hints)))].filter(n=>chordByName(n)&&(st(n)||Object.keys(o.hints[n]||{}).length)).sort((a,b)=>q(a)-q(b));
+ if(!names.length)return'';let h='<div class="evs">';
+ for(const n of names){const [hi,t]=o.stats[n]||[0,0],pc=t?Math.round(hi/t*100):null,g=pc!=null&&pc>=75,op=evOpen===n;
   h+=`<button class="evrow ${pc==null?'':g?'g':'r'}" data-ev="${esc(n)}" aria-expanded="${op}"><b>${esc(n)}</b><span class="evbar"><i style="width:${pc||0}%"></i></span><span>${pc==null?'<small>nur geprüft</small>':`${pc} % <small>${hi} von ${t}</small>`}</span><span class="evx">${op?'▲':'▼'}</span></button>`;
-  if(op){const c=chordByName(n),hm=C.hints[n]||{},top=Object.entries(hm).filter(([k])=>k&&k!=='nichts gehört').sort((a,b)=>b[1]-a[1]).slice(0,4),hx=C.hintx[n]||{};
+  if(op){const c=chordByName(n),hm=o.hints[n]||{},top=Object.entries(hm).filter(([k])=>k&&k!=='nichts gehört').sort((a,b)=>b[1]-a[1]).slice(0,4),hx=o.hintx[n]||{};
    const t0=top[0]&&hx[top[0][0]];
    h+=`<div class="evd"><div class="edia">${diagram(c.f,t0?t0.m:[])}</div><div>`;
    if(top.length){h+=`<p class="lbl">Häufigste Fehler bei ${esc(n)}</p><ol class="evl">${top.map(([k,cnt])=>`<li><b>${cnt}×</b> ${esc(k)}</li>`).join('')}</ol>`;
     if(t0)h+=`<p class="evtip"><b>Tipp zum häufigsten Fehler:</b> ${esc(t0.t)}</p><p class="note">Im Bild: rot gestrichelt = da gehört ein Ton hin, der gefehlt hat. Gelb ! = da klang vermutlich etwas Falsches. Das Mikrofon hört Töne, keine Finger. Ganz sicher wird es beim Üben Saite für Saite.</p>`}
    else h+=`<p class="note">Noch keine typischen Fehler gesammelt${hm['nichts gehört']?` (${hm['nichts gehört']}× nichts gehört: kräftiger anschlagen oder Mikrofon-Empfindlichkeit höher)`:''}.</p>`;
    h+=`<button class="btn" data-chk="${esc(n)}">${esc(n)} Saite für Saite üben</button></div></div>`}}
- h+=`</div><div class="row" style="margin-top:12px"><button class="btn" data-clr="1">Auswertung zurücksetzen</button></div>`;
- el.innerHTML=h;
+ return h+'</div>';
 }
+function renderErrs(){
+ const el=$('errs');if(!el)return;const l=chordRows({stats:session.per,hints:session.hints,hintx:session.hintx});
+ el.innerHTML=`<div class="sh"><h2>Je Akkord</h2><span>${esc(session.name)} · dieser Durchgang</span></div>`+(l?`<p class="note">Grün: ab 75 % richtig. Rot: darunter. Tippe auf einen Akkord: Dann siehst du seine häufigsten Fehler und kannst ihn Saite für Saite üben.</p>${l}`
+  :`<p class="note">Sobald du mit Mikrofon spielst, steht hier, wie oft jeder Akkord richtig war und was dabei am häufigsten schiefging.</p><div class="row">${C.active.map(n=>`<button class="btn" data-chk="${esc(n)}">${esc(n)} Saite für Saite prüfen</button>`).join('')}</div>`);
+}
+const pct=(a,b)=>b?Math.round(a/b*100):0,tempoTxt=r=>`Tempo ${r.t}${r.u}`;
 function renderStats(){
- const el=$('stats');if(!el)return;
- const rows=Object.entries(session.per).map(([n,[h,t]])=>({n,h,t,q:h/t})).sort((a,b)=>b.q-a.q||b.t-a.t);
- const lt=C.active.filter(n=>C.acc[n]!=null).sort((a,b)=>C.acc[a]-C.acc[b]).slice(0,2);
- const tr=Object.entries(C.tacc).filter(([k])=>k.split('>').every(x=>C.active.includes(x))).sort((a,b)=>a[1]-b[1]).slice(0,2);
- const topHint=n=>{const hm=C.hints[n];if(!hm)return'';const e=Object.entries(hm).filter(([k])=>k).sort((a,b)=>b[1]-a[1])[0];return e?` (häufig: ${esc(e[0])})`:''};
+ const el=$('stats');if(!el)return;const s=session;
+ const rows=Object.entries(s.per).map(([n,[h,t]])=>({n,h,t,q:h/t})).sort((a,b)=>b.q-a.q||b.t-a.t);
  const chip=(r,cls)=>`<span class="chip ${cls}">${esc(r.n)} <small>${r.h}/${r.t}</small></span>`;
- let h=`<div class="sh"><h2>Diese Übung</h2><span>${session.tot?`${Math.round(session.hit/session.tot*100)} % richtig · ${session.hit} von ${session.tot}`:'Noch keine Wertung. Mikrofon an und los.'}</span></div>`;
+ let h=`<div class="sh"><h2>Dieser Durchgang</h2><span>${s.tot?`${pct(s.hit,s.tot)} % richtig · ${s.hit} von ${s.tot}`:s.pn.length>2?'Ich höre nichts. Kräftiger anschlagen oder Empfindlichkeit erhöhen.':S.mode==='accomp'?'Hier gibt es keine Akkorde zu prüfen, nur „Die 1 im Takt“.':'Noch keine Wertung. Mikrofon an und los.'}</span></div>`;
  const best=rows.filter(r=>r.h>0).slice(0,2),weak=[...rows].sort((x,y)=>x.q-y.q||y.t-x.t).filter(r=>r.q<1&&!best.includes(r)).slice(0,2);
  if(rows.length){
   h+=`<div class="two"><div><p class="lbl">Am besten</p>${best.length?best.map(r=>chip(r,'good')).join(''):'<span class="note">Noch keiner richtig, dranbleiben</span>'}</div><div><p class="lbl">Am schwächsten</p>${weak.length?weak.map(r=>chip(r,'weak')).join(''):'<span class="note">Alles im grünen Bereich</span>'}</div></div>`;
   h+=`<div class="bars">${rows.map(r=>`<div class="bar ${r.q>=.75?'g':'r'}"><span>${esc(r.n)}</span><div><b style="width:${Math.round(r.q*100)}%"></b></div><small>${r.h}/${r.t}</small></div>`).join('')}</div>`;
  }
- if(lt.length||tr.length)h+=`<p class="note">Langfristig übst du gerade vor allem: ${lt.map(n=>esc(n)+topHint(n)).join(', ')}${tr.length?` · schwierigster Wechsel: ${tr.map(([k])=>esc(k.replace('>',' → '))).join(', ')}`:''}. Diese kommen öfter dran.</p>`;
- h+=`<p class="note">Setzt sich nach 10 Minuten Pause oder beim Neustart der App auf null. Das Langzeit-Gedächtnis bleibt.</p>`;
+ if(s.tot>=MINRUN){const id=cfgId(runCfg()),b=runsOf(s.key).filter(r=>r.a&&r.d<s.t0&&cfgId(r)===id).slice(-5);
+  if(b.length)h+=`<p class="note"><b>Zum Vergleich:</b> davor im Schnitt ${pct(b.reduce((x,r)=>x+r.h,0),b.reduce((x,r)=>x+r.a,0))} % bei gleichem Tempo.</p>`}
+ if(s.paused)h+=`<p class="note">${s.paused} ${s.paused===1?'Akkord':'Akkorde'} ohne Anschlag gelten als Pause und zählen nicht mit.</p>`;
+ if(!playing&&s.end)h+=`<p class="note">${s.end==='saved'?'✓ In „Langzeit“ gespeichert.':`Zu kurz für „Langzeit“. Dort zählt ein Durchgang ab ${MINRUN} gehörten Akkorden.`}</p>`;
+ if(S.mode==='train'){
+  const topHint=n=>{const hm=C.hints[n];if(!hm)return'';const e=Object.entries(hm).filter(([k])=>k).sort((a,b)=>b[1]-a[1])[0];return e?` (häufig: ${esc(e[0])})`:''};
+  const lt=C.active.filter(n=>C.acc[n]!=null).sort((a,b)=>C.acc[a]-C.acc[b]).slice(0,2);
+  const tr=Object.entries(C.tacc).filter(([k])=>k.split('>').every(x=>C.active.includes(x))).sort((a,b)=>a[1]-b[1]).slice(0,2);
+  if(lt.length||tr.length)h+=`<p class="note">Kommen gerade öfter dran, weil sie dir schwerer fallen: ${lt.map(n=>esc(n)+topHint(n)).join(', ')}${tr.length?` · Wechsel ${tr.map(([k])=>esc(k.replace('>',' → '))).join(', ')}`:''}.</p>`}
+ h+=`<p class="note">Gilt für: ${esc(s.name)}. Beginnt bei jedem Start neu.</p>`;
  el.innerHTML=h;
 }
+// ---------- Langzeit: Werde ich bei diesem Lied, bei dieser Übung besser? ----------
+let lgSel=null,lgPts={};
+const dm=d=>new Date(d).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'});
+const sumOf=(l,f)=>l.reduce((x,r)=>{const y=f(r);return[x[0]+y[0],x[1]+y[1]]},[0,0]);
+// Neuere Hälfte gegen ältere Hälfte. Nur ein Unterschied, der kein Zufall sein dürfte (doppelte Streuung, mindestens 5 Punkte), zählt
+function trend(l,f){l=l.slice(-20);if(l.length<4)return null;const m=l.length>>1,[a,b]=sumOf(l.slice(0,m),f),[c,d]=sumOf(l.slice(m),f),p=(a+c)/(b+d),q=c/d-a/b,se=Math.sqrt(p*(1-p)*(1/b+1/d));
+ return{old:pct(a,b),neu:pct(c,d),dir:Math.abs(q)>=.05&&Math.abs(q)>2*se?Math.sign(q):0}}
+function lgChart(id,title,l,f){
+ const days=new Set(l.map(r=>new Date(r.d).toDateString())),byDay=days.size>1;let pts;
+ if(byDay){const m=new Map();for(const r of l){const k=new Date(r.d).toDateString();m.has(k)?m.get(k).push(r):m.set(k,[r])}pts=[...m.values()].map(x=>({d:x[0].d,k:x.length,v:sumOf(x,f)}))}
+ else pts=l.map(r=>({d:r.d,k:1,v:f(r)}));
+ pts=pts.slice(-30);
+ const lab=p=>byDay?dm(p.d):hhmm(p.d),W=Math.max(280,Math.min(1100,$('long').clientWidth||600)),H=150,L=50,Rr=52,T=14,B=26,X=i=>pts.length<2?L+(W-L-Rr)/2:L+i*(W-L-Rr)/(pts.length-1),Y=v=>T+(1-v)*(H-T-B),y=p=>Y(p.v[0]/p.v[1]);
+ lgPts[id]=pts.map(p=>`${byDay?new Date(p.d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}):hhmm(p.d)+' Uhr'}: ${pct(...p.v)} %, ${p.v[0]} von ${p.v[1]}${p.k>1?` in ${p.k} Durchgängen`:''}`);
+ const w=(W-L-Rr)/Math.max(1,pts.length-1),n=pts.length-1,z=pts[n];
+ return `<div class="lgc"><h3>${title}</h3><p class="note" style="margin:0">Jeder Punkt ist ${byDay?'ein Tag':'ein Durchgang'}. Höher ist besser.</p>
+ <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}: ${pts.map(p=>lab(p)+' '+pct(...p.v)+' Prozent').join(', ')}">
+ ${[[0,'0 %'],[.75,'75 %'],[1,'100 %']].map(([v,t])=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${t}</text>`).join('')}
+ ${n?`<polyline points="${pts.map((p,i)=>X(i)+','+y(p)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`:''}
+ ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${y(p)}" r="4.5" fill="var(--ink)" stroke="var(--panel)" stroke-width="2"/>`).join('')}
+ <text class="v" x="${X(n)+10}" y="${y(z)+5}">${pct(...z.v)} %</text>
+ <text x="${X(0)}" y="${H-6}" text-anchor="middle">${lab(pts[0])}</text>${n?`<text x="${X(n)}" y="${H-6}" text-anchor="middle">${lab(z)}</text>`:''}
+ ${pts.map((p,i)=>`<rect x="${X(i)-w/2}" y="0" width="${w}" height="${H}" fill="transparent" data-lp="${id}" data-i="${i}"/>`).join('')}</svg><p class="lgpt" id="lgp-${id}">${pts.length>1?'<span class="note">Tippe auf einen Punkt für die genauen Zahlen.</span>':''}</p></div>`}
+function renderLong(){
+ const el=$('long');if(!el||el.hidden)return;const all=runsOf(session.key),oAll=chordRows(C),name=esc(session.name);
+ const days=new Set(all.map(r=>new Date(r.d).toDateString())).size;
+ let h=`<div class="sh"><h2>Langzeit: ${name}</h2><span>${all.length?`${all.length} ${all.length===1?'Durchgang':'Durchgänge'} an ${days} ${days===1?'Tag':'Tagen'}`:''}</span></div>`;
+ if(!all.length)h+=`<div class="onebox"><p><b>Hier siehst du bald, ob du besser wirst.</b></p><p>Spiel mit Mikrofon. Jeder Durchgang ab ${MINRUN} gehörten Akkorden wird nach dem Stopp hier gespeichert, für jedes Lied und jede Übung getrennt. Das bleibt, auch wenn du die App schließt.</p></div>`;
+ else{
+  // Gruppen mit gleichem Tempo und gleichen Einstellungen; benannt wird nur, worin sie sich unterscheiden
+  const G=new Map();for(const r of all){const k=cfgId(r);G.has(k)?G.get(k).push(r):G.set(k,[r])}
+  const ids=[...G.keys()].sort((a,b)=>G.get(b)[0].t-G.get(a)[0].t),cur=cfgId(runCfg()),sel=G.has(lgSel)?lgSel:G.has(cur)?cur:cfgId(all[all.length-1]);
+  const same=x=>ids.every(k=>G.get(k)[0].q.includes(x)),seen={},lab=k=>{const r=G.get(k)[0],t=[tempoTxt(r)].concat(r.q.filter(x=>x[0]!=='~'&&!same(x))).join(' · ');return t};
+  if(ids.length>1)h+=`<label class="lgsel"><span class="note" style="margin:0">Verglichen wird nur, was gleich schwer war. Zeige:</span><select class="zsel" id="lgSel">${ids.map(k=>{let t=lab(k);seen[t]=(seen[t]||0)+1;if(seen[t]>1)t+=` · Fassung ${seen[t]}`;return `<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(t)} (${G.get(k).length}×)</option>`}).join('')}</select></label>`;
+  else h+=`<p class="note" style="margin:0 0 12px">Alles bei ${tempoTxt(all[0])}. Spielst du ein anderes Tempo, bekommt es eine eigene Auswertung.</p>`;
+  const l=G.get(sel),A=l.filter(r=>r.a),O=l.filter(r=>r.o&&r.c),fa=r=>[r.h,r.a],fo=r=>r.o,ta=trend(A,fa),to=trend(O,fo);
+  const say=(t,w)=>t.dir>0?`<b>${w}: Du wirst besser.</b> Zuletzt ${t.neu} %, davor ${t.old} %.`:t.dir<0?`<b>${w}: Zuletzt lief es schwächer.</b> ${t.neu} %, davor ${t.old} %. Ein paar Durchgänge langsamer helfen meist.`:`<b>${w}: Etwa gleich.</b> Zuletzt ${t.neu} %, davor ${t.old} %. Der Unterschied kann noch Zufall sein.`;
+  if(ta||to){const bad=(ta&&ta.dir<0)||(to&&to.dir<0),good=(ta&&ta.dir>0)||(to&&to.dir>0);h+=`<div class="onebox ${bad?'do':good?'g':''}">${ta?`<p>${say(ta,'Akkorde')}</p>`:''}${to?`<p>${say(to,'Die 1')}</p>`:''}</div>`}
+  else{const n=4-Math.max(A.length,O.length);h+=`<div class="onebox"><p>Noch ${n} ${n===1?'Durchgang':'Durchgänge'} bei ${tempoTxt(l[0])}, dann sagt dir die App, ob du besser wirst.</p></div>`}
+  if(A.length)h+=lgChart('a','Akkorde richtig',A,fa);
+  if(O.length)h+=lgChart('o','Die 1 getroffen',O,fo);
+  else if(l.some(r=>r.o))h+=`<p class="note" style="margin:0 0 12px">„Die 1 getroffen“ kommt hier dazu, sobald du einmal eingemessen hast (Reiter „Die 1 im Takt“). Vorher wäre der Wert nicht verlässlich.</p>`;
+  if(A.length){const m={};for(const r of A.slice(-5))for(const n in r.p||{}){const x=m[n]||(m[n]=[0,0]);x[0]+=r.p[n][0];x[1]+=r.p[n][1]}
+   h+=`<p class="lbl">Je Akkord, ${A.length>1?`letzte ${Math.min(5,A.length)} Durchgänge`:'ein Durchgang'}</p><div class="bars" style="margin:0 0 14px">${Object.entries(m).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1]).map(([n,[a,b]])=>`<div class="bar ${a/b>=.75?'g':'r'}"><span>${esc(n)}</span><div><b style="width:${pct(a,b)}%"></b></div><small>${pct(a,b)} %</small></div>`).join('')}</div>`}
+  h+=`<details class="fold" data-f="runs"><summary>Alle Durchgänge als Liste</summary><table class="lgt"><tr><th>Wann</th><th>Tempo</th><th>Akkorde richtig</th><th>Die 1 getroffen</th></tr>${all.slice(-40).reverse().map(r=>`<tr><td>${dm(r.d)} ${hhmm(r.d)}</td><td>${r.t}${r.u}</td><td>${r.a?`${pct(r.h,r.a)} % (${r.h} von ${r.a})`:'–'}</td><td>${r.o?r.c?`${pct(...r.o)} % (${r.o[0]} von ${r.o[1]})`:'nicht eingemessen':'–'}</td></tr>`).join('')}</table>${all.length>40?'<p class="note">Gezeigt sind die neuesten 40.</p>':''}<div class="row" style="margin-bottom:14px"><button class="btn" data-lgdel="1">Langzeitwerte hierzu löschen</button></div></details>`}
+ const o=oneStat(C.ones);
+ h+=`<details class="fold" data-f="all"><summary>Alles zusammen, seit Beginn</summary><p class="note" style="margin:0 0 10px">Alle Lieder und Übungen gemischt, auch deine Werte von früher. Die lassen sich nachträglich keinem Lied zuordnen.</p>${o.n?`<p>Die 1 im Takt: ${o.ok} von ${o.n} getroffen (deine letzten ${o.n}).</p>`:''}${oAll||'<p class="note">Noch nichts gesammelt.</p>'}${oAll||o.n?'<div class="row" style="margin:12px 0"><button class="btn" data-clr="1">Diese Gesamtwerte zurücksetzen</button></div>':''}</details>`;
+ const op=lgOpen;el.innerHTML=h;el.querySelectorAll('details').forEach(d=>{d.open=!!op[d.dataset.f];d.addEventListener('toggle',()=>{lgOpen[d.dataset.f]=d.open})});
+}
+const lgOpen={};
 function onChord(e){
  if(tm.cal){win=null;return}
  if(win&&!win.done&&mic)finish(false);
+ runCheck();
  if(e&&e.n){current=e.n;upcoming=e.next;$('status').textContent=seqTitle()+' · '+e.sec}
  else{
   // Geplanten Akkord nehmen; passt der Plan nicht mehr (Einstellung gerade geändert), neu bestimmen
@@ -1263,7 +1359,7 @@ async function micOn(){
   fbuf=new Float32Array(an.frequencyBinCount);tbuf=new Float32Array(an.fftSize);mic=st;
   st.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(mic===st)micOff()}));
   toast('Mikrofon an. Tipp: mit Kopfhörern klappt die Erkennung am besten.');
-  if(was)start();else if(wasZ)zStart();
+  if(was)start(0,true);else if(wasZ)zStart();
  }catch(e){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
   toast(window.top!==window?'Mikrofon ist in dieser Vorschau gesperrt. Öffne die App über ihre eigene Adresse, dann geht es.':'Kein Zugriff aufs Mikrofon. In den Safari-Einstellungen für diese Seite erlauben.');
@@ -1294,7 +1390,7 @@ function analyse(){
  const lv=$('live');if(lv){lv.textContent=txt;lv.classList.toggle('ok',counts)}
  if(learning&&!learning.done)learning.fr.push(c);
  if(learning&&!learning.done){for(let i=0;i<RN;i++)learning.sum[i]+=c[i];learning.k++}
- if(win&&!win.done&&performance.now()-win.since>250){for(let i=0;i<RN;i++)win.sum[i]+=c[i];win.k++;if(best)win.heard[best]=(win.heard[best]||0)+1}
+ if(win&&!win.done&&performance.now()-win.since>250){for(let i=0;i<RN;i++)win.sum[i]+=c[i];win.k++;win.mx=Math.max(win.mx||0,bs);if(best)win.heard[best]=(win.heard[best]||0)+1}
  if(win&&!win.done&&performance.now()-win.since>150){
   if(best===win.n&&counts){if(++win.good>=4){finish(true);$('chord').classList.add('ok')}}else win.good=Math.max(0,win.good-1);
  }
@@ -1382,21 +1478,27 @@ function chkDone(){
   else if(r.c==='fret'){k=fs===0?`${6-s}. Saite: ${r.g}. Bund statt leer`:`${6-s}. Saite: ${r.g}. statt ${fs}. Bund`;m.push({s,f:r.g,c:'wrong'})}
   else k=`${6-s}. Saite klingt nicht`;
   addHint(chk.n,k,`${sLab(s)} ${chkText(s,r,fs)}`,m)}
- if(bad.length){evOpen=chk.n;saveC();renderErrs();evalShow('errs')}
+ if(bad.length){evOpen=chk.n;saveC();renderErrs();lgOpen.all=true;evalShow('long')}
 }
 $('chk').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!chk)return;const a=b.dataset.c;
  if(a==='close'){chkDone();chk=null;$('chk').hidden=true;return}
  if(a==='again'){startCheck(chk.n);return}
  if(a==='skip'){chk.idx++;chk.phase='wait';if(chk.idx>=chk.order.length)chkDone();renderChk()}});
-$('errs').addEventListener('click',e=>{const c=e.target.closest('[data-chk]');if(c){startCheck(c.dataset.chk);return}
- const v=e.target.closest('[data-ev]');if(v){evOpen=evOpen===v.dataset.ev?null:v.dataset.ev;renderErrs();return}
- if(e.target.closest('[data-clr]')){if(!confirmClr()){return}C.stats={};C.hints={};C.hintx={};C.ones=[];evOpen=null;saveC();renderErrs();renderOne();renderLib()}});
-function confirmClr(){const b=$('errs').querySelector('[data-clr]');if(b.dataset.sure){return true}b.dataset.sure=1;b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Auswertung zurücksetzen'}},4000);return false}
+for(const box of ['errs','long'])$(box).addEventListener('click',e=>{const c=e.target.closest('[data-chk]');if(c){startCheck(c.dataset.chk);return}
+ const v=e.target.closest('[data-ev]');if(v){evOpen=evOpen===v.dataset.ev?null:v.dataset.ev;renderErrs();renderLong();return}
+ const lp=e.target.closest('[data-lp]');if(lp){$('lgp-'+lp.dataset.lp).textContent=lgPts[lp.dataset.lp][lp.dataset.i];return}
+ const ld=e.target.closest('[data-lgdel]');if(ld){if(!ld.dataset.sure){ld.dataset.sure=1;ld.textContent='Wirklich löschen? Nochmal tippen';return}runsDel(session.key);renderLong();return}
+ if(e.target.closest('[data-clr]')){if(!confirmClr()){return}C.stats={};C.hints={};C.hintx={};C.ones=[];evOpen=null;saveC();renderLong();renderLib()}});
+$('long').addEventListener('change',e=>{if(e.target.id==='lgSel'){lgSel=e.target.value;renderLong()}});
+$('long').addEventListener('pointerover',e=>{const lp=e.target.closest('[data-lp]');if(lp)$('lgp-'+lp.dataset.lp).textContent=lgPts[lp.dataset.lp][lp.dataset.i]});
+window.addEventListener('resize',()=>{clearTimeout(renderLong.t);renderLong.t=setTimeout(renderLong,200)});
+function runsDel(k){const R=runsLoad();delete R.ex[k];LS.set('gu.runs',R)}
+function confirmClr(){const b=$('long').querySelector('[data-clr]');if(b.dataset.sure){return true}b.dataset.sure=1;b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Diese Gesamtwerte zurücksetzen'}},4000);return false}
 
 // ---------- Takt-Prüfung: trifft der Anschlag die 1? ----------
 // Das Mikrofon misst, wann ein Anschlag beginnt (plötzlich lauter), und vergleicht mit dem Zeitpunkt des Schlags.
 // ±50 ms gilt als „auf den Punkt“ (so genau hört ein geübtes Ohr ungefähr).
-const tm={avg:0,avl:0,lastOn:0,lastT:0,pend:[],st:[],mask:[],miss:[],cal:null,back:null,hp:0,hx:0,lp:0},tS={a:[]};
+const tm={avg:0,avl:0,lastOn:0,lastT:0,pend:[],st:[],mask:[],miss:[],cal:null,back:null,hp:0,hx:0,lp:0};
 const outLat=()=>(ctx.outputLatency||0)+(ctx.baseLatency||0);
 // Kommt gerade ein eigener Klang der App (Klick, Bassdrum …) aus dem Lautsprecher beim Mikrofon an?
 function ownSound(tt){const x=tt-outLat()-S.lat,hi=S.latAt?.06:.12;return own.some(h=>x>=h-.03&&x<h+hi)}
@@ -1452,7 +1554,7 @@ function settleOnes(now){
    if(b.exp&&(S.strum==='off'||S.strum==='one')&&!tm.mask.some(x=>Math.abs(x-t0)<=w)&&!hits.some(([h,,k])=>k!=='k'&&Math.abs(h-b.t)<=w))tm.miss.push([b.ch||'',null]);continue}
   // Fehlende Einsen zählen erst, wenn du danach weiterspielst. Mehr als zwei hintereinander sind eine Pause, kein Fehler
   const add=(tm.miss.length<=2?tm.miss:[]).concat([[b.ch||'',Math.round(d*1000)]]);tm.miss=[];
-  tS.a.push(...add);C.ones.push(...add);if(C.ones.length>300)C.ones=C.ones.slice(-300);saveC();renderOne()}
+  runCheck();session.ones.push(...add);for(const x of add){session.seg.o[1]++;if(x[1]!=null&&Math.abs(x[1])<=TOL)session.seg.o[0]++}C.ones.push(...add);if(C.ones.length>300)C.ones=C.ones.slice(-300);saveC();renderOne()}
 }
 const TOL=50,sek=ms=>(Math.abs(ms)/1000).toFixed(2).replace('.',',')+' Sek.';
 function timWord(ms){return Math.abs(ms)<=TOL?'auf den Punkt':`${sek(ms)} zu ${ms<0?'früh':'spät'}`}
@@ -1482,10 +1584,10 @@ function oneTip(o,c){const bei=c?` vor ${esc(c)}`:'';return{
 function oneDots(l){const X=d=>150+Math.max(-300,Math.min(300,d))*.47;
  return `<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="11" width="300" height="4" rx="2" fill="var(--chip)"/><rect x="${X(-TOL)}" y="2" width="${X(TOL)-X(-TOL)}" height="22" rx="4" fill="#2fc77a" opacity=".28"/>${l.filter(x=>x[1]!=null).slice(-12).map(x=>`<rect x="${X(x[1])-2.5}" y="5" width="5" height="16" rx="2" fill="${Math.abs(x[1])<=TOL?'#2fc77a':x[1]<0?'#4da3ff':'#ffb020'}" opacity=".85"/>`).join('')}</svg>`}
 function renderOne(){
- const el=$('one');if(!el||el.hidden)return;const a=C.ones,o=oneStat(a),rows=oneWorst(a),pc=Math.round(o.q*100);
+ const el=$('one');if(!el||el.hidden)return;const a=session.ones,o=oneStat(a),rows=oneWorst(a),pc=Math.round(o.q*100);
  const cal=S.latAt?`<div class="onebox"><p><b>✓ Dein Gerät ist eingemessen</b> (${new Date(S.latAt).toLocaleDateString('de-DE')}). Neu nötig nur mit anderem Gerät oder anderen Kopfhörern. Die Auswertung fängt dann neu an.</p><button class="btn" data-cal="1">Neu einmessen</button></div>`
   :`<div class="onebox do"><p><b>Zuerst einmal einmessen, dauert etwa 15 Sekunden.</b> Dein Gerät hört deinen Anschlag immer einen winzigen Moment später, wie bei einem Echo. Die App misst diese Verspätung und zieht sie ab. Ohne Einmessen kann „zu spät“ dastehen, obwohl du pünktlich warst.</p><p>So geht’s: Knopf drücken, einen Takt Einzählen abwarten, dann auf jede Zahl einmal anschlagen, 8-mal.</p><button class="btn hot" data-cal="1">Jetzt einmessen</button></div>`;
- let h=`<div class="sh"><h2>Die 1 im Takt</h2><span>${a.length?`deine letzten ${a.length} Einsen`:''}</span></div>`;
+ let h=`<div class="sh"><h2>Die 1 im Takt</h2><span>${esc(session.name)} · dieser Durchgang</span></div>`;
  if(!a.length){el.innerHTML=h+cal+`<p class="note">Noch nichts gemessen. Mikrofon an, Start, mitspielen. Danach siehst du hier, wie oft du die 1 triffst, bei welchem Akkord es hakt, ob du zu früh oder zu spät bist und was du ändern kannst.</p>`;return}
  if(!S.latAt)h+=cal;
  h+=`<p class="onehd">${pc} % getroffen: ${o.ok} von ${o.n}</p>`;
@@ -1500,16 +1602,15 @@ function renderOne(){
  else h+=`<div class="onebox do"><p><b>Insgesamt ${dirWord(o).replace(/\.$/,'')}.</b></p><p>Das änderst du: ${oneTip(o)}</p></div>`;
  if(rows.length)h+=`<div class="oneax"><span></span><div><span>zu früh</span><span>genau</span><span>zu spät</span></div><span></span></div>`+rows.map(r=>`<div class="onerow"><b>${esc(r.c)}</b>${oneDots(r.l)}<span>${r.ok} von ${r.n} getroffen<small>${r.n<4?'noch zu wenig für ein Urteil':r.q>=.75?'sitzt gut':dirWord(r)}</small></span></div>`).join('')+`<p class="note">Jeder Strich ist ein Anschlag von dir. Grünes Feld: höchstens 0,05 Sekunden daneben, das hört man kaum.</p>`;
  if(S.latAt)h+=cal;
- el.innerHTML=h+`<button class="btn" data-oneclr="1">Diese Auswertung neu beginnen</button>`;
+ el.innerHTML=h;
 }
 // Nach dem Stopp steht das Wichtigste gleich auf der Bühne
 function oneSum(){
- const a=tS.a||[];if(a.length<2)return;const o=oneStat(a),w=oneWorst(a).find(r=>r.n>=3&&r.q<.75);
+ const a=session.ones;if(a.length<2)return;const o=oneStat(a),w=oneWorst(a).find(r=>r.n>=3&&r.q<.75);
  $('timt').textContent=`Die 1: ${o.ok} von ${o.n} getroffen${o.q<.75?', '+dirWord(o):', sitzt gut'}${w?` · am schwersten: ${w.c}`:''}`;renderOne();
 }
 $('timb').addEventListener('click',()=>{evalShow('one');$('evalTab').scrollIntoView({behavior:'smooth',block:'start'})});
-$('one').addEventListener('click',e=>{if(e.target.closest('[data-cal]')){startCal();return}
- const b=e.target.closest('[data-oneclr]');if(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen';return}C.ones=[];tS.a=[];saveC();renderOne()}});
+$('one').addEventListener('click',e=>{if(e.target.closest('[data-cal]')){startCal()}});
 // ---------- Einmessen: Wie viel später hört das Gerät den Anschlag? ----------
 // Langsamer Klick statt Schlagzeug, danach gelten wieder die eigenen Einstellungen
 async function startCal(){
@@ -1521,7 +1622,7 @@ function calEnd(){if(!tm.back)return;Object.assign(S,tm.back);tm.back=null;tm.ca
 function calDone(){
  const c=tm.cal.slice().sort((x,y)=>x-y),m=(c[3]+c[4])/2,bad=c[6]-c[1]>.12?'Die Anschläge waren zu ungleichmäßig':m<-.06?'Du warst schneller als der Klick':'';stop();
  if(bad){toast(bad+'. Bitte nochmal einmessen.');$('timt').textContent=bad+'. Bitte nochmal.'}
- else{if(Math.abs(m-S.lat)>.015){C.ones=[];saveC()}S.lat=+m.toFixed(3);S.latAt=Date.now();saveS();toast('Fertig eingemessen. Ab jetzt stimmt „zu früh“ und „zu spät“.');$('timt').textContent='Eingemessen. Drück Start und spiel mit.'}
+ else{if(Math.abs(m-S.lat)>.015){C.ones=[];session.ones=[];saveC()}S.lat=+m.toFixed(3);S.latAt=Date.now();saveS();toast('Fertig eingemessen. Ab jetzt stimmt „zu früh“ und „zu spät“.');$('timt').textContent='Eingemessen. Drück Start und spiel mit.'}
  evalShow('one');
 }
 
@@ -1630,7 +1731,7 @@ function zSched(){
 }
 const zWord=n=>!n||!n.t.length?'Pause':n.t.map(t=>`${t.s===5?'hohe e':t.s===0?'tiefe E':ZN[t.s]}-Saite ${t.f?t.f+'. Bund':'leer'}`).join(' + ');
 function zFret(cur,nxt){
- const fr=z.mf,W=340,H=150,L=44,T=14,sx=(W-L-8)/fr,sy=(H-T-28)/5,y=s=>T+(5-s)*sy,x=f=>f?L+(f-.5)*sx:L-12;
+ const fr=z.mf,W=340,H=150,L=50,T=14,sx=(W-L-8)/fr,sy=(H-T-28)/5,y=s=>T+(5-s)*sy,x=f=>f?L+(f-.5)*sx:L-12;
  let h=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
  for(let i=0;i<=fr;i++)h+=`<line x1="${L+i*sx}" y1="${T}" x2="${L+i*sx}" y2="${T+5*sy}" stroke="#d7c4ab" stroke-width="${i?1.5:5}"/>`+(i?`<text x="${L+(i-.5)*sx}" y="${H-6}" text-anchor="middle" fill="#d7c4ab" font-size="13" font-family="Barlow">${i}</text>`:'');
  for(let s=0;s<6;s++){const on=z.str.includes(s);h+=`<line x1="${L}" y1="${y(s)}" x2="${W-8}" y2="${y(s)}" stroke="#f4ece0" stroke-opacity="${on?.95:.25}" stroke-width="${3.4-s*.45}"/><text x="4" y="${y(s)+5}" fill="#f4ece0" fill-opacity="${on?1:.35}" font-size="14" font-weight="600" font-family="Barlow">${ZN[s]}</text>`}
@@ -1792,10 +1893,11 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  else if(q('[data-hear]'))hearTest();
  else if(b=q('[data-editpiece]'))pieceEdit(b.dataset.editpiece)});
 $('evalTab').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)evalShow(b.dataset.e)});
-function evalShow(k){$('stats').hidden=k!=='stats';$('errs').hidden=k!=='errs';$('one').hidden=k!=='one';if(k==='one')renderOne();$('evalTab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e===k))}
+function evalShow(k){$('stats').hidden=k!=='stats';$('errs').hidden=k!=='errs';$('one').hidden=k!=='one';$('long').hidden=k!=='long';if(k==='one')renderOne();if(k==='long')renderLong();$('evalTab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e===k))}
 $('setTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('setTab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('[data-sec]').forEach(x=>x.hidden=x.dataset.sec!==b.dataset.t)});
 // ---------- Bedienleiste: kurz sagen, was eingestellt ist ----------
 function uiSum(){
+ runSync();
  const M={accomp:['Nur begleiten','Schlagzeug läuft, du spielst frei'],train:['Einzelakkorde',C.active.join(' · ')||'noch keine gewählt'],prog:['Folge: '+curProg().n,curProg().all?'Zeile 1 bis 6':curProg().c.join(' · ')],song:[seqTitle(),'']}[S.mode];
  if(S.mode==='song'){const so=curSong();M[0]=so.n;M[1]=[...new Set(so.s.flatMap(x=>x[1].map(y=>y[0])))].join(' · ')}
  $('wasT').textContent=M[0];$('wasD').textContent=M[1];
@@ -1908,7 +2010,7 @@ function seqEdit(kind,id){edReset();const song=kind==='song',src=id&&(song?C.son
    if(song){const bpm=Math.max(40,Math.min(220,Math.round(+$('sb').value)||90));o={id:nid,n:n||'Mein Lied',a:$('sa').value.trim(),bpm,g:$('sg').value,m:ed.m,own:1,s:parts.map(p=>[p.n.trim()||'Teil',p.c])}}else{const c=parts[0].c.map(x=>x[0]);o={id:nid,n:n||c.join(' '),c}}
    const L=song?C.songs:C.progs,i=L.findIndex(x=>x.id===nid);i<0?L.push(o):L[i]=o;edDirty=false;saveC();closeSh();useSeq(kind,nid);toast(`„${o.n}“ gespeichert. Tippe auf Start.`)}});
  draw()}
-function delSeq(kind,id){if(kind==='song'){C.songs=C.songs.filter(x=>x.id!==id);if(S.song===id)S.song='heaven';delete C.lyr[id];delete C.rec[id];recDel(id);songUI()}else{C.progs=C.progs.filter(x=>x.id!==id);if(S.prog===id)S.prog='z1'}saveC();saveS();drawProgs();drawSongs();buildSong();toast('Gelöscht.')}
+function delSeq(kind,id){if(kind==='song'){C.songs=C.songs.filter(x=>x.id!==id);if(S.song===id)S.song='heaven';delete C.lyr[id];delete C.rec[id];recDel(id);songUI()}else{C.progs=C.progs.filter(x=>x.id!==id);if(S.prog===id)S.prog='z1'}saveC();saveS();drawProgs();drawSongs();buildSong();runsDel((kind==='song'?'s:':'p:')+id);toast('Gelöscht.')}
 function useSeq(kind,id){if(playing)stop();setMode(kind);const l=$(kind==='song'?'songs':'progs');kind==='song'?drawSongs():drawProgs();const b=l.querySelector(`[data-id="${CSS.escape(id)}"]`);if(b)b.click();goTab('ueben');window.scrollTo(0,0)}
 function setMode(m){const b=$('mode').querySelector(`[data-v=${m}]`);if(b)b.click()}
 for(const [el,k]of [['myProgs','prog'],['mySongs','song']])$(el).addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)useSeq(k,b.dataset.id)});
@@ -2004,7 +2106,7 @@ function hello(){edReset();edOpen('Willkommen im Übungsraum');$('edB').innerHTM
 
 if(!Array.isArray(C.pieces))C.pieces=[];zLoad(S.zp);
 S.mode==='song'?songPct(S.spd):setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();renderOne();uiOn=true;uiSum();if(isNew)hello();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 18';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 19';}
 songUI();if(S.mode==='song')songPct(S.spd);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();zStop()}});
 }
