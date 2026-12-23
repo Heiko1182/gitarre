@@ -246,9 +246,14 @@ padding:0 18px calc(24px + env(safe-area-inset-bottom));padding-right:calc(18px 
 .help{background:var(--chip);border-radius:14px;padding:12px 14px}.help .btn{background:var(--panel);margin-top:8px;display:block}
 .dots{display:flex;gap:10px}.dots i{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:600 18px Barlow,sans-serif}.dots i.on{background:var(--ok);border-color:var(--ok);color:#06331b}
 .txt{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
-#lookBtn{font-size:14px;order:0}.tempo #bpmv small{display:block;font-size:13px;line-height:1.2;margin:0}
+#lookBtn,#micTop{font-size:14px;order:0}
+/* Mikrofon-Schalter: oben und auf der Bühne, beide zeigen über showMic() denselben Zustand */
+.led{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.55;margin-right:8px}
+[data-mic]{white-space:nowrap}[data-mic].on{border-color:var(--ok)}[data-mic].on .led{background:var(--ok);border-color:var(--ok);opacity:1;box-shadow:0 0 9px var(--ok)}[data-mic]:disabled{opacity:.6}.tempo #bpmv small{display:block;font-size:13px;line-height:1.2;margin:0}
 #tstr button.done::after{content:" ✓";color:var(--ok)}
-@media(max-width:700px){header h1{flex:1}.tabs{order:3}}
+header h1{flex:1 0 auto}
+@media(max-width:940px){.tabs{order:3;width:100%}.tabs button{flex:1}header{row-gap:8px}}
+@media(max-width:480px){header{gap:8px 6px}:root[data-look] header h1{font-size:22px}#lookBtn,#micTop{font-size:13px;padding:8px 9px}.led{margin-right:6px}}
 /* ---- Aussehen „Rock“: Verstärker im Bühnenlicht. Schwarzes Kunstleder, Goldkante, Rot, Creme ---- */
 :root[data-look=rock]{color-scheme:dark;--bg:#0b0b0d;--panel:#17171a;--line:#3b3631;--ink:#f6efe0;--mute:#b5aa98;--acc:#e2231a;--accInk:#fff;--chip:#26252a;--gold:#e0ab45}
 [data-look=rock] body{background:radial-gradient(circle at 1px 1px,#ffffff0d 1px,transparent 1.4px) 0 0/5px 5px,radial-gradient(circle at 3px 3px,#000 1px,transparent 1.6px) 0 0/5px 5px,#0b0b0d}
@@ -273,6 +278,7 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
 <body>
 <header>
   <h1>Übungsraum</h1>
+  <button class="btn" id="micTop" data-mic aria-live="polite"><i class="led"></i><span>Mikrofon: aus</span></button>
   <button class="btn" id="lookBtn"></button>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-v="ueben">Üben</button>
@@ -296,7 +302,7 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
    <div class="strum" id="strum"></div>
    <div class="tim"><span>Takt</span><div class="tt"><i></i><b id="timk"></b></div><span id="timt">Mikrofon an: misst, ob du die 1 triffst</span></div>
    <div class="st-bot">
-     <button class="btn dk" id="micBtn">Mikrofon an</button>
+     <button class="btn dk" id="micBtn" data-mic><i class="led"></i><span>Mikrofon: aus</span></button>
      <div class="meter" title="Mikrofon-Pegel"><b id="lvl"></b><i></i></div>
      <span id="hear">Höre: –</span>
    </div>
@@ -968,27 +974,29 @@ function frameBody(){
 
 // ---------- Mikrofon & Erkennung ----------
 let mic=null,an=null,mg=null,fbuf=null,tbuf=null,smooth=new Array(RN).fill(0),learning=null;
+function showMic(busy){document.querySelectorAll('[data-mic]').forEach(b=>{b.classList.toggle('on',!!mic);b.disabled=!!busy;b.querySelector('span').textContent='Mikrofon: '+(busy?'startet …':mic?'an':'aus')})}
 async function micOn(){
+ if(micOn.busy||mic)return;micOn.busy=1;showMic(1);
  // iOS: Audio-Sitzung auf gleichzeitiges Abspielen und Aufnehmen stellen, sonst verstummt die Wiedergabe
  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
  try{
   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   // Danach den Audio-Kontext neu aufbauen: Safari schaltet einen vorher erstellten Kontext beim Mikrofon-Start oft stumm
-  const was=playing;if(was)stop();
+  const was=playing,wasZ=!!zRun;if(was)stop();zStop();
   if(ctx){try{await ctx.close()}catch(e){}ctx=null}
   hits.length=0;initAudio();await ctx.resume();
   const src=ctx.createMediaStreamSource(st);an=ctx.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;mg=ctx.createGain();mg.gain.value=S.micgain;src.connect(mg);mg.connect(an);
   fbuf=new Float32Array(an.frequencyBinCount);tbuf=new Float32Array(an.fftSize);mic=st;
   st.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(mic===st)micOff()}));
-  $('micBtn').textContent='Mikrofon aus';toast('Mikrofon an. Tipp: mit Kopfhörern klappt die Erkennung am besten.');
-  if(was)start();
+  toast('Mikrofon an. Tipp: mit Kopfhörern klappt die Erkennung am besten.');
+  if(was)start();else if(wasZ)zStart();
  }catch(e){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
   toast(window.top!==window?'Mikrofon ist in dieser Vorschau gesperrt. Öffne die App über ihre eigene Adresse, dann geht es.':'Kein Zugriff aufs Mikrofon. In den Safari-Einstellungen für diese Seite erlauben.');
- }
- renderLib();
+ }finally{micOn.busy=0;showMic()}
+ renderLib();if(tunerOn())drawTune();
 }
-function micOff(){mic&&mic.getTracks().forEach(t=>t.stop());mic=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});$('micBtn').textContent='Mikrofon an';$('lvl').style.width='0';$('hear').textContent='Höre: –';renderLib()}
+function micOff(){mic&&mic.getTracks().forEach(t=>t.stop());mic=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});showMic();$('lvl').style.width='0';$('hear').textContent='Höre: –';renderLib();if(tunerOn())drawTune()}
 // Schwelle je Akkord: Standard = Regler „Strenge“. Wurde der Akkord eingespielt, kennt die App seinen typischen Wert
 // mit deiner Gitarre und deinem Mikrofon und setzt die Schwelle knapp darunter (nie strenger als der Regler).
 function thrOf(n){const l=C.lscore&&C.lscore[n];return l?Math.max(.55,Math.min(S.strict,l-.07)):S.strict}
@@ -1379,7 +1387,7 @@ seg('pbeats',()=>[2,4,8],'pbeats',v=>v+' Schläge',()=>buildSong());
 $('countin').checked=S.countin;$('countin').addEventListener('change',e=>{S.countin=e.target.checked;saveS()});
 $('strict').value=S.strict;$('strictv').textContent=Math.round(S.strict*100);$('strict').addEventListener('input',e=>{S.strict=Number(e.target.value);$('strictv').textContent=Math.round(S.strict*100);saveS()});
 $('play').addEventListener('click',()=>playing?stop():start());
-$('micBtn').addEventListener('click',()=>mic?micOff():micOn());
+document.querySelectorAll('[data-mic]').forEach(b=>b.addEventListener('click',()=>mic?micOff():micOn()));
 $('tmic').addEventListener('click',async()=>{if(!mic)await micOn();drawTune()});
 $('tstr').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;S.tstr=+b.dataset.ts;saveS();tn.hist=[];drawTune()});
 document.querySelectorAll('[data-a4]').forEach(b=>b.addEventListener('click',()=>{S.a4=Math.max(430,Math.min(450,S.a4+Number(b.dataset.a4)));saveS();tn.hist=[];drawTune()}));
@@ -1631,7 +1639,7 @@ function hello(){edReset();edOpen('Willkommen im Übungsraum');$('edB').innerHTM
 
 if(!Array.isArray(C.pieces))C.pieces=[];zLoad(S.zp);
 setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();uiOn=true;uiSum();if(isNew)hello();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 15';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 16';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();zStop()}});
 }
 </script>
