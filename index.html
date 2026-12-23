@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#24140f">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACxklEQVR4nO3dMU4VURiA0cG4ASv3IJWNNRWxoNMNGAsbN2ThDjR2xjXYWLEfizHEyPtAJvrmXjinImT+MMn95ublwX2cPHv6ZIFDHu19A4xLHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgfp8d43sHy//LH3LYzrxenzHX+6nYMkDpI4SOIgiYMkDpI4SOIgnQzyLzU+ff6wLMvrV+9MbZ765+wcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB2mUQ03v37za+xbGcnZx7lAT49r/M8FWZxfny9iHDY8/tTs7B2mUneOuLt++XJZl+fpl/fr047f/N/VgzRfHrwU+9M0bFnvb1AM3UxwHF/j6BX8s9rYplolec9y6xgev3DbFapo4OL454rjrY71ev22KK3PEwS4miGPbA33MqftqgjjYizhI4iCJgzRBHNveuzzm1H01QRzsZY447vpAr9dvm+LKHHGwi2ni+PvH+vcrt02xmulX9uv63fAm5sEF3jbFMlccq4OLfesCb5t64OaLY7Wu613/fHfb1IM1zWsOjk8cJCfeBuXEG0Mb5QWpE2/Xp3Zn5yCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkhNvg3LijaE58Tbu1O7sHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBcuJtUE68kXYvYxln52BAdg6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIP0Ecq+vAlmU/EwAAAAASUVORK5CYII=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Anton&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ruhiger Übungsraum am Abend, ein Werkzeug, das man mit nassen Fingern bedient
    IDEA: ein Griffbrett aus Palisander mit Bundmarken; Akkord groß wie eine Notenständer-Karte
@@ -180,23 +180,111 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
 #zerr{color:light-dark(#b3261e,#ff8a80);min-height:1.5em;margin:6px 0}
 .zsel{font:16px Barlow,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.stage.p1,.stage.pn{animation:none}#flash.show{animation:none;opacity:1}}
+/* ---- Neue Ansicht: Bühne groß, eine Bedienleiste, alles Weitere in Schubladen ---- */
+main{max-width:1240px;margin:0 auto}header{max-width:1240px;margin:0 auto}
+h2{font:600 28px/1.1 "Barlow Condensed",system-ui,sans-serif;margin:0}
+#v-ueben .stage{min-height:clamp(380px,calc(100dvh - 270px),600px)}
+.btn.dk{background:#ffffff14;color:#f4ece0;border-color:#ffffff33}
+.btn.hot{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+.between{justify-content:space-between}
+.bar3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(130px,.8fr) minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch;padding:14px}
+.bar3 .play{min-height:84px;height:100%}
+.pickbtn{text-align:left;border:1px solid var(--line);background:var(--chip);border-radius:16px;padding:10px 14px;display:grid;align-content:center;gap:1px;min-height:84px}
+.pickbtn small{color:var(--mute);font-size:14px}.pickbtn b{font:600 24px/1.1 "Barlow Condensed",sans-serif}
+.pickbtn span{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tempo{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:2px 8px;align-items:center}
+.tempo input{grid-column:1/-1}.tempo .btn{font-size:22px;padding:0}
+.tempo #bpmv,.tempo #zpct{font-size:44px;line-height:1}.tempo #zpct small{font-size:13px;line-height:1.2}
+.beg{display:grid;gap:8px;align-content:center}.beg .seg{flex-wrap:nowrap}.beg .seg button{flex:1;padding:6px 4px;white-space:nowrap}
+.beats i{flex:0 1 46px;width:auto}.beats{gap:clamp(4px,1.4vw,22px)}
+.seg.sm{background:var(--chip);padding:4px;border-radius:12px;gap:4px;display:inline-flex;margin-bottom:14px}.seg.sm button{border:0;border-radius:9px}
+.seg.sm button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0003}
+.row.between .seg.sm{margin:0}
+.lib{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.cc{position:relative;padding:12px 8px 8px;gap:4px;cursor:pointer}.cc svg{width:92px}.cc h3{font-size:30px}
+.cc .tick{position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700}
+.cc.act .tick{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.cc .more{border:0;background:none;color:var(--mute);min-height:44px;padding:0 16px;text-decoration:underline;font-size:15px}
+.songs .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.songs .it>button:first-child{width:100%}.songs .it .btn{padding:6px 12px;font-size:14px}
+.songs button.on{border-color:var(--acc)}
+.fold{border-bottom:1px solid var(--line)}.fold summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font:600 22px/1.2 "Barlow Condensed",sans-serif;list-style:none}
+.fold summary::after{content:"+";margin-left:auto;font-size:26px;color:var(--mute)}.fold[open] summary::after{content:"–"}.fold summary::-webkit-details-marker{display:none}
+.fold li{margin:6px 0}.tuner .fold{margin-top:8px;border:0}.tuner .fold summary{font:500 16px Barlow,sans-serif;color:var(--mute)}
+.veil{position:fixed;inset:0;background:#0006;z-index:5}
+.sheet{position:fixed;z-index:6;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--panel);border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain;
+padding:0 18px calc(24px + env(safe-area-inset-bottom));padding-right:calc(18px + env(safe-area-inset-right));box-shadow:-20px 0 60px #0006}
+.shead{position:sticky;top:0;z-index:2;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
+.sheet.wide{left:50%;right:auto;top:max(3vh,env(safe-area-inset-top));bottom:auto;transform:translateX(-50%);width:min(880px,96vw);max-height:94dvh;border:1px solid var(--line);border-radius:20px}.sheet.wide .shead{padding-top:14px}
+.modes{display:grid;grid-template-columns:1fr 1fr}.modes button{min-height:52px}
+.field{display:grid;gap:4px;font-size:14px;color:var(--mute)}.field input,.field select{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.edg{display:grid;gap:16px}.edc{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+.fb{display:grid;gap:0;background:linear-gradient(180deg,#3a2219,#1c0f0b);border-radius:14px;padding:8px;color:#f4ece0}
+.fb button{border:0;background:none;position:relative;min-height:46px;padding:0;display:grid;place-items:center;font-weight:600}
+.fbv{grid-template-columns:34px repeat(6,minmax(0,1fr))}
+.fbv .s::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#d7c4ab88}
+.fbv .s{border-bottom:2px solid #c9b48f77}.fbv .o{border-bottom:5px solid #d7c4ab}
+.fb i{position:relative;width:32px;height:32px;border-radius:50%;background:var(--acc);display:block;font-style:normal}
+.fb small{align-self:center;text-align:center;color:#d7c4ab;font-size:14px}
+.big{font:700 56px/1 "Barlow Condensed",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;padding:8px;border:1px dashed var(--line);border-radius:12px;align-items:center}
+.chips button{min-height:44px;min-width:48px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font:600 20px "Barlow Condensed",sans-serif;padding:4px 10px}
+.chips button small{display:block;font:500 13px/1 Barlow,sans-serif;color:var(--mute)}
+.part{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}.part.cur{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.scrollx{overflow-x:auto}.fbh{grid-template-columns:34px repeat(13,48px);width:max-content}
+.fbh .s::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#d7c4ab88}.fbh .s{border-right:2px solid #c9b48f77;min-width:44px}.fbh .o{border-right:5px solid #d7c4ab}
+.fbh .s span{position:relative;font-size:14px;color:#f4ece0;background:#24140f;border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+.fbh .s:active span,.fbh .last span{background:var(--acc);color:var(--accInk)}
+.barl{width:3px;align-self:stretch;background:var(--mute);border-radius:2px}
+@media(max-width:1000px){.bar3{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.bar3 .play,.pickbtn{min-height:76px}}
+@media(max-width:700px){.edc{grid-template-columns:minmax(0,1fr)}.tabs{width:100%;order:2}.tabs button{flex:1;padding:8px 2px;font-size:15px}header{gap:8px}.st-top{padding-left:62px}
+.sheet:not(.wide){left:0;width:auto;top:auto;max-height:86dvh;border-radius:20px 20px 0 0;border-left:0}.sheet:not(.wide) .shead{padding-top:14px}}
+@media(max-width:480px){.bar3{grid-template-columns:minmax(0,1fr)}.bar3 .play{order:-1}.evrow{grid-template-columns:3em minmax(0,1fr) 5em 1em}.evd{grid-template-columns:minmax(0,1fr)}.tim{grid-template-columns:auto minmax(60px,1fr)}.tim span:last-child{grid-column:1/-1}}
+.cc .tick{top:auto;right:auto;left:10px;bottom:18px}.cc .meta{min-height:0}.cc .more{padding:0 8px 0 34px}
+#setTab{display:flex;flex-wrap:nowrap}#setTab button{flex:1 1 auto;padding:6px 6px;font-size:15px}
+
+.help{background:var(--chip);border-radius:14px;padding:12px 14px}.help .btn{background:var(--panel);margin-top:8px;display:block}
+.dots{display:flex;gap:10px}.dots i{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:600 18px Barlow,sans-serif}.dots i.on{background:var(--ok);border-color:var(--ok);color:#06331b}
+.txt{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
+#lookBtn{font-size:14px;order:0}.tempo #bpmv small{display:block;font-size:13px;line-height:1.2;margin:0}
+#tstr button.done::after{content:" ✓";color:var(--ok)}
+@media(max-width:700px){header h1{flex:1}.tabs{order:3}}
+/* ---- Aussehen „Rock“: Verstärker im Bühnenlicht. Schwarzes Kunstleder, Goldkante, Rot, Creme ---- */
+:root[data-look=rock]{color-scheme:dark;--bg:#0b0b0d;--panel:#17171a;--line:#3b3631;--ink:#f6efe0;--mute:#b5aa98;--acc:#e2231a;--accInk:#fff;--chip:#26252a;--gold:#e0ab45}
+[data-look=rock] body{background:radial-gradient(circle at 1px 1px,#ffffff0d 1px,transparent 1.4px) 0 0/5px 5px,radial-gradient(circle at 3px 3px,#000 1px,transparent 1.6px) 0 0/5px 5px,#0b0b0d}
+[data-look=rock] :is(h1,h2,.play,#chord,#znow,#bpmv,#zpct,.big,.pickbtn b,.cc h3,#tnote,#count){font-family:Anton,"Barlow Condensed",Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+[data-look=rock] header h1{font-size:30px;color:var(--gold)}
+[data-look=rock] .card{border-color:#4a4032;box-shadow:inset 0 1px 0 #ffffff0f}
+[data-look=rock] .stage{border:2px solid var(--gold);box-shadow:0 0 0 5px #000,0 0 0 6px #6d5325;
+background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 13deg,transparent 21deg 360deg),conic-gradient(from 180deg at 82% -12%,transparent 0 1deg,#ffb63a38 9deg,transparent 17deg 360deg),conic-gradient(from 170deg at 50% -20%,transparent 0 4deg,#fff2d01f 10deg,transparent 16deg 360deg),radial-gradient(90% 60% at 50% 112%,#c21a10aa,transparent 70%),repeating-linear-gradient(45deg,#ffffff07 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,#00000066 0 2px,transparent 2px 5px),linear-gradient(#141013,#080607)}
+[data-look=rock] .stage .fret{display:none}[data-look=rock] .stage .strings{opacity:.45}
+[data-look=rock] #chord{color:#fff6e4;text-shadow:0 0 34px #ff3a2099,0 4px 0 #0008}[data-look=rock] #chord.small{color:var(--gold)}
+[data-look=rock] #chord.ok{color:#48e08e;text-shadow:0 0 34px #2fc77a99}[data-look=rock] #chord.bad{color:#ff6a5e}
+[data-look=rock] :is(#next b,#znext b){color:var(--gold)}
+[data-look=rock] .beats i{border-color:#e0ab4588;background:#1b1210}[data-look=rock] .beats i.on{background:#ffcf6b;border-color:#fff0c9;color:#241503;box-shadow:0 0 22px #ffb63acc}[data-look=rock] .beats i.one.on{background:#ff3426;border-color:#ffb0a6;color:#fff;box-shadow:0 0 28px #ff3426}
+[data-look=rock] .play{background:linear-gradient(#f0382c,#b3140d);text-shadow:0 2px 0 #0006;font-size:32px;box-shadow:inset 0 2px 0 #ffffff40,inset 0 -4px 0 #0005}[data-look=rock] .play.on{background:linear-gradient(#ffe0a0,#d79b2e);color:#1d1205;text-shadow:none}
+[data-look=rock] .btn.hot{background:#c91c14}
+[data-look=rock] :is(.seg button[aria-pressed=true]){background:var(--gold);color:#1d1205;border-color:var(--gold)}
+[data-look=rock] .tabs button[aria-selected=true],[data-look=rock] .seg.sm button[aria-pressed=true]{background:var(--gold);color:#1d1205}
+[data-look=rock] .fb{background:linear-gradient(#241a16,#0d0908)}
+[data-look=rock] #zlane{background:#070505}
 </style>
 </head>
 <body>
 <header>
   <h1>Übungsraum</h1>
+  <button class="btn" id="lookBtn"></button>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-v="ueben">Üben</button>
-    <button role="tab" aria-selected="false" data-v="zupfen">Zupfen</button>
     <button role="tab" aria-selected="false" data-v="akkorde">Akkorde</button>
+    <button role="tab" aria-selected="false" data-v="zupfen">Zupfen</button>
     <button role="tab" aria-selected="false" data-v="stimmen">Stimmen</button>
     <button role="tab" aria-selected="false" data-v="info">Tipps</button>
   </nav>
 </header>
 <main>
 <section class="view" id="v-ueben">
- <div class="grid">
-  <div class="leftcol">
+ <div class="leftcol">
   <div class="card stage">
    <div class="fret"></div><div class="strings"></div>
    <div id="count" aria-hidden="true"></div>
@@ -208,59 +296,24 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    <div class="strum" id="strum"></div>
    <div class="tim"><span>Takt</span><div class="tt"><i></i><b id="timk"></b></div><span id="timt">Mikrofon an: misst, ob du die 1 triffst</span></div>
    <div class="st-bot">
-     <button class="btn" id="micBtn" style="background:#ffffff14;color:#f4ece0;border-color:#ffffff33">Mikrofon an</button>
+     <button class="btn dk" id="micBtn">Mikrofon an</button>
      <div class="meter" title="Mikrofon-Pegel"><b id="lvl"></b><i></i></div>
      <span id="hear">Höre: –</span>
    </div>
    <div id="flash"></div>
   </div>
-  <div class="card" id="errs"></div>
-  <div class="card" id="stats"></div>
-  </div>
-  <div class="card ctrl">
+  <div class="card bar3">
+   <button class="pickbtn" id="wasBtn" data-open="sh-was"><small>Was übst du?</small><b id="wasT"></b><span id="wasD"></span></button>
    <button class="play" id="play">Start</button>
-   <div>
-    <p class="lbl">Tempo</p>
-    <div class="bpm">
-      <div class="row"><button class="btn" data-b="-5">−5</button><button class="btn" data-b="-1">−1</button></div>
-      <div id="bpmv">80<small>BPM</small></div>
-      <div class="row"><button class="btn" data-b="1">+1</button><button class="btn" data-b="5">+5</button></div>
-    </div>
-    <div class="row" style="flex-wrap:nowrap"><input type="range" id="bpm" min="40" max="220" value="80" aria-label="Tempo"><button class="btn" id="tap" style="min-width:76px">Tap</button></div>
+   <div class="tempo">
+    <button class="btn" data-b="-1" aria-label="Langsamer">−</button><div id="bpmv">80<small>Schläge pro Minute</small></div><button class="btn" data-b="1" aria-label="Schneller">+</button>
+    <input type="range" id="bpm" min="40" max="220" value="80" aria-label="Tempo">
    </div>
-   <div><p class="lbl">Taktart</p><div class="seg" id="meter"></div></div>
-   <div><p class="lbl">Begleitung</p><div class="seg" id="kit"></div><p class="note">„Nur Klick“: kein Schlagzeug, nur ein kurzer Klick auf jedem Schlag (die 1 klingt heller). Der Klick ist so hoch, dass er die Akkorderkennung nicht stört. Gut zum Akkord-Üben.</p></div>
-   <div id="grooveBox"><p class="lbl">Groove</p><div class="seg" id="groove"></div></div>
-   <div class="two">
-    <div><p class="lbl">Fill am Ende von</p><div class="seg" id="fill"></div></div>
-    <div><p class="lbl">Lautstärke Drums</p><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Lautstärke"></div>
-   </div>
-   <div><p class="lbl">Modus</p><div class="seg" id="mode"></div></div>
-   <div id="progOpts">
-    <p class="lbl">Akkordfolge wählen (läuft in Schleife, ein Akkord pro Takt)</p><div class="songs" id="progs"></div>
-    <div style="margin-top:12px"><p class="lbl">Schläge pro Akkord</p><div class="seg" id="pbeats"></div></div>
-    <form class="add" id="progForm" style="margin-top:12px">
-     <label>Eigene Folge<input id="progIn" placeholder="G Em C D" maxlength="80" required style="width:180px"></label>
-     <label>Name (optional)<input id="progName" placeholder="z. B. Hausaufgabe" maxlength="30" style="width:150px"></label>
-     <button class="btn" type="submit">Speichern</button>
-    </form>
-    <p class="note">Akkorde mit Leerzeichen trennen. Es gehen alle Akkorde aus dem Reiter „Akkorde“.</p>
-   </div>
-   <div id="songOpts"><p class="lbl">Lied wählen (Tempo und Groove werden passend gesetzt)</p><div class="songs" id="songs"></div><p class="note">Gezeigt werden nur Akkordfolgen zum Üben, vereinfacht. Liedtext und Melodie kennst du aus dem Original.</p></div>
-   <div id="trainOpts" class="ctrl" style="gap:16px">
-    <div><p class="lbl">Neuer Akkord auf Schlag (du kannst mehrere antippen)</p><div class="seg" id="cbeat"></div><div id="slots"></div>
-     <p class="note" id="slotNote"></p></div>
-    <div><p class="lbl">Wechsel alle</p><div class="seg" id="cevery"></div></div>
-    <label class="sw">Nächsten Akkord vorher zeigen<input type="checkbox" id="preview"></label>
-    <div><p class="lbl">Strenge der Erkennung: zählt ab <b id="strictv">70</b> %</p><input type="range" id="strict" min="0.55" max="0.9" step="0.01" aria-label="Strenge"><p class="note">Der Akkord zählt, wenn „Höre“ unten auf der Bühne mindestens diesen Wert zeigt (dann wird es grün) und klar vor anderen Akkorden liegt. Standard 70 %. Eingespielte Akkorde bekommen eine eigene, passende Schwelle.</p></div>
-   </div>
-   <div><p class="lbl">Schlagmuster (↓ = abwärts, ↑ = aufwärts schlagen)</p><div class="seg" id="strumSel"></div>
-    <label class="sw">Muster als Shaker mithören<input type="checkbox" id="shaker"></label></div>
-   <div><p class="lbl">Zählhilfe (heller Ton auf der 1, tiefer auf 2, 3, 4)</p><div class="seg" id="click"></div></div>
-   <label class="sw">Bassdrum immer auf der 1<input type="checkbox" id="accent"></label>
-   <label class="sw">Große Schlagzahl anzeigen<input type="checkbox" id="bigcount"></label>
-   <div><p class="lbl">Mikrofon-Empfindlichkeit</p><input type="range" id="micgain" min="1" max="16" step="0.5" aria-label="Mikrofon-Empfindlichkeit"><p class="note">Weiter rechts = leiseres Spielen reicht. Der weiße Balken unten auf der Bühne sollte beim Anschlagen gut über den Strich gehen. Zu weit rechts hört die App auch die Drums mehr.</p></div>
-   <label class="sw">Einzählen (ein Takt Sticks)<input type="checkbox" id="countin"></label>
+   <div class="beg"><div class="seg" id="kit"></div><button class="btn" data-open="sh-set">Einstellungen</button></div>
+  </div>
+  <div class="card">
+   <div class="seg sm" id="evalTab"><button data-e="stats" aria-pressed="true">Diese Übung</button><button data-e="errs" aria-pressed="false">Auswertung je Akkord</button></div>
+   <div id="stats"></div><div id="errs" hidden></div>
   </div>
  </div>
 </section>
@@ -273,93 +326,144 @@ form.add input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;bord
    <canvas id="zlane" role="img" aria-label="Mitlaufende Tabulatur"></canvas>
    <div id="zprog"><b></b></div>
   </div>
-  <div class="grid">
-   <div class="card ctrl">
-    <button class="play" id="zplay">Start</button>
-    <div>
-     <p class="lbl">Tempo (100 % = Originaltempo)</p>
-     <div class="bpm"><button class="btn" data-zd="-5">−5 %</button><div id="zpct"></div><button class="btn" data-zd="5">+5 %</button></div>
-     <input type="range" id="zspeed" min="10" max="100" step="1" aria-label="Tempo in Prozent vom Original">
-     <div class="seg" id="zquick"><button data-zs="25">25 %</button><button data-zs="40">40 %</button><button data-zs="50">50 %</button><button data-zs="75">75 %</button><button data-zs="100">Original</button></div>
-    </div>
-    <div class="row"><span>Übe Takt</span><select class="zsel" id="zfrom" aria-label="Von Takt"></select><span>bis</span><select class="zsel" id="zto" aria-label="Bis Takt"></select></div>
-    <label class="sw">Immer wieder von vorn<input type="checkbox" id="zloop"></label>
-    <label class="sw">Töne vorspielen<input type="checkbox" id="zsnd"></label>
-    <label class="sw">Klick auf jedem Schlag<input type="checkbox" id="zclk"></label>
-    <div><p class="lbl">Lautstärke</p><input type="range" id="zvol" min="0" max="1" step="0.05" aria-label="Lautstärke"></div>
+  <div class="card bar3">
+   <button class="pickbtn" data-open="sh-zst"><small>Stück</small><b id="zpickT"></b><span id="zpickD"></span></button>
+   <button class="play" id="zplay">Start</button>
+   <div class="tempo">
+    <button class="btn" data-zd="-5" aria-label="Langsamer">−</button><div id="zpct"></div><button class="btn" data-zd="5" aria-label="Schneller">+</button>
+    <input type="range" id="zspeed" min="10" max="100" step="1" aria-label="Tempo in Prozent vom Original">
    </div>
-   <div class="card ctrl">
-    <div><p class="lbl">Stück wählen</p><div class="songs" id="zlist"></div></div>
-    <details><summary style="min-height:44px;cursor:pointer">Eigenes Stück einfügen</summary>
-     <p class="note">Bleibt nur auf diesem Gerät gespeichert. „G2/3“ heißt: G-Saite, 2. Bund, 3 Schläge lang. 0 = leere Saite, „-/1“ = Pause, „D0+H1/2“ = beide zusammen, „|“ = neuer Takt. Saiten: E A D G H e.</p>
-     <textarea id="ztext" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Stück als Text" placeholder="Titel: Mein Stück&#10;Tempo: 100&#10;Takt: 3&#10;D0/1 | G0/3 | G2/2 H0/1"></textarea>
-     <p id="zerr" role="status"></p><button class="btn" id="zsave">Speichern und auswählen</button>
-    </details>
-   </div>
+   <div class="beg"><button class="btn" data-newpiece="1">+ Eigenes Stück</button><button class="btn" data-open="sh-zset">Einstellungen</button></div>
   </div>
  </div>
 </section>
 
 <section class="view" id="v-akkorde" hidden>
  <div class="card">
-  <div class="row" style="justify-content:space-between">
-   <div><p class="lbl" style="margin:0">Markierte Akkorde kommen im Training dran. Tippe auf eine Karte zum An- und Abwählen.</p>
-   <p class="note">„Prüfen“: Saite für Saite anschlagen, die App sagt dir, welche Saite falsch oder gedämpft klingt. „Einspielen“: Akkord 2 Sekunden lang anschlagen, die App merkt sich, wie er bei dir klingt. Das macht die Erkennung zuverlässiger.</p></div>
-   <div class="live" id="live">Mikro aus</div>
-  </div>
+  <div class="sh"><h2>Akkorde</h2><div class="live" id="live">Mikro aus</div></div>
+  <p class="note" style="margin:0 0 12px">Antippen nimmt den Akkord ins Üben auf oder heraus. „Mehr“ zeigt ihn groß: anhören, prüfen, einspielen. Dein Akkord fehlt? <b>Akkord suchen</b> hat 144 fertige Griffe. Alles andere gibst du mit <b>Griff selbst eingeben</b> dazu, so viel du willst.</p>
+  <div class="row between"><div class="seg sm" id="libTab"></div>
+   <div class="row"><button class="btn hot" data-lex="1">+ Akkord suchen</button><button class="btn" data-newchord="1">+ Griff selbst eingeben</button></div></div>
   <div class="lib" id="lib"></div>
  </div>
- <div class="card" style="margin-top:16px">
-  <p class="lbl">Eigenen Akkord hinzufügen</p>
-  <form class="add" id="addForm">
-   <label>Name<input id="addName" placeholder="z. B. Hm" maxlength="8" required></label>
-   <label>Griff (tiefe E- bis hohe e-Saite)<input id="addFrets" placeholder="x24432" maxlength="20" required></label>
-   <button class="btn" type="submit">Hinzufügen</button>
-  </form>
-  <p class="note">x = Saite nicht spielen, 0 = leer. Bünde ab 10 mit Bindestrich trennen, z. B. x-10-12-12-11-10.</p>
+ <div class="two" style="margin-top:16px">
+  <div class="card"><div class="sh"><h2>Akkordfolgen</h2><button class="btn hot" data-newseq="prog">+ Eigene Folge</button></div><div class="songs" id="myProgs"></div></div>
+  <div class="card"><div class="sh"><h2>Lieder</h2><button class="btn hot" data-newseq="song">+ Eigenes Lied</button></div><div class="songs" id="mySongs"></div></div>
  </div>
 </section>
 
 <section class="view" id="v-stimmen" hidden>
  <div class="card tuner">
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Stimmgerät</h2><button class="btn" id="tmic">Mikrofon an</button></div>
-  <div class="seg" id="tstr" style="margin-top:12px"></div>
+  <div class="sh"><h2>Stimmgerät</h2><button class="btn hot" id="tmic">Mikrofon an</button></div>
+  <div class="seg" id="tstr"></div>
+  <p class="note" id="tmode"></p>
   <div id="tnote">–</div>
   <div class="ttrack"><span class="tz"></span><span class="tc"></span><b id="tneedle"></b><small style="left:0">zu tief</small><small style="right:0">zu hoch</small></div>
   <p id="tinfo" class="tinfo">Mikrofon an, dann eine Saite anschlagen und klingen lassen.</p>
-  <div class="row"><span class="lbl" style="margin:0">Kammerton A</span><button class="btn" data-a4="-1">−</button><b class="live"><span id="ta4">440</span> Hz</b><button class="btn" data-a4="1">+</button></div>
-  <p class="note">Normal sind 440 Hz. Dein Clip-Stimmgerät nutzt das auch, wenn dort „440“ steht (bei manchen Geräten unter „Calib“). <b>Abgleich einmal machen:</b> Clip-Stimmgerät an, A-Saite anschlagen, bis der Clip genau in der Mitte steht. Dann hier dieselbe Saite anschlagen: Die App sollte „Gestimmt“ zeigen (±5 Cent sind nicht hörbar; 1 Cent = ein Hundertstel Halbton). Zeigt die App mehr als 5 Cent daneben, steht eins der beiden Geräte nicht auf 440.</p>
+  <details class="fold"><summary>Kammerton (brauchst du normalerweise nicht)</summary>
+   <p>Der Kammerton legt fest, wie hoch der Ton A klingt, damit alle Instrumente zusammenpassen. 440 Hertz heißt: 440 Schwingungen pro Sekunde. Das ist fast überall üblich. Nur ändern, wenn du mit einem Instrument spielst, das anders gestimmt ist.</p>
+   <div class="row"><button class="btn" data-a4="-1">−</button><b class="live"><span id="ta4">440</span> Hz</b><button class="btn" data-a4="1">+</button></div>
+  </details>
  </div>
 </section>
 
 <section class="view info" id="v-info" hidden>
  <div class="card">
-  <h2>So holst du das Beste raus</h2>
-  <ul>
-   <li><b>Erst tippen, dann klingt es.</b> iPad und Safari spielen Ton erst nach einer Berührung. Das Mikrofon fragt beim ersten Mal nach Erlaubnis.</li>
-   <li><b>Kopfhörer sind der größte Hebel.</b> Kommt das Schlagzeug aus dem iPad-Lautsprecher, hört das Mikrofon die Drums mit. Die App blendet Momente direkt nach Bassdrum und Snare aus, aber mit Kopfhörern ist die Erkennung deutlich sicherer.</li>
-   <li><b>Einmal jeden Akkord einspielen</b> (Reiter Akkorde). Danach vergleicht die App mit deinem eigenen Klang statt nur mit der Theorie.</li>
-   <li><b>Kräftig und ganz anschlagen.</b> Einzelne Saiten oder abgedämpfte Griffe werden schlechter erkannt. Ein Akkord gilt als richtig, sobald er kurz stabil klingt, bevor der nächste kommt.</li>
-   <li><b>Ähnliche Akkorde</b> wie Em und G oder Am und C teilen sich zwei von drei Tönen. Die App achtet deshalb besonders auf den tiefsten Ton (bei C das C auf der A-Saite, bei Am die leere A-Saite). Wenn sie trotzdem verwechselt werden: beide einspielen.</li>
-   <li><b>Auswertung je Akkord</b> unter der Bühne: grün ab 75 % richtig, rot darunter. Antippen zeigt die häufigsten Fehler dieses Akkords mit Griffbild (rot gestrichelt = Ton fehlte, gelb = da klang vermutlich etwas Falsches). Das Mikrofon hört Töne, keine Finger. Im vollen Akkord ist die Saite darum oft nur eine Vermutung.</li>
-   <li><b>Takt-Prüfung:</b> Mit Mikrofon misst die App, ob dein Anschlag die 1 trifft (Balken unter dem Schlagmuster: grünes Feld = auf den Punkt, ±50 ms). Einmal „Takt-Prüfung einmessen“ (unten in der Auswertung), weil jedes Gerät eine kleine Verzögerung hat. Mit Kopfhörern misst es am genauesten.</li>
-   <li><b>Stimmen:</b> Reiter „Stimmen“. Kammerton 440 Hz wie beim Clip-Stimmgerät. Vor dem Üben stimmen hilft auch der Akkorderkennung.</li>
-   <li><b>Saite für Saite prüfen</b> ist der sichere Weg: Akkord greifen, dann jede Saite einzeln anschlagen (von der dünnen hohen e-Saite zur dicken tiefen E). Bei jeder Saite sagt die App: richtig, gedämpft, leer statt gedrückt oder falscher Bund.</li>
-   <li><b>Zupfen:</b> Reiter „Zupfen“. Die Töne laufen von rechts auf die gelbe Linie zu; berührt ein Kreis die Linie, zupfst du ihn. Die Zahl im Kreis ist der Bund, 0 = leere Saite. Die dünne Saite steht oben, wie auf dem Notenblatt.</li>
-   <li><b>Aufs iPad holen:</b> in Safari öffnen, Teilen-Symbol, „Zum Home-Bildschirm“. Dann startet die App wie jede andere.</li>
-  </ul>
-  <h2>Schlagmuster üben, ganz von vorn</h2>
-  <ul>
-   <li><b>Die Hand pendelt immer:</b> runter auf der Zahl (1, 2, 3, 4), hoch auf dem „und“ dazwischen, wie ein Uhrpendel. Wo im Muster eine Lücke ist, pendelt die Hand trotzdem, berührt die Saiten aber nicht.</li>
-   <li><b>Reihenfolge:</b> 1. „Nur Abschläge“, bis es ohne Nachdenken geht. 2. „Achtel ↓↑“. 3. „Standard D-DU-UDU“ (passt zu fast allen Liedern hier). 4. „Ballade“ für langsame Lieder.</li>
-   <li><b>Erst ohne Akkordwechsel:</b> einen Akkord halten (z. B. Em) und nur das Muster spielen. Erst wenn das 2 Minuten sitzt, Akkorde wechseln.</li>
-   <li><b>Langsam:</b> 60–70 BPM, Shaker an. Erst wenn alles locker läuft, Tempo in 5er-Schritten erhöhen.</li>
-   <li><b>Beim Wechsel schummeln ist erlaubt:</b> Der letzte Aufschlag vor dem neuen Akkord darf leer klingen. So hast du Zeit zum Umgreifen.</li>
-  </ul>
+  <details class="fold" open><summary>In 1 Minute loslegen</summary><ol>
+   <li>Gitarre stimmen (Reiter „Stimmen“).</li><li>Unter „Akkorde“ antippen, was du üben willst.</li><li>Unter „Üben“ das Mikrofon einschalten, Tempo wählen, Start.</li><li>Langsam anfangen: Tempo 60 bis 70. Erst wenn es locker läuft, um 5 erhöhen.</li></ol></details>
+  <details class="fold"><summary>Damit die App dich gut hört</summary><ul>
+   <li><b>Kopfhörer</b> helfen am meisten. Sonst hört das Mikrofon das Schlagzeug mit. Ohne Kopfhörer: „Nur Klick“ wählen.</li>
+   <li><b>Akkorde einmal einspielen</b> (Akkorde, „Mehr“). Dann kennt die App den Klang deiner Gitarre.</li>
+   <li><b>Kräftig und ganz anschlagen.</b> Bei Bedarf unter Einstellungen die Empfindlichkeit erhöhen.</li>
+   <li><b>Ein Akkord klappt nicht?</b> „Saite für Saite“ zeigt, welche Saite falsch oder gedämpft klingt.</li></ul><button class="btn" data-hear="1" style="margin-bottom:14px">Hörtest: Wie gut hört mich die App?</button></details>
+  <details class="fold"><summary>Eigenes hinzufügen</summary><ul>
+   <li><b>Akkord:</b> unter „Akkorde“ suchen oder den Griff auf dem Griffbrett antippen, anhören, speichern, einspielen.</li>
+   <li><b>Folge oder Lied:</b> Akkorde der Reihe nach antippen, speichern, üben.</li>
+   <li><b>Zupfstück:</b> Töne auf dem Griffbrett antippen. Die App setzt die Taktstriche selbst.</li>
+   <li>Alles bleibt nur auf diesem Gerät.</li></ul></details>
+  <details class="fold"><summary>Schlagmuster lernen</summary><ul>
+   <li><b>Die Hand pendelt immer:</b> runter auf 1, 2, 3, 4, hoch auf dem „und“ dazwischen. Bei einer Lücke pendelt sie weiter, ohne die Saiten zu berühren.</li>
+   <li><b>Reihenfolge:</b> „Nur Abschläge“, dann „Achtel“, dann „Standard“. Erst mit einem gehaltenen Akkord, dann mit Wechseln.</li>
+   <li><b>Schummeln ist erlaubt:</b> Der letzte Aufschlag vor dem neuen Akkord darf leer klingen.</li></ul></details>
+  <details class="fold"><summary>Was die Farben bedeuten</summary><ul>
+   <li><b>Auswertung:</b> grün ab 75 % richtig, rot darunter.</li>
+   <li><b>Griffbild:</b> rot gestrichelt = hier fehlte ein Ton. Gelb = hier klang vermutlich etwas Falsches. Das Mikrofon hört Töne, keine Finger.</li>
+   <li><b>Takt:</b> grünes Feld = auf den Punkt. Vorher in der Auswertung einmal „Takt-Prüfung einmessen“.</li>
+   <li><b>Zupfen:</b> Berührt ein Kreis die gelbe Linie, zupfst du ihn. Die Zahl ist der Bund, 0 = leere Saite.</li></ul></details>
+  <p class="note">Aufs iPad holen: in Safari öffnen, Teilen, „Zum Home-Bildschirm“.</p>
   <p class="note" id="techinfo"></p>
  </div>
 </section>
 </main>
+
+<div class="veil" id="veil" hidden></div>
+
+<aside class="sheet" id="sh-was" role="dialog" aria-label="Was übst du?" hidden>
+ <div class="shead"><h2>Was übst du?</h2><button class="btn" data-close="1">Fertig</button></div>
+ <div class="ctrl">
+  <div class="seg modes" id="mode"></div>
+  <p class="note" id="modeNote" style="margin:0"></p>
+  <div id="trainOpts" class="ctrl">
+   <div><p class="lbl">Im Üben (antippen zum Weglassen)</p><div class="seg" id="activeChips"></div></div>
+   <div><p class="lbl">Neuer Akkord auf Schlag (mehrere möglich)</p><div class="seg" id="cbeat"></div><div id="slots"></div><p class="note" id="slotNote"></p></div>
+   <div><p class="lbl">Wechsel alle</p><div class="seg" id="cevery"></div></div>
+  </div>
+  <div id="progOpts" class="ctrl"><button class="btn hot" data-newseq="prog">+ Eigene Folge</button><div class="songs" id="progs"></div><div><p class="lbl">Schläge pro Akkord</p><div class="seg" id="pbeats"></div></div></div>
+  <div id="songOpts" class="ctrl"><button class="btn hot" data-newseq="song">+ Eigenes Lied</button><div class="songs" id="songs"></div><p class="note">Tempo und Rhythmus werden passend gesetzt.</p></div>
+ </div>
+</aside>
+
+<aside class="sheet" id="sh-set" role="dialog" aria-label="Einstellungen" hidden>
+ <div class="shead"><h2>Einstellungen</h2><button class="btn" data-close="1">Fertig</button></div>
+ <div class="seg sm" id="setTab"><button data-t="rh" aria-pressed="true">Rhythmus</button><button data-t="sc" aria-pressed="false">Schlagmuster</button><button data-t="an" aria-pressed="false">Anzeige</button><button data-t="mi" aria-pressed="false">Mikrofon</button></div>
+ <div class="ctrl" data-sec="rh">
+  <div><p class="lbl">Taktart</p><div class="seg" id="meter"></div></div>
+  <div id="grooveBox"><p class="lbl">Schlagzeug-Stil</p><div class="seg" id="groove"></div></div>
+  <div><p class="lbl">Lautstärke</p><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Lautstärke"></div>
+  <div><p class="lbl">Kleiner Trommelwirbel alle</p><div class="seg" id="fill"></div></div>
+  <div><p class="lbl">Zählton auf jedem Schlag</p><div class="seg" id="click"></div></div>
+  <label class="sw">Bassdrum immer auf der 1<input type="checkbox" id="accent"></label>
+  <label class="sw">Einen Takt einzählen<input type="checkbox" id="countin"></label>
+  <div class="row"><button class="btn" data-b="-5">Tempo −5</button><button class="btn" data-b="5">Tempo +5</button><button class="btn" id="tap">Tempo antippen</button></div>
+ </div>
+ <div class="ctrl" data-sec="sc" hidden>
+  <div><p class="lbl">Schlagmuster (↓ abwärts, ↑ aufwärts)</p><div class="seg" id="strumSel"></div></div>
+  <label class="sw">Muster als Rassel mithören<input type="checkbox" id="shaker"></label>
+ </div>
+ <div class="ctrl" data-sec="an" hidden>
+  <div><p class="lbl">Aussehen</p><div class="seg" id="lookSeg"><button data-look="holz">Holz</button><button data-look="rock">Rock</button></div></div>
+  <label class="sw">Nächsten Akkord vorher zeigen<input type="checkbox" id="preview"></label>
+  <label class="sw">Große Schlagzahl anzeigen<input type="checkbox" id="bigcount"></label>
+ </div>
+ <div class="ctrl" data-sec="mi" hidden>
+  <div><p class="lbl">Empfindlichkeit</p><input type="range" id="micgain" min="1" max="24" step="0.5" aria-label="Mikrofon-Empfindlichkeit"><p class="note">Weiter rechts reicht leiseres Spielen. Der weiße Balken auf der Bühne sollte beim Anschlagen über den Strich gehen.</p></div>
+  <div><p class="lbl">Akkord zählt ab <b id="strictv">70</b> % Übereinstimmung</p><input type="range" id="strict" min="0.55" max="0.9" step="0.01" aria-label="Strenge"><p class="note">Voreingestellt sind 80 %. Höher ist strenger. Zählen richtig gegriffene Akkorde nicht, spiel sie einmal ein (Akkorde, „Mehr“) oder geh auf 70 %.</p></div>
+  <div><button class="btn hot" data-hear="1">Hörtest starten</button><p class="note">Prüft in etwa 3 Minuten mit deiner Gitarre, wie gut die App dich versteht, und schlägt die passende Einstellung vor.</p></div>
+ </div>
+</aside>
+
+<aside class="sheet" id="sh-zst" role="dialog" aria-label="Stück wählen" hidden>
+ <div class="shead"><h2>Stück wählen</h2><button class="btn" data-close="1">Fertig</button></div>
+ <div class="ctrl"><button class="btn hot" data-newpiece="1">+ Eigenes Stück</button><div class="songs" id="zlist"></div></div>
+</aside>
+
+<aside class="sheet" id="sh-zset" role="dialog" aria-label="Einstellungen Zupfen" hidden>
+ <div class="shead"><h2>Einstellungen Zupfen</h2><button class="btn" data-close="1">Fertig</button></div>
+ <div class="ctrl">
+  <div><p class="lbl">Tempo</p><div class="seg" id="zquick"><button data-zs="25">25 %</button><button data-zs="40">40 %</button><button data-zs="50">50 %</button><button data-zs="75">75 %</button><button data-zs="100">Original</button></div></div>
+  <div><p class="lbl">Nur einen Abschnitt üben</p><div class="row"><span>Takt</span><select class="zsel" id="zfrom" aria-label="Von Takt"></select><span>bis</span><select class="zsel" id="zto" aria-label="Bis Takt"></select></div></div>
+  <label class="sw">Immer wieder von vorn<input type="checkbox" id="zloop"></label>
+  <label class="sw">Töne vorspielen<input type="checkbox" id="zsnd"></label>
+  <label class="sw">Klick auf jedem Schlag<input type="checkbox" id="zclk"></label>
+  <div><p class="lbl">Lautstärke</p><input type="range" id="zvol" min="0" max="1" step="0.05" aria-label="Lautstärke"></div>
+ </div>
+</aside>
+
+<aside class="sheet wide" id="sh-ed" role="dialog" aria-label="Eigenes bearbeiten" hidden>
+ <div class="shead"><h2 id="edT"></h2><button class="btn" data-close="1">Schließen</button></div>
+ <div id="edB"></div>
+</aside>
+
 <div id="chk" class="chkov" hidden><div class="card chkbox" id="chkBody" role="dialog" aria-modal="true" aria-label="Griff prüfen"></div></div>
 <div id="toast" role="status"></div>
 <script>
@@ -385,38 +489,46 @@ const SONGS=[
  {id:'pop4',n:'Pop-Folge I–V–vi–IV',a:'steckt in hunderten Hits',bpm:90,g:'pop',s:[['Durchgehend',[['G',4],['D',4],['Em',4],['C',4]]]]},
  {id:'fifties',n:'50er-Folge I–vi–IV–V',a:'klassische Doo-Wop-Folge',bpm:100,g:'pop',s:[['Durchgehend',[['G',4],['Em',4],['C',4],['D',4]]]]}
 ];
-const STRUMS={off:{n:'Aus'},one:{n:'Einmal anschlagen, klingen lassen',p:'D.......'},q:{n:'Nur Abschläge',p:'D.D.D.D.'},e:{n:'Achtel ↓↑',p:'DUDUDUDU'},folk:{n:'Standard D-DU-UDU',p:'D.DU.UDU'},ball:{n:'Ballade',p:'D...D.DU'}};
+const STRUMS={off:{n:'Aus'},one:{n:'Einmal anschlagen, klingen lassen',p:'D.......'},q:{n:'Nur Abschläge',p:'D.D.D.D.'},e:{n:'Achtel ↓↑',p:'DUDUDUDU'},folk:{n:'Standard ↓ ↓↑ ↑↓↑',p:'D.DU.UDU'},ball:{n:'Ballade',p:'D...D.DU'}};
 const DEF_ACTIVE=['Em','Am','C','D','G'];
 const GROOVES={
  rock:{n:'Rock',p:{k:'x.......x.x.....',s:'....x.......x...',h:'X.x.X.x.X.x.X.x.'}},
  pop:{n:'Pop',p:{k:'x.....x.x.......',s:'....x.......x...',h:'X.x.X.x.X.x.X.x.'}},
  ballade:{n:'Ballade',p:{k:'x.........x.....',s:'....r.......r...',h:'x.x.x.x.x.x.x.x.'},soft:1},
- disco:{n:'Four on the floor',p:{k:'x...x...x...x...',s:'....x.......x...',h:'x...x...x...x...',o:'..o...o...o...o.'}},
- funk:{n:'Funk 16tel',p:{k:'x..x..x...x..x..',s:'....X..g.g..X..g',h:'Xxxxxxxxxxxxxxxx'}},
- half:{n:'Halftime',p:{k:'x.....x...x.....',s:'........X.......',h:'X.x.X.x.X.x.X.x.'}},
- reggae:{n:'One Drop',p:{k:'........x.......',s:'........r.......',h:'..x...x...x...x.'}}
+ disco:{n:'Disco',p:{k:'x...x...x...x...',s:'....x.......x...',h:'x...x...x...x...',o:'..o...o...o...o.'}},
+ funk:{n:'Funk',p:{k:'x..x..x...x..x..',s:'....X..g.g..X..g',h:'Xxxxxxxxxxxxxxxx'}},
+ half:{n:'Halbes Tempo',p:{k:'x.....x...x.....',s:'........X.......',h:'X.x.X.x.X.x.X.x.'}},
+ reggae:{n:'Reggae',p:{k:'........x.......',s:'........r.......',h:'..x...x...x...x.'}}
 };
 const P34={k:'x.......x...',s:'....x...x...',h:'X.x.x.x.x.x.'};
 const P68={k:'x.........x.',s:'......X.....',h:'X.x.x.X.x.x.'};
-const METERS={'2/4':[2,4],'3/4':[3,4],'4/4':[4,4],'5/4':[5,4],'6/8':[6,2]};
+const METERS={'2/4':[2,4],'3/4':[3,4],'4/4':[4,4],'5/4':[5,4],'6/8':[6,2],'7/8':[7,2],'9/8':[9,2],'12/8':[12,2]};
+const PX={'7/8':{k:'x.......x.....',s:'....X.......X.',h:'X.x.X.x.X.x.x.'},'9/8':{k:'x...............x.',s:'......X.....X.....',h:'X.x.x.X.x.x.X.x.x.'},'12/8':{k:'x...........x.......x...',s:'......X...........X.....',h:'X.x.x.X.x.x.X.x.x.X.x.x.'}};
 function pattern(g,m){
  const [b,spb]=METERS[m],p=GROOVES[g].p,n=b*spb;
- if(m==='3/4')return P34; if(m==='6/8')return P68;
+ if(PX[m])return PX[m];if(m==='3/4')return P34; if(m==='6/8')return P68;
  const f=s=>{if(!s)return '';let r='';while(r.length<n)r+=s;return r.slice(0,n)};
  if(m==='5/4'){const ext=s=>s?s+s.slice(8,12):'';return{k:ext(p.k),s:ext(p.s),h:ext(p.h),o:ext(p.o)}}
  return{k:f(p.k),s:f(p.s),h:f(p.h),o:f(p.o)};
 }
 
 // ---------- Speicher ----------
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Eigener Speicher (gu2.*): Die bisherige Fassung bleibt unberührt, ihr Stand wird beim ersten Mal nur gelesen
+const K2=k=>k.replace(/^gu\./,'gu2.');
+var isNew=false;try{isNew=!localStorage.getItem('gu2.chords')&&!localStorage.getItem('gu.chords')}catch(e){}
+const LS={get(k,d){try{const v=localStorage.getItem(K2(k))??localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K2(k),JSON.stringify(v))}catch(e){}}};
 const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',slots:null,cevery:1,preview:true,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1,zp:'plaisir',zt:40,zsnd:true,zclk:true,zloop:true},LS.get('gu.settings',{}));
-const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],pieces:[],tim:{n:0,ok:0,sum:0}},LS.get('gu.chords',{}));
-const saveS=()=>LS.set('gu.settings',S),saveC=()=>LS.set('gu.chords',C);
+const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],pieces:[],songs:[],tim:{n:0,ok:0,sum:0}},LS.get('gu.chords',{}));
+if(!Array.isArray(C.songs))C.songs=[];if(!Array.isArray(C.pieces))C.pieces=[];
+var uiOn=false;
+const saveS=()=>{LS.set('gu.settings',S);if(uiOn)uiSum()},saveC=()=>{LS.set('gu.chords',C);if(uiOn)uiSum()};
+const allSongs=()=>SONGS.concat(C.songs),curSong=()=>allSongs().find(x=>x.id===S.song)||SONGS[0];
 // Erkennung v3 misst anders (Halbtöne mit Oktavlage): alte eingespielte Klangbilder passen nicht mehr und werden verworfen
 if(C.lver!==3){C.learned={};C.lver=3;saveC()}
 // Version 8: Standard-Schwelle 70 % statt 78 % (echte Gitarren am iPad lagen oft bei 70–78 % und zählten nicht)
 if(S.sv!==8){S.strict=.70;S.sv=8;LS.set('gu.settings',S)}
 // Version 11: Heiko will beim Üben unten immer den nächsten Akkord sehen -> Vorschau einmalig einschalten
+if(S.nv!==15){S.strict=.8;S.micgain=Math.max(S.micgain,9);S.nv=15;LS.set('gu.settings',S)}
 if(!S.pvv){S.preview=true;S.pvv=1;LS.set('gu.settings',S)}
 // Version 14: mehrere Wechsel pro Takt. S.slots = {Schlag: '*' (Zufall) oder fester Akkordname}; alte Einstellung (ein Schlag) übernehmen
 if(!S.slots||typeof S.slots!=='object'){S.slots={[S.cbeat||1]:'*'};delete S.cbeat;LS.set('gu.settings',S)}
@@ -567,7 +679,7 @@ function diagram(fr,marks,hi){
  f.forEach((v,i)=>{const x=L+i*sx;
   if(v<0)s+=`<path d="M${x-5} ${T-17}l10 10m0-10l-10 10" stroke-width="2"/>`;
   else if(v===0)s+=`<circle cx="${x}" cy="${T-12}" r="5" stroke-width="2"/>`;
-  else s+=`<circle cx="${x}" cy="${T+(v-base+.5)*fy}" r="7.5" fill="#ff7a59" stroke="none"/>`});
+  else s+=`<circle cx="${x}" cy="${T+(v-base+.5)*fy}" r="7.5" fill="var(--acc)" stroke="none"/>`});
  if(hi!=null)s+=`<line x1="${L+hi*sx}" y1="${T}" x2="${L+hi*sx}" y2="${T+5*fy}" stroke="#ffd23f" stroke-width="4" opacity=".85"/>`;
  // Markierungen: rot gestrichelt = dieser Ton fehlte, gelb = hier klang vermutlich etwas Falsches
  (marks||[]).forEach(m=>{const x=L+m.s*sx,y=m.f>0?T+(Math.min(Math.max(m.f-base,0),4)+.5)*fy:T-12;
@@ -611,7 +723,7 @@ const hum=v=>v*(.9+Math.random()*.16);
 let songSeq=[],songIdx=-1,songRem=0;
 function allProgs(){return PROGS.concat(C.progs.map(p=>({id:p.id,n:p.n,c:p.c,own:1})))}
 function curProg(){return allProgs().find(p=>p.id===S.prog)||PROGS[0]}
-function seqTitle(){return S.mode==='prog'?curProg().n:(SONGS.find(x=>x.id===S.song)||SONGS[0]).n}
+function seqTitle(){return S.mode==='prog'?curProg().n:curSong().n}
 function buildSong(){
  songSeq=[];songIdx=-1;songRem=0;
  if(S.mode==='prog'){
@@ -620,7 +732,7 @@ function buildSong(){
   else p.c.forEach((c,j)=>songSeq.push([c,b,`Takt ${j+1}/${p.c.length}`]));
   return;
  }
- const so=SONGS.find(x=>x.id===S.song)||SONGS[0];so.s.forEach(([sec,seq])=>seq.forEach(([c,b])=>songSeq.push([c,b,sec])));
+ const so=curSong();so.s.forEach(([sec,seq])=>seq.forEach(([c,b])=>songSeq.push([c,b,sec])));
 }
 let playing=false,timer=null,nextT=0,step=0,bar=0,cfg=null,prevFill=false,queue=[],current=null,upcoming=null,wake=null;
 function stepDur(){return 60/S.bpm/METERS[S.meter][1]}
@@ -648,7 +760,7 @@ function slotAfter(sl){const l=slotList();return l.find(x=>x>sl)||l[0]}
 // (Test: bei 0,5 s 90–100 % erkannt, bei 0,375 s nur 4 %): dann nicht werten, sonst gäbe es falsche Kreuze
 const MINGAP=.5;
 function slotGap(sl){const nx=slotList().find(x=>x>sl);return((nx||slotList()[0]+METERS[S.meter][0]*S.cevery)-sl)*60/S.bpm}
-function slotNote(){$('slotNote').textContent=(slotList().some(sl=>slotGap(sl)<MINGAP)?'Achtung: Bei diesem Tempo folgen die Wechsel zu schnell fürs Mikrofon. Diese Akkorde werden nicht gewertet (kein Haken, kein Kreuz). Mit weniger Tempo oder weniger Schlägen klappt es wieder. ':'')+'Zufall: Die App sucht den Akkord aus. Weitere Akkorde bekommst du hier, wenn du sie im Reiter „Akkorde“ antippst.'}
+function slotNote(){$('slotNote').textContent=(slotList().some(sl=>slotGap(sl)<MINGAP)?'Achtung: Bei diesem Tempo folgen die Wechsel zu schnell fürs Mikrofon. Diese Akkorde werden nicht gewertet (kein Haken, kein Kreuz). Mit weniger Tempo oder weniger Schlägen klappt es wieder. ':'')+'Zufall: Die App sucht den Akkord aus. '}
 // Zufallsakkord nie gleich dem vorigen und möglichst auch nicht gleich dem fest gewählten danach
 function slotChord(sl,ex){return fixedAt(sl)||pick(ex,fixedAt(slotAfter(sl)))}
 // „Einmal anschlagen“: bei Einzelakkorden ein Abschlag auf jedem Schlag, der einen neuen Akkord bringt, nicht nur auf der 1
@@ -834,7 +946,7 @@ function frame(){
  requestAnimationFrame(frame);
  try{frameBody()}catch(e){report(e)}
  if(mic)try{analyse()}catch(e){report(e)}
- if(mic&&playing&&!chk)try{timingStep()}catch(e){report(e)}
+ if(mic&&playing&&!chk&&!ht)try{timingStep()}catch(e){report(e)}
  if(mic&&tunerOn())try{tunerStep()}catch(e){report(e)}
 }
 function frameBody(){
@@ -885,6 +997,7 @@ function analyse(){
  an.getFloatTimeDomainData(tbuf);let e=0;const r0=tbuf.length-4096;for(let i=r0;i<tbuf.length;i+=2)e+=tbuf[i]*tbuf[i];
  const rms=Math.sqrt(e/2048);$('lvl').style.width=Math.max(0,Math.min(100,30+35*Math.log10(rms/.005+1e-9)))+'%';
  if(chk){chkStep(rms);return}
+ if(ht){htStep(rms);return}
  if(tunerOn())return;
  // Momente direkt nach Bassdrum/Snare überspringen (Übersprechen vom Lautsprecher)
  const now=ctx.currentTime-(ctx.outputLatency||0)-(ctx.baseLatency||0);
@@ -987,7 +1100,7 @@ function chkDone(){
   else if(r.c==='fret'){k=fs===0?`${6-s}. Saite: ${r.g}. Bund statt leer`:`${6-s}. Saite: ${r.g}. statt ${fs}. Bund`;m.push({s,f:r.g,c:'wrong'})}
   else k=`${6-s}. Saite klingt nicht`;
   addHint(chk.n,k,`${sLab(s)} ${chkText(s,r,fs)}`,m)}
- if(bad.length){evOpen=chk.n;saveC();renderErrs()}
+ if(bad.length){evOpen=chk.n;saveC();renderErrs();evalShow('errs')}
 }
 $('chk').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!chk)return;const a=b.dataset.c;
  if(a==='close'){chkDone();chk=null;$('chk').hidden=true;return}
@@ -1049,18 +1162,18 @@ function tunerStep(){
  const mAbs=69+12*Math.log2(r.f/S.a4);let m=S.tstr>=0?TUNE[S.tstr]:TUNE.reduce((a,b)=>Math.abs(b-mAbs)<Math.abs(a-mAbs)?b:a);
  const c=1200*Math.log2(r.f/noteHz(m));tn.hist.push(c);if(tn.hist.length>7)tn.hist.shift();
  const sm=[...tn.hist].sort((a,b)=>a-b)[tn.hist.length>>1],si=TUNE.indexOf(m);
- const big=Math.abs(sm)>150;
+ const big=Math.abs(sm)>150;if(!tn.ok)tn.ok={};if(tn.hist.length>=6){const g=Math.abs(sm)<=5;if(!!tn.ok[si]!==g){tn.ok[si]=g;drawTune()}}
  $('tnote').textContent=SNAME[si]==='hohe e'?'e':SNAME[si]==='tiefe E'?'E':SNAME[si];
  $('tneedle').style.left=(50+Math.max(-50,Math.min(50,sm)))+'%';$('tneedle').className=Math.abs(sm)<=5?'ok':Math.abs(sm)<=15?'near':'off';
  $('tinfo').innerHTML=`${esc(sLab(si))} · gemessen ${r.f.toFixed(1).replace('.',',')} Hz, Ziel ${noteHz(m).toFixed(1).replace('.',',')} Hz<br><b>${big?(sm<0?'Viel zu tief: Saite deutlich spannen':'Viel zu hoch: Saite deutlich lockern')+(S.tstr<0?' (oder es ist eine andere Saite, dann oben die Saite wählen)':''):Math.abs(sm)<=5?'Gestimmt ✓':sm<0?`${Math.round(-sm)} Cent zu tief: Saite etwas spannen (Ton höher)`:`${Math.round(sm)} Cent zu hoch: Saite etwas lockern (Ton tiefer)`}</b>`;
 }
 function drawTune(){
- $('tstr').innerHTML=[-1,0,1,2,3,4,5].map(i=>`<button aria-pressed="${S.tstr===i}" data-ts="${i}">${i<0?'Automatisch':`${6-i} · ${i===5?'e':i===0?'E':SNAME[i]}`}</button>`).join('');
- $('ta4').textContent=S.a4;$('tmic').textContent=mic?'Mikrofon an ✓':'Mikrofon an';
+ $('tstr').innerHTML=[-1,0,1,2,3,4,5].map(i=>`<button class="${tn.ok&&tn.ok[i]?'done':''}" aria-pressed="${S.tstr===i}" data-ts="${i}">${i<0?'Automatisch erkennen':`${6-i} · ${i===5?'e':i===0?'E':SNAME[i]}`}</button>`).join('');
+ $('tmode').textContent=S.tstr<0?'Schlag einfach irgendeine Saite an. Die App erkennt, welche es ist, und sagt dir, ob sie passt oder ob du sie spannen oder lockern musst. Fertige Saiten bekommen einen Haken.':'Jetzt zählt nur diese eine Saite. Gut, wenn die Gitarre stark verstimmt ist oder neue Saiten hat, denn dann kann „Automatisch“ die Saite verwechseln.';$('ta4').textContent=S.a4;$('tmic').textContent=mic?'Mikrofon an ✓':'Mikrofon an';
 }
 
 // ---------- Zupfen: mitlaufende Tabulatur ----------
-// Stücke stehen als Text (siehe zParse). Hier liegt nur Gemeinfreies; geschützte Lieder fügt Heiko als eigenes Stück ein, sie bleiben in localStorage.
+// Stücke stehen als Text (siehe zParse). Hier liegt nur Gemeinfreies; eigene Stücke bleiben in localStorage.
 const ZP=[{id:'plaisir',txt:`Titel: Plaisir d'amour (Martini, um 1784)
 Info: die alte Melodie hinter „Can't Help Falling in Love“ · einfache Fassung auf 3 Saiten, Tempo wie bei Elvis
 Tempo: 100
@@ -1100,8 +1213,8 @@ function zLoad(id){
  const op=z.bars.map((_,i)=>`<option value="${i}">${i+1}</option>`).join('');$('zfrom').innerHTML=op;$('zto').innerHTML=op;$('zto').value=zTo;
  $('ztitle').textContent=z.n;zDrawList();zTempo(S.zt);zResize();
 }
-function zDrawList(){$('zlist').innerHTML=zAll().map(p=>{let o;try{o=zParse(p.txt)}catch(e){return''}
- return `<button aria-pressed="${S.zp===p.id}" data-id="${esc(p.id)}"><b>${esc(o.n)}</b><span>${o.info?esc(o.info)+' · ':''}${o.bars.length} Takte · Original ${o.bpm} Schläge pro Minute${ZP.includes(p)?'':` · <u data-del="${esc(p.id)}">löschen</u>`}</span></button>`}).join('')}
+function zDrawList(){$('zlist').innerHTML=(C.pieces||[]).concat(ZP).map(p=>{let o;try{o=zParse(p.txt)}catch(e){return''}
+ return `<div class="it"><button aria-pressed="${S.zp===p.id}" data-id="${esc(p.id)}"><b>${esc(o.n)}</b><span>${o.info?esc(o.info)+' · ':''}${o.bars.length} Takte · Tempo ${o.bpm}</span></button>${ZP.includes(p)?'':`<button class="btn" data-editpiece="${esc(p.id)}">Bearbeiten</button>`}</div>`}).join('');if(uiOn)uiSum()}
 function zTempo(v){const now=zRun&&zNow(true);S.zt=Math.max(10,Math.min(100,Math.round(v)));saveS();
  // Beim Verstellen an der aktuellen Stelle neu ansetzen, damit die Anzeige nicht springt
  if(zRun){zRun.t0=ctx.currentTime;zRun.p0=now}
@@ -1124,7 +1237,7 @@ function zStop(){if(!zRun)return;clearInterval(zRun.timer);try{zRun.wake&&zRun.w
  const g=zRun.out;try{g.gain.setTargetAtTime(0,ctx.currentTime,.03);setTimeout(()=>g.disconnect(),250)}catch(e){}
  zRun=null;zPos=0;$('zplay').textContent='Start';$('zplay').classList.remove('on')}
 // Gezupfter Ton nach Karplus-Strong: kurzes Rauschen kreist in einer Schleife und wird dabei immer weicher
-function zPluck(m,t,dur){
+function zPluck(m,t,dur,out){
  const sr=ctx.sampleRate,key=m+'/'+sr;let b=zBuf[key];
  if(!b){const f=440*Math.pow(2,(m-69)/12),N=sr/f-.5,n=Math.floor(N),fr=N-n,len=Math.floor(sr*3),d=new Float32Array(len);
   let lp=0;for(let i=0;i<=n;i++){lp=lp*.5+(Math.random()*2-1)*.5;d[i]=lp}
@@ -1132,7 +1245,7 @@ function zPluck(m,t,dur){
   let mx=0;for(const x of d)mx=Math.max(mx,Math.abs(x));for(let i=0;i<len;i++)d[i]/=mx||1;
   b=ctx.createBuffer(1,len,sr);b.getChannelData(0).set(d);zBuf[key]=b}
  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.setValueAtTime(.7,t);g.gain.setValueAtTime(.7,t+dur);g.gain.exponentialRampToValueAtTime(.001,t+dur+.15);
- s.connect(g);g.connect(zRun.out);s.start(t);s.stop(t+dur+.2)}
+ s.connect(g);g.connect(out||zRun.out);s.start(t);s.stop(t+dur+.2)}
 function zSched(){
  if(!zRun)return;const rate=zRate(),L=zL(),A=zA(),end=zNow(true)+.14*rate,at=p=>Math.max(ctx.currentTime,zRun.t0+(p-zRun.p0)/rate),from=zRun.cur;
  const hit=p=>p>=from-1e-9&&p<end-1e-9;
@@ -1149,8 +1262,8 @@ function zFret(cur,nxt){
  let h=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
  for(let i=0;i<=fr;i++)h+=`<line x1="${L+i*sx}" y1="${T}" x2="${L+i*sx}" y2="${T+5*sy}" stroke="#d7c4ab" stroke-width="${i?1.5:5}"/>`+(i?`<text x="${L+(i-.5)*sx}" y="${H-6}" text-anchor="middle" fill="#d7c4ab" font-size="13" font-family="Barlow">${i}</text>`:'');
  for(let s=0;s<6;s++){const on=z.str.includes(s);h+=`<line x1="${L}" y1="${y(s)}" x2="${W-8}" y2="${y(s)}" stroke="#f4ece0" stroke-opacity="${on?.95:.25}" stroke-width="${3.4-s*.45}"/><text x="4" y="${y(s)+5}" fill="#f4ece0" fill-opacity="${on?1:.35}" font-size="14" font-weight="600" font-family="Barlow">${ZN[s]}</text>`}
- if(nxt)for(const t of nxt.t)h+=`<circle cx="${x(t.f)}" cy="${y(t.s)}" r="10" fill="none" stroke="#ff7a59" stroke-width="3" stroke-dasharray="4 3"/>`;
- if(cur)for(const t of cur.t)h+=`<circle cx="${x(t.f)}" cy="${y(t.s)}" r="10" fill="#ff7a59"/>`;
+ if(nxt)for(const t of nxt.t)h+=`<circle cx="${x(t.f)}" cy="${y(t.s)}" r="10" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="4 3"/>`;
+ if(cur)for(const t of cur.t)h+=`<circle cx="${x(t.f)}" cy="${y(t.s)}" r="10" fill="var(--acc)"/>`;
  return h+'</svg>'}
 function zResize(){const c=$('zlane');zW=c.clientWidth;if(!zW||!z)return;const h=Math.max(150,z.str.length*62+44),d=Math.min(3,window.devicePixelRatio||1);c.style.height=h+'px';c.width=Math.round(zW*d);c.height=Math.round(h*d);zLast=''}
 window.addEventListener('resize',zResize);
@@ -1182,13 +1295,13 @@ function zFrame(){
  for(const q of cop)for(const n of sel){const x=X(n.p-A+q*L),x2=x+n.d*pc-34;if(x2<-40||x>zW+40)continue;
   const now=run&&q===0&&n===cur,past=q<0||(run&&q===0&&!now&&n.p-A+n.d<=rel+1e-6);
   for(const t of n.t){const y=yo(t.s);g.globalAlpha=past?.3:1;
-   g.strokeStyle=now?'#ff7a59':'#f4ece055';g.lineWidth=12;g.beginPath();g.moveTo(x,y);g.lineTo(Math.max(x,x2),y);g.stroke();
-   g.fillStyle=now?'#ff7a59':'#f4ece0';g.beginPath();g.arc(x,y,now?25:21,0,7);g.fill();
-   g.fillStyle=now?'#2a1209':'#24140f';g.font='700 28px "Barlow Condensed",sans-serif';g.fillText(t.f,x,y+1);g.globalAlpha=1}}
+   g.strokeStyle=now?THC.acc:'#f4ece055';g.lineWidth=12;g.beginPath();g.moveTo(x,y);g.lineTo(Math.max(x,x2),y);g.stroke();
+   g.fillStyle=now?THC.acc:'#f4ece0';g.beginPath();g.arc(x,y,now?25:21,0,7);g.fill();
+   g.fillStyle=now?THC.ink:'#24140f';g.font='700 28px "Barlow Condensed",sans-serif';g.fillText(t.f,x,y+1);g.globalAlpha=1}}
  g.strokeStyle='#ffd23f';g.lineWidth=3;g.beginPath();g.moveTo(px,24);g.lineTo(px,H-6);g.stroke();
  g.fillStyle='#120905';g.fillRect(0,0,44,H);for(const s of z.str){g.fillStyle='#f4ece0';g.font='700 26px "Barlow Condensed",sans-serif';g.fillText(ZN[s],22,yo(s)+1)}
 }
-function zAdd(txt){const o=zParse(txt),old=C.pieces.find(p=>{try{return zParse(p.txt).n===o.n}catch(e){return false}});
+function zAdd(txt,eid){const o=zParse(txt),old=C.pieces.find(p=>p.id===eid)||C.pieces.find(p=>{try{return zParse(p.txt).n===o.n}catch(e){return false}});
  const id=old?old.id:'z'+Date.now();if(old)old.txt=txt;else C.pieces.push({id,txt});saveC();zLoad(id);toast(`„${o.n}“ ${old?'aktualisiert':'gespeichert'} und ausgewählt.`)}
 $('zplay').addEventListener('click',()=>zRun?zStop():zStart());
 $('zspeed').addEventListener('input',e=>zTempo(+e.target.value));
@@ -1198,10 +1311,7 @@ $('zfrom').addEventListener('change',e=>{zStop();zFrom=+e.target.value;if(zTo<zF
 $('zto').addEventListener('change',e=>{zStop();zTo=+e.target.value;if(zFrom>zTo){zFrom=zTo;$('zfrom').value=zFrom}zLast=''});
 for(const k of ['zloop','zsnd','zclk']){$(k).checked=S[k];$(k).addEventListener('change',e=>{if(k==='zloop')zStop();S[k]=e.target.checked;saveS();zLast=''})}
 $('zvol').value=S.vol;$('zvol').addEventListener('input',e=>{S.vol=Number(e.target.value);$('vol').value=S.vol;if(master)master.gain.value=S.vol;saveS()});
-$('zlist').addEventListener('click',e=>{const d=e.target.closest('[data-del]');
- if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='wirklich löschen?';return}C.pieces=C.pieces.filter(p=>p.id!==d.dataset.del);saveC();zLoad(S.zp);return}
- const b=e.target.closest('button');if(b)zLoad(b.dataset.id)});
-$('zsave').addEventListener('click',()=>{$('zerr').textContent='';try{zAdd($('ztext').value);$('ztext').value=''}catch(e){$('zerr').textContent=e.message}});
+$('zlist').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){zLoad(b.dataset.id);closeSh()}});
 
 // ---------- Bedienelemente ----------
 function seg(id,items,key,fmt,after){
@@ -1251,27 +1361,21 @@ function drawStrum(){
  $('strum').innerHTML=Array.from({length:n},(_,i)=>{const c=p[i%p.length],lab=spb===4?(i%2?'+':String(i/2+1)):String(i+1);
   return `<span class="${c==='.'?'rest':''}"><b>${c==='D'?'↓':c==='U'?'↑':'·'}</b><small>${lab}</small></span>`}).join('');
 }
+const itm=(kind,o,on,sub)=>`<div class="it"><button aria-pressed="${on}" data-id="${esc(o.id)}"><b>${esc(o.n)}</b><span>${sub}</span></button>${o.own?`<button class="btn" data-kind="${kind}" data-editseq="${esc(o.id)}">Bearbeiten</button>`:''}</div>`;
 function drawSongs(){
- $('songs').innerHTML=SONGS.map(so=>{const ch=[...new Set(so.s.flatMap(x=>x[1].map(y=>y[0])))],miss=ch.filter(c=>!C.active.includes(c));
-  return `<button aria-pressed="${S.song===so.id}" data-id="${so.id}"><b>${esc(so.n)}</b><span>${esc(so.a)} · ${ch.join(' ')} · ${so.bpm} BPM${so.k?' · '+esc(so.k):''}${miss.length?' · noch nicht im Training: '+miss.join(', '):''}</span></button>`}).join('');
+ const h=sel=>C.songs.concat(SONGS).map(so=>{const ch=[...new Set(so.s.flatMap(x=>x[1].map(y=>y[0])))],miss=ch.filter(c=>!C.active.includes(c));
+  return itm('song',so,sel&&S.song===so.id,`${so.a?esc(so.a)+' · ':''}${ch.map(esc).join(' ')} · Tempo ${so.bpm}${so.k?' · '+esc(so.k):''}${miss.length?' · noch nicht im Üben: '+miss.map(esc).join(', '):''}`)}).join('');
+ $('songs').innerHTML=h(1);$('mySongs').innerHTML=h(0);
 }
-$('songs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const so=SONGS.find(x=>x.id===b.dataset.id);
- S.song=so.id;S.groove=so.g;S.meter='4/4';setBpm(so.bpm);saveS();drawSongs();drawGroove();drawMeter();drawBeats();drawStrum();if(playing){buildSong()}});
+$('songs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const so=allSongs().find(x=>x.id===b.dataset.id);if(!so)return;
+ S.song=so.id;S.groove=so.g;S.meter=so.m||'4/4';setBpm(so.bpm);saveS();drawSongs();drawGroove();drawMeter();drawBeats();drawStrum();if(playing){buildSong()}});
 $('micgain').value=S.micgain;$('micgain').addEventListener('input',e=>{S.micgain=Number(e.target.value);if(mg)mg.gain.value=S.micgain;saveS()});
 function drawProgs(){
- $('progs').innerHTML=allProgs().map(p=>`<button aria-pressed="${S.prog===p.id}" data-id="${esc(p.id)}"><b>${esc(p.n)}</b><span>${p.all?'Zeile 1 bis 6, jede zweimal (wie die Wiederholungszeichen)':esc(p.c.join(' – '))}${p.own?' · <u data-del="'+esc(p.id)+'">löschen</u>':''}</span></button>`).join('');
+ const h=sel=>allProgs().filter(p=>p.own).concat(PROGS).map(p=>itm('prog',p,sel&&S.prog===p.id,p.all?'Zeile 1 bis 6, jede zweimal':p.c.map(esc).join(' – '))).join('');
+ $('progs').innerHTML=h(1);$('myProgs').innerHTML=h(0);
 }
-$('progs').addEventListener('click',e=>{
- const d=e.target.closest('[data-del]');if(d){C.progs=C.progs.filter(p=>p.id!==d.dataset.del);if(S.prog===d.dataset.del)S.prog='z1';saveC();saveS();drawProgs();return}
- const b=e.target.closest('button');if(!b)return;S.prog=b.dataset.id;S.meter='4/4';saveS();drawProgs();drawMeter();drawBeats();drawStrum();buildSong()});
+$('progs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;S.prog=b.dataset.id;S.meter='4/4';saveS();drawProgs();drawMeter();drawBeats();drawStrum();buildSong()});
 seg('pbeats',()=>[2,4,8],'pbeats',v=>v+' Schläge',()=>buildSong());
-$('progForm').addEventListener('submit',e=>{e.preventDefault();
- const raw=$('progIn').value.trim().split(/[\s,;–-]+/).filter(Boolean),out=[],bad=[];
- for(const r of raw){const m=allChords().find(c=>c.n.toLowerCase()===r.toLowerCase()||c.n.split(' ')[0].toLowerCase()===r.toLowerCase());m?out.push(m.n):bad.push(r)}
- if(bad.length){toast('Unbekannt: '+bad.join(', ')+'. Erst im Reiter Akkorde anlegen.');return}
- if(out.length<2){toast('Mindestens zwei Akkorde eingeben.');return}
- const id='p'+Date.now();C.progs.push({id,n:$('progName').value.trim()||out.join(' '),c:out});S.prog=id;saveC();saveS();
- $('progIn').value='';$('progName').value='';drawProgs();buildSong();toast('Folge gespeichert und ausgewählt.')});
 $('countin').checked=S.countin;$('countin').addEventListener('change',e=>{S.countin=e.target.checked;saveS()});
 $('strict').value=S.strict;$('strictv').textContent=Math.round(S.strict*100);$('strict').addEventListener('input',e=>{S.strict=Number(e.target.value);$('strictv').textContent=Math.round(S.strict*100);saveS()});
 $('play').addEventListener('click',()=>playing?stop():start());
@@ -1283,32 +1387,251 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);if(b.dataset.v!=='zupfen')zStop();else{if(playing)stop();zResize()}if(b.dataset.v==='akkorde')renderLib();if(b.dataset.v==='stimmen'){if(playing)stop();drawTune()}});
 
+let libAll=true;
 function renderLib(){
- redrawBeat();
- $('lib').innerHTML=allChords().map(c=>{const a=C.active.includes(c.n),st=C.stats[c.n];
-  return `<div class="cc ${a?'act':''}" data-n="${esc(c.n)}" role="button" tabindex="0" aria-pressed="${a}">
-  <h3>${esc(c.n)}</h3>${diagram(c.f)}
-  <div class="meta">${a?'Im Training':'Nicht im Training'}${C.learned[c.n]?` · eingespielt${C.lscore&&C.lscore[c.n]?`, zählt ab ${Math.round(thrOf(c.n)*100)} %`:''}`:''}${st?` · ${st[0]}/${st[1]} richtig`:''}</div>
-  <div class="row"><button class="btn" data-chk="${esc(c.n)}">Prüfen</button><button class="btn" data-learn="${esc(c.n)}">Einspielen</button>${c.b?'':`<button class="btn" data-del="${esc(c.n)}">Löschen</button>`}</div></div>`}).join('');
+ redrawBeat();const all=allChords();
+ $('libTab').innerHTML=`<button data-l="1" aria-pressed="${libAll}">Alle (${all.length})</button><button data-l="0" aria-pressed="${!libAll}">Im Üben (${all.filter(c=>C.active.includes(c.n)).length})</button>`;
+ $('lib').innerHTML=all.filter(c=>libAll||C.active.includes(c.n)).map(c=>{const a=C.active.includes(c.n);
+  return `<div class="cc ${a?'act':''}" data-n="${esc(c.n)}"><span class="tick" aria-hidden="true">${a?'✓':''}</span><h3>${esc(c.n)}</h3>${diagram(c.f)}
+  <div class="meta">${C.learned[c.n]?'eingespielt':c.b?'':'eigener'}</div><button class="more" data-more="${esc(c.n)}" aria-label="${esc(c.n)}: mehr">Mehr</button></div>`}).join('');
+ $('lib').querySelectorAll('.cc').forEach(x=>{x.tabIndex=0;x.setAttribute('role','button');x.setAttribute('aria-pressed',x.classList.contains('act'))});
  if(!mic)$('live').textContent='Mikro aus';
 }
-$('lib').addEventListener('click',e=>{
- const l=e.target.closest('[data-learn]'),d=e.target.closest('[data-del]'),card=e.target.closest('.cc');
- if(l){learn(l.dataset.learn);return}
- const ck=e.target.closest('[data-chk]');if(ck){startCheck(ck.dataset.chk);return}
- if(d){const n=d.dataset.del;C.custom=C.custom.filter(c=>c.n!==n);C.active=C.active.filter(x=>x!==n);delete C.learned[n];saveC();renderLib();return}
- if(card){const n=card.dataset.n;C.active=C.active.includes(n)?C.active.filter(x=>x!==n):C.active.concat(n);saveC();renderLib();drawSongs()}
-});
-$('lib').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cc')){e.preventDefault();e.target.click()}});
-$('addForm').addEventListener('submit',e=>{e.preventDefault();
- const n=$('addName').value.trim(),f=$('addFrets').value.trim();
- if(!n)return;if(!parseFrets(f)){toast('Griff nicht verstanden. Sechs Zeichen, z. B. x24432.');return}
- if(chordByName(n)){toast('Den Namen gibt es schon.');return}
- C.custom.push({n,f});C.active.push(n);saveC();$('addName').value='';$('addFrets').value='';renderLib();toast(`${n} hinzugefügt und im Training.`)});
+$('libTab').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){libAll=b.dataset.l==='1';renderLib()}});
+$('lib').addEventListener('click',e=>{const m=e.target.closest('[data-more]'),c=e.target.closest('.cc');if(m)chordCard(m.dataset.more);else if(c)toggleChord(c.dataset.n)});
+$('lib').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cc')){e.preventDefault();toggleChord(e.target.dataset.n)}});
+
+// ================= Neue Ansicht: Schubladen, eigene Inhalte, Akkord-Suche =================
+// ---------- Schubladen ----------
+let shOpen=null,shBack=null;
+function openSh(id){if(shOpen)closeSh(true);shOpen=$(id);shBack=document.activeElement;shOpen.hidden=false;$('veil').hidden=false;shOpen.scrollTop=0;if(id==='sh-was')drawChips();shOpen.querySelector('[data-close]').focus({preventScroll:true})}
+function closeSh(swap){if(!shOpen)return;shOpen.hidden=true;shOpen=null;ht=null;$('veil').hidden=true;edStop();if(!swap&&shBack&&shBack.isConnected)shBack.focus({preventScroll:true})}
+$('veil').addEventListener('click',()=>{if(shOpen&&shOpen.id==='sh-ed'&&edDirty){toast('Noch nicht gespeichert. Mit „Schließen“ verwerfen.');return}closeSh()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shOpen)closeSh()});
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(b=q('[data-open]'))openSh(b.dataset.open);
+ else if(q('[data-close]'))closeSh();
+ else if(b=q('[data-newseq]'))seqEdit(b.dataset.newseq);
+ else if(b=q('[data-editseq]'))seqEdit(b.dataset.kind,b.dataset.editseq);
+ else if(q('[data-newchord]'))chordEdit();
+ else if(q('[data-lex]'))lexOpen();
+ else if(b=q('[data-newpiece]'))pieceEdit();
+ else if(q('[data-hear]'))hearTest();
+ else if(b=q('[data-editpiece]'))pieceEdit(b.dataset.editpiece)});
+$('evalTab').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)evalShow(b.dataset.e)});
+function evalShow(k){$('stats').hidden=k!=='stats';$('errs').hidden=k!=='errs';$('evalTab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e===k))}
+$('setTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('setTab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('[data-sec]').forEach(x=>x.hidden=x.dataset.sec!==b.dataset.t)});
+// ---------- Bedienleiste: kurz sagen, was eingestellt ist ----------
+function uiSum(){
+ const M={accomp:['Nur begleiten','Schlagzeug läuft, du spielst frei'],train:['Einzelakkorde',C.active.join(' · ')||'noch keine gewählt'],prog:['Folge: '+curProg().n,curProg().all?'Zeile 1 bis 6':curProg().c.join(' · ')],song:[seqTitle(),'']}[S.mode];
+ if(S.mode==='song'){const so=curSong();M[0]=so.n;M[1]=[...new Set(so.s.flatMap(x=>x[1].map(y=>y[0])))].join(' · ')}
+ $('wasT').textContent=M[0];$('wasD').textContent=M[1];
+ $('modeNote').textContent={accomp:'Nur Schlagzeug oder Klick, keine Vorgaben.',train:'Die App ruft Akkorde auf, du greifst sie.',prog:'Eine feste Reihenfolge, die sich wiederholt.',song:'Akkorde eines Lieds im passenden Tempo.'}[S.mode];
+ if(z){$('zpickT').textContent=z.n;$('zpickD').textContent=z.bars.length+' Takte'}
+}
+function drawChips(){$('activeChips').innerHTML=C.active.map(n=>`<button data-off="${esc(n)}" aria-pressed="true">${esc(n)}</button>`).join('')+'<button data-goto="1">+ mehr</button>'}
+$('activeChips').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(b){if(C.active.length<2){toast('Mindestens ein Akkord muss bleiben.');return}C.active=C.active.filter(x=>x!==b.dataset.off);saveC();drawChips();renderLib();drawSongs();replan();return}
+ if(e.target.closest('[data-goto]')){closeSh();goTab('akkorde')}});
+const goTab=v=>document.querySelector(`.tabs [data-v=${v}]`).click();
+// ---------- Klang: Akkord anhören ----------
+let edOut=null;
+function edStop(){if(edOut){const g=edOut;edOut=null;try{g.gain.setTargetAtTime(0,ctx.currentTime,.03);setTimeout(()=>g.disconnect(),250)}catch(e){}}}
+async function edReady(){try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}initAudio();await ctx.resume();edStop();edOut=ctx.createGain();edOut.connect(master);return ctx.currentTime+.06}
+async function hearChord(fr){const f=parseFrets(fr);if(!f)return;if(playing)stop();const t=await edReady(),l=f.map((x,i)=>x<0?null:OPEN[i]+x).filter(x=>x!=null);
+ l.forEach((m,i)=>zPluck(m,t+i*.28,.24,edOut));l.forEach((m,i)=>zPluck(m,t+l.length*.28+.25+i*.025,1.9,edOut))}
+// ---------- Akkorde benennen und nachschlagen ----------
+const ROOTS=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','H'];
+const TYPES=[['','Dur',[0,4,7]],['m','Moll',[0,3,7]],['7','7',[0,4,7,10]],['m7','Moll 7',[0,3,7,10]],['maj7','maj7',[0,4,7,11]],['sus2','sus2',[0,2,7]],['sus4','sus4',[0,5,7]],['add9','add9',[0,2,4,7]],['6','6',[0,4,7,9]],['dim','vermindert',[0,3,6]],['aug','übermäßig',[0,4,8]],['5','Powerchord',[0,7]]];
+const TINFO={'':'Klingt hell und fröhlich.',m:'Klingt eher traurig.',7:'Klingt nach Blues und will weiterziehen.',m7:'Weiches, entspanntes Moll.',maj7:'Verträumt und jazzig.',sus2:'Offen, weder fröhlich noch traurig.',sus4:'Gespannt, löst sich gern nach Dur auf.',add9:'Dur mit etwas Glanz.',6:'Freundlich, klingt nach Schlager und Swing.',dim:'Spannend und schräg.',aug:'Schwebend und schräg.',5:'Nur zwei Töne, der Rock-Klassiker mit Verzerrer.'};
+const SHE={'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],7:[0,2,0,1,0,0],m7:[0,2,0,0,0,0],maj7:[0,2,1,1,0,0],sus4:[0,2,2,2,0,0],5:[0,2,2,-1,-1,-1]};
+const SHA={'':[-1,0,2,2,2,0],m:[-1,0,2,2,1,0],7:[-1,0,2,0,2,0],m7:[-1,0,2,0,1,0],maj7:[-1,0,2,1,2,0],sus2:[-1,0,2,2,0,0],sus4:[-1,0,2,2,3,0],add9:[-1,0,2,4,2,0],6:[-1,0,2,2,2,2],dim:[-1,0,1,2,1,-1],aug:[-1,0,3,2,2,-1],5:[-1,0,2,2,-1,-1]};
+const OPENC={C:'x32010',D:'xx0232',G:'320003',Dm:'xx0231',C7:'x32310',D7:'xx0212',G7:'320001',H7:'x21202',Cmaj7:'x32000',Dmaj7:'xx0222',Fmaj7:'xx3210',Gmaj7:'320002',Dm7:'xx0211',Dsus2:'xx0230',Dsus4:'xx0233',Gsus4:'330013',Cadd9:'x32030',Gadd9:'300203',Eadd9:'024100',F:'xx3211',G6:'320000',D6:'xx0202'};
+const frStr=f=>f.some(x=>x>9)?f.map(x=>x<0?'x':x).join('-'):f.map(x=>x<0?'x':x).join('');
+function lexGrip(r,k){const n=ROOTS[r]+k;if(OPENC[n])return OPENC[n];const e=(r+8)%12,a=(r+3)%12,E=SHE[k],A=SHA[k],sh=(s,o)=>frStr(s.map(x=>x<0?-1:x+o));return E&&(e<=a||!A)?sh(E,e):sh(A,a)}
+function chordName(fr){const f=parseFrets(fr);if(!f)return'';const ns=f.map((x,i)=>x<0?null:OPEN[i]+x).filter(x=>x!=null);if(ns.length<2)return'';const pc=new Set(ns.map(x=>x%12)),bass=Math.min(...ns)%12;
+ for(const r of [bass,...[...pc].filter(x=>x!==bass)])for(const [k,,iv]of TYPES){const w=iv.map(i=>(r+i)%12),need=iv.length>3?w.filter((_,i)=>iv[i]!==7):w;if([...pc].every(x=>w.includes(x))&&need.every(x=>pc.has(x)))return ROOTS[r]+k+(r!==bass?'/'+ROOTS[bass]:'')}return''}
+const sameGrip=fr=>{const s=String(parseFrets(fr));return allChords().find(c=>String(parseFrets(c.f))===s)};
+// ---------- Editor-Fenster ----------
+let edDirty=false,ed=null;
+function edOpen(t){$('edT').textContent=t;edDirty=false;if(!shOpen||shOpen.id!=='sh-ed')openSh('sh-ed')}
+function onEd(type,fn){$('edB')['on'+type]=fn}
+function edReset(){onEd('click',null);onEd('input',null);onEd('change',null)}
+// ---------- Akkord im Detail ----------
+function chordCard(n){const c=chordByName(n);if(!c)return;edReset();edOpen(n);const a=C.active.includes(n),st=C.stats[n];
+ $('edB').innerHTML=`<div class="edc"><div style="max-width:240px">${diagram(c.f)}</div><div class="edg"><p style="margin:0">${a?'Ist im Üben dabei.':'Ist gerade nicht im Üben.'} ${C.learned[n]?'Du hast ihn schon eingespielt.':'Noch nicht eingespielt.'}${st?` ${st[0]} von ${st[1]} richtig.`:''}</p>
+ <button class="btn hot" data-x="hear">Anhören</button><button class="btn" data-x="tog">${a?'Aus dem Üben nehmen':'Ins Üben nehmen'}</button>
+ <button class="btn" data-x="chk">Saite für Saite prüfen</button><button class="btn" data-x="learn">Einspielen: 2 Sekunden anschlagen, die App merkt sich deinen Klang</button>
+ ${c.b?'':'<div class="row"><button class="btn" data-x="edit">Bearbeiten</button><button class="btn" data-x="del">Löschen</button></div>'}</div></div>`;
+ onEd('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+  if(x==='hear')hearChord(c.f);
+  if(x==='tog'){toggleChord(n);chordCard(n)}
+  if(x==='chk'){closeSh();startCheck(n)}
+  if(x==='learn')learn(n).catch(report);
+  if(x==='edit')chordEdit(n);
+  if(x==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}delChord(n);closeSh();toast(`${n} gelöscht.`)}})}
+function toggleChord(n){if(C.active.includes(n)&&C.active.length<2){toast('Mindestens ein Akkord muss bleiben.');return}C.active=C.active.includes(n)?C.active.filter(x=>x!==n):C.active.concat(n);saveC();renderLib();drawSongs();replan()}
+function delChord(n){C.custom=C.custom.filter(c=>c.n!==n);C.active=C.active.filter(x=>x!==n);if(!C.active.length)C.active=DEF_ACTIVE.slice();delete C.learned[n];if(C.lscore)delete C.lscore[n];saveC();renderLib();replan()}
+function addChord(n,f){C.custom.push({n,f});if(!C.active.includes(n))C.active.push(n);saveC();renderLib();drawSongs()}
+// ---------- Akkord suchen ----------
+let lx={r:0,k:''};
+function lexOpen(){edReset();edOpen('Akkord suchen');const draw=()=>{const n=ROOTS[lx.r]+lx.k,f=lexGrip(lx.r,lx.k),have=sameGrip(f)||chordByName(n);
+ $('edB').innerHTML=`<div class="edg"><div><p style="margin:0 0 10px">Hier stecken <b>144 fertige Griffe</b>: 12 Grundtöne mal 12 Arten. Bei „Am7“ ist A der Grundton und m7 die Art.</p><p class="lbl">1. Grundton, der erste Buchstabe (Bb heißt auf manchen Blättern B, H auf englischen B)</p><div class="seg">${ROOTS.map((r,i)=>`<button data-r="${i}" aria-pressed="${lx.r===i}">${r}</button>`).join('')}</div></div>
+ <div><p class="lbl">2. Art, der Rest vom Namen</p><div class="seg">${TYPES.map(([k,l])=>`<button data-k="${k}" aria-pressed="${lx.k===k}">${l}</button>`).join('')}</div></div>
+ <div class="edc"><div style="max-width:220px">${diagram(f)}</div><div class="edg"><div class="big">${n}</div><p style="margin:0">${TINFO[lx.k]}</p><button class="btn" data-x="hear">Anhören</button>
+ ${have?`<button class="btn hot" data-x="have">${C.active.includes(have.n)?`${esc(have.n)} ist schon im Üben: ansehen`:`${esc(have.n)} ins Üben nehmen`}</button>`:'<button class="btn hot" data-x="add">Hinzufügen und üben</button>'}<p class="note">Nicht dabei oder anders gelernt? <button class="btn" data-x="own">Griff selbst eingeben</button></p></div></div></div>`;
+ onEd('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){lx.r=+b.dataset.r;return draw()}if(b.dataset.k!=null){lx.k=b.dataset.k;return draw()}
+  const x=b.dataset.x;if(x==='hear')hearChord(f);if(x==='have'){if(!C.active.includes(have.n))toggleChord(have.n);chordCard(have.n)}
+  if(x==='add'){addChord(n,f);chordCard(n);toast(`${n} ist jetzt im Üben.`)}if(x==='own')chordEdit(null,f)})};draw()}
+// ---------- Eigener Griff ----------
+function chordEdit(old,preset){edReset();const c=old&&chordByName(old);const g={f:parseFrets(c?c.f:preset||'000000'),n:c?c.n:'',base:1};const pl=g.f.filter(x=>x>0);if(pl.length&&Math.max(...pl)>5)g.base=Math.min(...pl);
+ edOpen(c?`${old} bearbeiten`:'Neuer Akkord');
+ $('edB').innerHTML='<div class="edc"><div><div class="fb fbv" id="cgrid"></div><div class="row" style="margin-top:10px;justify-content:center"><button class="btn" data-x="up">Höher am Hals</button><button class="btn" data-x="dn">Tiefer</button></div></div><div class="edg"><p style="margin:0"><b>1.</b> Tippe an, wo deine Finger liegen. Oben wechselst du zwischen ○ (leer) und ✕ (nicht spielen).</p><button class="btn" data-x="hear">2. Anhören</button><label class="field">3. Name<input id="cname" maxlength="12" autocapitalize="off" autocorrect="off"></label><p class="note" id="csug" style="margin:0"></p><button class="btn hot" data-x="save">Speichern und üben</button><p class="note">Danach kannst du ihn einspielen, damit die App deinen Klang kennt.</p></div></div>';
+ $('cname').value=g.n;
+ const draw=()=>{let h='<small></small>'+g.f.map((x,i)=>`<button class="o" data-o="${i}" aria-label="${sLab(i)}: ${x<0?'nicht spielen':x?x+'. Bund':'leer'}">${x<0?'✕':x===0?'○':''}</button>`).join('');
+  for(let j=0;j<5;j++){const fr=g.base+j;h+=`<small>${fr}</small>`+g.f.map((x,i)=>`<button class="s" data-s="${i}" data-f="${fr}" aria-label="${sLab(i)}, ${fr}. Bund" aria-pressed="${x===fr}">${x===fr?'<i></i>':''}</button>`).join('')}
+  $('cgrid').innerHTML=h;const s=chordName(frStr(g.f)),k=sameGrip(frStr(g.f));$('csug').innerHTML=k&&k.n!==old?`Diesen Griff gibt es schon als <b>${esc(k.n)}</b>.`:s?`Klingt nach <b>${esc(s)}</b>. <button class="btn" data-x="sug">Namen übernehmen</button>`:'Kein üblicher Name gefunden. Du kannst ihn nennen, wie du willst.'};
+ onEd('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.o!=null){g.f[d.o]=g.f[d.o]===0?-1:0;edDirty=true;return draw()}
+  if(d.s!=null){g.f[d.s]=g.f[d.s]===+d.f?0:+d.f;edDirty=true;return draw()}
+  if(d.x==='up'){g.base=Math.min(12,g.base+1);return draw()}if(d.x==='dn'){g.base=Math.max(1,g.base-1);return draw()}
+  if(d.x==='hear')hearChord(frStr(g.f));
+  if(d.x==='sug'){$('cname').value=chordName(frStr(g.f));edDirty=true}
+  if(d.x==='save'){const n=$('cname').value.trim(),f=frStr(g.f);
+   if(!n){toast('Der Akkord braucht noch einen Namen.');$('cname').focus();return}if(/[\s,;–-]/.test(n)){toast('Bitte einen Namen ohne Leerzeichen und Striche.');return}
+   if(g.f.filter(x=>x>=0).length<2){toast('Mindestens zwei Saiten müssen klingen.');return}
+   if(n!==old&&chordByName(n)){toast('Den Namen gibt es schon.');return}
+   if(c){const o=C.custom.find(x=>x.n===old);if(o.f!==f){delete C.learned[old];if(C.lscore)delete C.lscore[old]}o.f=f;if(n!==old)renameChord(old,n);saveC();renderLib();drawProgs();drawSongs()}else addChord(n,f);
+   edDirty=false;chordCard(n);toast(`${n} gespeichert.`)}});
+ onEd('input',()=>{edDirty=true});draw()}
+function renameChord(a,b){const sw=x=>x===a?b:x;C.custom.forEach(c=>c.n=sw(c.n));C.active=C.active.map(sw);C.progs.forEach(p=>p.c=p.c.map(sw));C.songs.forEach(s=>s.s.forEach(x=>x[1].forEach(y=>y[0]=sw(y[0]))));
+ for(const k in S.slots)S.slots[k]=sw(S.slots[k]);for(const o of [C.learned,C.lscore,C.stats,C.acc,C.hints,C.hintx])if(o&&a in o){o[b]=o[a];delete o[a]}saveS()}
+// ---------- Eigene Folge / eigenes Lied ----------
+function seqEdit(kind,id){edReset();const song=kind==='song',src=id&&(song?C.songs:C.progs).find(x=>x.id===id);let all=false;
+ ed=song?{n:src?src.n:'',a:src?src.a:'',bpm:src?src.bpm:S.bpm,g:src?src.g:'pop',m:src?src.m:'4/4',p:src?src.s.map(([n,c])=>({n,c:c.map(x=>x.slice())})):[{n:'Strophe',c:[]}]}:{n:src?src.n:'',m:'4/4',p:[{n:'',c:src?src.c.map(x=>[x,4]):[]}]};ed.cur=0;
+ edOpen(src?`${src.n} bearbeiten`:song?'Eigenes Lied':'Eigene Akkordfolge');
+ $('edB').innerHTML=`<div class="edg"><div class="help"><b>${song?'Du brauchst nur die Akkorde des Lieds.':'Eine Folge sind Akkorde, die sich immer wiederholen.'}</b> ${song?'Sie stehen als Buchstaben über dem Text, zum Beispiel im Liederbuch oder auf dem Blatt aus dem Unterricht. Tippe sie unten in dieser Reihenfolge an. Den Liedtext gibst du nicht ein.':'Tippe sie unten der Reihe nach an, zum Beispiel G, D, Em, C.'} ${src?'':'<button class="btn" data-x="demo">Beispiel einsetzen</button>'}</div><div class="fields"><label class="field">1. Name<input id="sn" maxlength="40" placeholder="${song?'z. B. Mein Lieblingslied':'z. B. Hausaufgabe'}"></label></div>
+ <div><p class="lbl">2. Akkorde der Reihe nach antippen${song?'':'. Antippen im Kasten entfernt sie wieder'}</p><div class="seg" id="spal"></div></div>
+ <div id="sparts" class="edg"></div>${song?'<p class="note" style="margin:0">Jeder Akkord dauert erst einmal einen Takt, also meist 4 Schläge. Wechselt er schneller oder langsamer, tippe ihn im Kasten an.</p><button class="btn" data-x="part">+ Weiterer Teil, z. B. Refrain</button>':''}
+ ${song?`<div><p class="lbl">3. Tempo (Schläge pro Minute). Nicht bekannt? Hör das Lied und tippe im Takt mit</p><div class="row"><input class="zsel" style="width:100px" aria-label="Tempo" id="sb" type="number" inputmode="numeric" min="40" max="220"><button class="btn" data-x="tap">Im Takt mittippen</button></div></div><details class="fold"><summary>Mehr einstellen (muss nicht sein)</summary><div class="fields" style="padding-bottom:14px"><label class="field">Von wem<input id="sa" maxlength="40"></label><label class="field">Taktart, meist 4/4<select id="sm">${Object.keys(METERS).map(m=>`<option>${m}</option>`).join('')}</select></label><label class="field">Schlagzeug<select id="sg">${Object.entries(GROOVES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('')}</select></label></div></details>`:''}
+ <div class="row"><button class="btn hot" data-x="save">Speichern und üben</button><button class="btn" data-x="undo">Letzten entfernen</button>${src?'<button class="btn" data-x="del">Löschen</button>':''}</div>
+ ${song?'<p class="note">Bleibt nur auf diesem Gerät. Gespeichert werden Akkorde, kein Liedtext.</p>':''}</div>`;
+ $('sn').value=ed.n;if(song){$('sa').value=ed.a;$('sb').value=ed.bpm;$('sm').value=ed.m;$('sg').value=ed.g}
+ const bb=()=>METERS[ed.m][0],len=b=>b===bb()?'1 Takt':b%bb()===0?b/bb()+' Takte':b+(b===1?' Schlag':' Schläge');
+ const draw=()=>{$('sparts').innerHTML=ed.p.map((p,i)=>`<div class="part ${song&&i===ed.cur?'cur':''}" data-p="${i}">${song?`<div class="row between"><input class="zsel" data-pn="${i}" id="pn${i}" maxlength="24" aria-label="Name des Teils" value="${esc(p.n)}">${ed.p.length>1?`<button class="btn" data-pd="${i}">Teil entfernen</button>`:''}</div>`:''}<div class="chips">${p.c.length?p.c.map(([c,b],j)=>`<button data-c="${j}" data-i="${i}">${esc(c)}${song?`<small>${len(b)}</small>`:''}</button>`).join(''):'<span class="note">Noch leer. Tippe oben auf Akkorde.</span>'}</div></div>`).join('');
+  const l=allChords();$('spal').innerHTML=l.filter(c=>all||C.active.includes(c.n)).map(c=>`<button data-add="${esc(c.n)}">${esc(c.n)}</button>`).join('')+(all||l.every(c=>C.active.includes(c.n))?'':'<button data-x="all">alle zeigen</button>')};
+ onEd('input',e=>{edDirty=true;const t=e.target;if(t.dataset.pn!=null)ed.p[t.dataset.pn].n=t.value});
+ onEd('change',e=>{if(e.target.id==='sm'){const o=bb();ed.m=e.target.value;ed.p.forEach(p=>p.c.forEach(x=>{x[1]=Math.max(1,Math.round(x[1]/o*bb()))}));draw()}});
+ onEd('click',e=>{const b=e.target.closest('button'),pp=e.target.closest('[data-p]');if(pp&&song&&ed.cur!==+pp.dataset.p&&!(b&&b.dataset.pd)){ed.cur=+pp.dataset.p;if(!b&&!e.target.closest('input'))return draw();$('sparts').querySelectorAll('.part').forEach((x,i)=>x.classList.toggle('cur',i===ed.cur))}if(!b)return;const d=b.dataset;
+  if(d.add){ed.p[ed.cur].c.push([d.add,bb()]);edDirty=true;return draw()}
+  if(d.c!=null){const l=ed.p[d.i].c;edDirty=true;if(!song)l.splice(d.c,1);else{const n=bb(),o=[...new Set([n,n*2,n*4,1,Math.floor(n/2)||1])],x=l[d.c];x[1]=o[(o.indexOf(x[1])+1)%o.length]}return draw()}
+  if(d.pd!=null){ed.p.splice(d.pd,1);ed.cur=0;edDirty=true;return draw()}
+  if(d.x==='all'){all=true;return draw()}
+  if(d.x==='demo'){ed.p[ed.cur].c=['G','D','Em','C'].map(x=>[x,bb()]);if(!$('sn').value)$('sn').value='Beispiel';edDirty=true;return draw()}
+  if(d.x==='tap'){const t=performance.now();ed.tp=(ed.tp||[]).filter(x=>t-x<2500);ed.tp.push(t);if(ed.tp.length>2)$('sb').value=Math.max(40,Math.min(220,Math.round(60000*(ed.tp.length-1)/(t-ed.tp[0]))));b.textContent=ed.tp.length<3?'Weiter tippen …':'Im Takt mittippen';if(ed.tp.length>8)ed.tp.shift();return}if(d.x==='undo'){ed.p[ed.cur].c.pop();return draw()}
+  if(d.x==='part'){ed.p.push({n:ed.p.length===1?'Refrain':'Teil '+(ed.p.length+1),c:[]});ed.cur=ed.p.length-1;edDirty=true;return draw()}
+  if(d.x==='del'){if(!d.sure){d.sure=1;b.textContent='Wirklich löschen?';return}delSeq(kind,id);closeSh();return}
+  if(d.x==='save'){const n=$('sn').value.trim(),parts=ed.p.filter(p=>p.c.length),cnt=parts.reduce((a,p)=>a+p.c.length,0);
+   if(cnt<2){toast('Mindestens zwei Akkorde antippen.');return}const nid=id||(song?'l':'p')+Date.now();let o;
+   if(song){const bpm=Math.max(40,Math.min(220,Math.round(+$('sb').value)||90));o={id:nid,n:n||'Mein Lied',a:$('sa').value.trim(),bpm,g:$('sg').value,m:ed.m,own:1,s:parts.map(p=>[p.n.trim()||'Teil',p.c])}}else{const c=parts[0].c.map(x=>x[0]);o={id:nid,n:n||c.join(' '),c}}
+   const L=song?C.songs:C.progs,i=L.findIndex(x=>x.id===nid);i<0?L.push(o):L[i]=o;edDirty=false;saveC();closeSh();useSeq(kind,nid);toast(`„${o.n}“ gespeichert. Tippe auf Start.`)}});
+ draw()}
+function delSeq(kind,id){if(kind==='song'){C.songs=C.songs.filter(x=>x.id!==id);if(S.song===id)S.song='heaven'}else{C.progs=C.progs.filter(x=>x.id!==id);if(S.prog===id)S.prog='z1'}saveC();saveS();drawProgs();drawSongs();buildSong();toast('Gelöscht.')}
+function useSeq(kind,id){if(playing)stop();setMode(kind);const l=$(kind==='song'?'songs':'progs');kind==='song'?drawSongs():drawProgs();const b=l.querySelector(`[data-id="${CSS.escape(id)}"]`);if(b)b.click();goTab('ueben');window.scrollTo(0,0)}
+function setMode(m){const b=$('mode').querySelector(`[data-v=${m}]`);if(b)b.click()}
+for(const [el,k]of [['myProgs','prog'],['mySongs','song']])$(el).addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)useSeq(k,b.dataset.id)});
+// ---------- Eigenes Zupfstück ----------
+function pieceEdit(id){edReset();zStop();const src=id&&C.pieces.find(p=>p.id===id);let o=null;try{o=src&&zParse(src.txt)}catch(e){}
+ const g={m:o?o.m:4,d:1,plus:false,t:[],up:0};if(o){g.t=o.notes.map(n=>({d:n.d,t:n.t.map(x=>({...x}))}));const b0=o.bars[0].l;if(o.bars.length>1&&b0<o.m-.01)g.up=b0}
+ edOpen(o?`${o.n} bearbeiten`:'Eigenes Zupfstück');
+ $('edB').innerHTML=`<div class="edg"><div class="help"><b>Du brauchst die Töne deines Stücks,</b> also welche Saite in welchem Bund. Das steht so auf jeder Tabulatur (Noten für Gitarre mit Zahlen auf sechs Linien): Die Linie ist die Saite, die Zahl der Bund. ${src?'':'<button class="btn" data-x="demo">Beispiel einsetzen</button>'}</div><div class="fields"><label class="field">Name<input id="pn" maxlength="60" placeholder="z. B. Mein Zupfmuster"></label><label class="field">Tempo (Schläge pro Minute)<input id="pb" type="number" inputmode="numeric" min="20" max="300"></label><label class="field">Schläge pro Takt<select id="pm">${[2,3,4,5,6].map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+ <div><p class="lbl">1. Wie viele Schläge dauert der nächste Ton? (im Zweifel 1)</p><div class="seg" id="pdur"></div></div>
+ <div><p class="lbl">2. Ton antippen. Die Zahl ist der Bund, 0 = leere Saite</p><div class="scrollx"><div class="fb fbh" id="pgrid"></div></div></div>
+ <div class="row"><button class="btn" data-x="plus" aria-pressed="false">Zusammen mit dem letzten Ton: aus</button><button class="btn" data-x="rest">Pause</button><button class="btn" data-x="undo">Rückgängig</button><button class="btn" data-x="up">Auftakt</button></div>
+ <div><p class="lbl" id="pinfo"></p><div class="chips" id="pch"></div></div>
+ <div class="row"><button class="btn" data-x="hear">Anhören</button><button class="btn hot" data-x="save">Speichern und üben</button>${src?'<button class="btn" data-x="del">Löschen</button>':''}</div>
+ <details class="fold"><summary>Lieber als Text eintippen</summary><p class="note">„G2/3“ heißt: G-Saite, 2. Bund, 3 Schläge. 0 = leere Saite, „-/1“ = Pause, „D0+H1/2“ = zusammen, „|“ = neuer Takt. Saiten: E A D G H e.</p><textarea id="ztext" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Stück als Text"></textarea><p id="zerr" role="status"></p><button class="btn" data-x="txt">Text speichern</button></details></div>`;
+ $('pn').value=o?o.n:'';$('pb').value=o?o.bpm:80;$('pm').value=g.m;if(![2,3,4,5,6].includes(g.m)){$('pm').add(new Option(g.m,g.m));$('pm').value=g.m}
+ $('pgrid').innerHTML=[5,4,3,2,1,0].map(s=>`<small>${ZN[s]}</small>`+Array.from({length:13},(_,f)=>`<button class="s ${f?'':'o'}" data-s="${s}" data-f="${f}" aria-label="${ZN[s]}-Saite ${f?f+'. Bund':'leer'}"><span>${f}</span></button>`).join('')).join('');
+ const bars=()=>{const r=[[]];let l=g.up?g.m-g.up:0;for(const n of g.t){if(l>=g.m-.01){r.push([]);l=0}r[r.length-1].push(n);l+=n.d}return{r,left:g.m-l}};
+ const tok=n=>(n.t.length?n.t.map(x=>ZN[x.s]+x.f).join('+'):'-')+'/'+n.d;
+ const text=()=>`Titel: ${$('pn').value.trim()||'Mein Zupfstück'}\nTempo: ${+$('pb').value||80}\nTakt: ${g.m}\n${bars().r.map(b=>b.map(tok).join(' ')).join(' | ')}`;
+ const draw=()=>{$('pdur').innerHTML=[.5,1,1.5,2,3,4].map(d=>`<button data-d="${d}" aria-pressed="${g.d===d}">${String(d).replace('.',',').replace('0,5','½').replace('1,5','1½')}</button>`).join('');
+  const b=bars();$('pch').innerHTML=g.t.length?b.r.map(x=>x.map(n=>`<button data-j="${g.t.indexOf(n)}" aria-label="Entfernen">${n.t.length?n.t.map(y=>ZN[y.s]+y.f).join('+'):'Pause'}<small>${String(n.d).replace('.',',')}</small></button>`).join('')).join('<span class="barl"></span>'):'<span class="note">Noch leer. Tippe oben auf das Griffbrett.</span>';
+  $('pinfo').textContent=g.t.length?`Takt ${b.r.length}${b.left>.01?`, noch ${String(b.left).replace('.',',')} ${b.left===1?'Schlag':'Schläge'} frei`:' ist voll'}. Antippen entfernt einen Ton.`:'Dein Stück';
+  const p=$('edB').querySelector('[data-x=plus]');p.setAttribute('aria-pressed',g.plus);p.textContent='Zusammen mit dem letzten Ton: '+(g.plus?'an':'aus');p.classList.toggle('hot',g.plus);
+  $('edB').querySelector('[data-x=up]').textContent=g.up?`Auftakt: ${String(g.up).replace('.',',')} vor der 1`:'Beginnt auf der 1';if(document.activeElement!==$('ztext'))$('ztext').value=g.t.length?text():''};
+ const fits=()=>{const f=[...g.t];let l=g.up?g.m-g.up:0;for(const n of f){if(l>=g.m-.01)l=0;l+=n.d;if(l>g.m+.01)return false}return true};
+ const push=n=>{const b=bars(),free=!g.t.length?(g.up||g.m):b.left<.01?g.m:b.left;if(n.d>free+.01){toast(`Passt nicht mehr in den Takt. Frei: ${String(free).replace('.',',')}.`);return}g.t.push(n);edDirty=true;draw()};
+ const tryDo=fn=>{const s=JSON.stringify([g.t,g.m,g.up]);fn();if(!fits()){[g.t,g.m,g.up]=JSON.parse(s);toast('Dann passen die Takte nicht mehr. Entferne zuerst die letzten Töne.');$('pm').value=g.m}else edDirty=true;draw()};
+ onEd('input',e=>{if(e.target.id!=='ztext'){edDirty=true;if(['pn','pb'].includes(e.target.id))draw()}else edDirty=true});
+ onEd('change',e=>{if(e.target.id==='pm')tryDo(()=>{g.m=+e.target.value;if(g.up>=g.m)g.up=0})});
+ const save=t=>{const p=zParse(t);zAdd(t,id);edDirty=false;closeSh();goTab('zupfen');return p};
+ onEd('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.d){g.d=+d.d;return draw()}
+  if(d.s!=null){const n={s:+d.s,f:+d.f},last=g.t[g.t.length-1];$('pgrid').querySelectorAll('.last').forEach(x=>x.classList.remove('last'));b.classList.add('last');
+   edReady().then(t=>zPluck(OPEN[n.s]+n.f,t,.6,edOut)).catch(report);
+   if(g.plus&&last&&last.t.length){last.t=last.t.filter(x=>x.s!==n.s).concat(n);edDirty=true;return draw()}return push({d:g.d,t:[n]})}
+  if(d.j!=null)return tryDo(()=>g.t.splice(d.j,1));
+  if(d.x==='plus'){g.plus=!g.plus;return draw()}if(d.x==='rest')return push({d:g.d,t:[]});
+  if(d.x==='undo'){g.t.pop();return draw()}
+  if(d.x==='up')return tryDo(()=>{g.up=g.up>=g.m-1?0:g.up+1});
+  if(d.x==='demo'){g.t=[[2,0],[3,0],[4,0],[3,0],[1,0],[3,0],[4,0],[3,0]].map(([s,f])=>({d:1,t:[{s,f}]}));g.up=0;g.m=4;$('pm').value=4;if(!$('pn').value)$('pn').value='Beispiel';edDirty=true;return draw()}
+  if(d.x==='hear'){if(!g.t.length)return;const t=await edReady(),r=(Math.max(20,Math.min(300,+$('pb').value||80)))/60;let p=0;for(const n of g.t){for(const x of n.t)zPluck(OPEN[x.s]+x.f,t+p/r,n.d/r,edOut);p+=n.d}return}
+  if(d.x==='del'){if(!d.sure){d.sure=1;b.textContent='Wirklich löschen?';return}C.pieces=C.pieces.filter(p=>p.id!==id);saveC();zLoad(S.zp);closeSh();return}
+  if(d.x==='save'||d.x==='txt')try{if(d.x==='save'&&!g.t.some(n=>n.t.length)){toast('Tippe zuerst ein paar Töne an.');return}save(d.x==='txt'?$('ztext').value:text())}catch(err){d.x==='txt'?$('zerr').textContent=err.message:toast(err.message)}});
+ draw()}
+
+// ---------- Aussehen: Holz oder Rock ----------
+const THC={acc:'#ff7a59',ink:'#2a1209'};
+function setLook(l,save){S.look=l==='rock'?'rock':'holz';const h=document.documentElement;h.dataset.look=S.look;const c=getComputedStyle(h);THC.acc=c.getPropertyValue('--acc').trim();THC.ink=c.getPropertyValue('--accInk').trim();
+ document.querySelector('meta[name=theme-color]').content=S.look==='rock'?'#0b0b0d':'#24140f';$('lookBtn').textContent='Aussehen: '+(S.look==='rock'?'Rock':'Holz');
+ $('lookSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===S.look));zLast='';if(save)saveS()}
+$('lookBtn').addEventListener('click',()=>setLook(S.look==='rock'?'holz':'rock',1));
+$('lookSeg').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(b)setLook(b.dataset.look,1)});
+setLook(/^#(rock|holz)$/.test(location.hash)?location.hash.slice(1):S.look,location.hash.length>1);
+// ---------- Hörtest: dieselbe Rechnung wie beim Üben, nur Schritt für Schritt ----------
+const HN=4;let ht=null;
+async function hearTest(){if(playing)stop();zStop();if(!mic){await micOn();if(!mic)return}
+ const l=C.active.filter(n=>chordByName(n)).slice(0,8);
+ ht={l:l.concat(null),i:0,k:0,res:[],ph:'intro',lvl:.01,last:0};edReset();edOpen('Hörtest');htDraw();
+ onEd('click',e=>{const b=e.target.closest('[data-x]');if(!b||!ht)return;const x=b.dataset.x;
+  if(x==='go'){ht.ph='wait';ht.last=performance.now();htDraw()}
+  if(x==='skip'){ht.res=ht.res.filter(r=>r.i!==ht.i);htNext()}
+  if(x==='again')hearTest();
+  if(x==='take'){S.strict=ht.sug;$('strict').value=S.strict;$('strictv').textContent=Math.round(S.strict*100);saveS();toast(`Akkorde zählen jetzt ab ${Math.round(S.strict*100)} %.`)}
+  if(x==='copy'){const t=$('htx');navigator.clipboard?.writeText(t.value).then(()=>toast('Kopiert. Jetzt in den Chat einfügen.')).catch(()=>{t.focus();t.select();toast('Text ist markiert, bitte kopieren.')})}})}
+function htNext(){ht.i++;ht.k=0;ht.ph=ht.i>=ht.l.length?'end':'wait';ht.last=performance.now();htDraw()}
+function htSum(){const rows=[];ht.l.forEach((n,i)=>{const r=ht.res.filter(x=>x.i===i);if(!r.length)return;const o={};r.forEach(x=>{if(x.best&&x.best!==n)o[x.best]=(o[x.best]||0)+1});
+  const mix=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];rows.push({n,ok:r.filter(x=>x.hit).length,of:r.length,sc:n?r.reduce((a,x)=>a+x.sc,0)/r.length:0,mix:mix?mix[0]:'',th:n?thrOf(n):S.strict})});
+ const c=ht.res.filter(x=>x.n&&x.best===x.n).map(x=>x.sc).sort((a,b)=>a-b);const q=c.length?c[Math.floor(c.length*.15)]:0;ht.sug=c.length>=4?Math.max(.6,Math.min(.85,Math.round((q-.03)*100)/100)):null;return rows}
+function htDraw(){const el=$('edB'),n=ht.l[ht.i];
+ if(ht.ph==='intro'){el.innerHTML=`<div class="edg"><p style="margin:0">Du spielst deine Akkorde nacheinander, jeden <b>${HN}-mal</b>. Danach siehst du, wie gut die App dich versteht.</p><ol style="margin:0"><li>Gitarre stimmen, ruhiger Raum, iPad etwa einen halben Meter entfernt.</li><li>Sauber greifen, einmal ganz durchschlagen, 2 Sekunden klingen lassen.</li><li>Saiten mit der Hand kurz stoppen, dann der nächste Schlag.</li></ol><p class="note" style="margin:0">Geprüft werden: ${ht.l.filter(Boolean).map(esc).join(', ')}. Zum Schluss kommt eine Gegenprobe ohne Griff.</p><button class="btn hot" data-x="go">Los</button></div>`;return}
+ if(ht.ph==='end'){const R=htSum(),g=R.filter(r=>r.n),ok=g.reduce((a,r)=>a+r.ok,0),of=g.reduce((a,r)=>a+r.of,0),w=R.find(r=>!r.n);
+  if(!of){el.innerHTML='<p>Noch nichts gemessen.</p><button class="btn hot" data-x="again">Nochmal</button>';return}
+  const pc=Math.round(ok/of*100),txt=`Hörtest Gitarren-App\n${ok} von ${of} erkannt (${pc} %)\nZählt ab ${Math.round(S.strict*100)} %, Empfindlichkeit ${S.micgain}\n`+g.map(r=>`${r.n}: ${r.ok}/${r.of}, Übereinstimmung ${Math.round(r.sc*100)} %, Grenze ${Math.round(r.th*100)} %${r.mix?', verwechselt mit '+r.mix:''}${C.learned[r.n]?', eingespielt':''}`).join('\n')+(w?`\nOhne Griff: ${w.ok} von ${w.of} trotzdem gezählt${w.mix?' als '+w.mix:''}`:'');
+  el.innerHTML=`<div class="edg"><div class="big">${ok} von ${of} erkannt</div><p style="margin:0">${pc>=90?'Sehr gut, so passt es.':pc>=75?'Ganz gut. Mit den Tipps unten wird es besser.':'Das reicht noch nicht. Probier die Tipps unten.'}</p>
+  <div class="bars">${g.map(r=>`<div class="bar ${r.ok/r.of>=.75?'g':'r'}"><span>${esc(r.n)}</span><div><b style="width:${r.ok/r.of*100}%"></b></div><small>${r.ok}/${r.of}</small></div>`).join('')}</div>
+  <ul style="margin:0">${g.filter(r=>r.ok/r.of<.75).map(r=>`<li><b>${esc(r.n)}:</b> ${r.mix?`klang oft wie ${esc(r.mix)}. Griff prüfen und einspielen.`:`${Math.round(r.sc*100)} % Übereinstimmung, nötig sind ${Math.round(r.th*100)} %. Einspielen hilft meistens.`}</li>`).join('')}${w?`<li><b>Gegenprobe ohne Griff:</b> ${w.ok?`${w.ok} von ${w.of} zählten trotzdem${w.mix?` als ${esc(w.mix)}`:''}. Leere Saiten klingen von Natur aus fast wie Em. Stört dich das, stell etwas strenger.`:'richtig, nichts gezählt.'}</li>`:''}</ul>
+  <div class="row">${ht.sug&&Math.abs(ht.sug-S.strict)>=.02&&(ht.sug<S.strict?ok<of&&!(w&&w.ok):w&&w.ok)?`<button class="btn hot" data-x="take">Vorschlag übernehmen: ab ${Math.round(ht.sug*100)} % zählen</button>`:''}<button class="btn" data-x="again">Nochmal testen</button></div>
+  <details class="fold"><summary>Ergebnis weitergeben</summary><textarea id="htx" class="txt" readonly aria-label="Ergebnis als Text"></textarea><button class="btn" data-x="copy">Kopieren</button></details></div>`;$('htx').value=txt;return}
+ const c=n&&chordByName(n);el.innerHTML=`<div class="edc"><div style="max-width:220px">${diagram(c?c.f:'000000')}</div><div class="edg"><p style="margin:0">Schritt ${ht.i+1} von ${ht.l.length}</p><div class="big">${n?esc(n):'Ohne Griff'}</div><p style="margin:0">${n?'Einmal ganz durchschlagen und klingen lassen.':'Gegenprobe: Nichts greifen und alle Saiten leer anschlagen. Hier soll die App keinen Akkord zählen.'}</p><div class="dots">${Array.from({length:HN},(_,j)=>`<i class="${j<ht.k?'on':''}">${j<ht.k?'✓':j+1}</i>`).join('')}</div><p class="note" style="margin:0" id="htm">${ht.ph==='on'?'Ich höre zu …':ht.k?'Saiten kurz stoppen, dann der nächste Schlag.':'Ich warte auf deinen Schlag.'}</p><button class="btn" data-x="skip">Überspringen</button></div></div>`}
+function htStep(rms){const t=performance.now();
+ if(ht.ph==='wait'){if(rms>.015&&rms>2*ht.lvl&&t-ht.last>500){ht.ph='on';ht.t0=t;ht.sm=new Array(RN).fill(0);ht.good=0;ht.hit=false;ht.v={};ht.sc=[];if($('htm'))$('htm').textContent='Ich höre zu …';return}ht.lvl=ht.lvl*.85+rms*.15;return}
+ if(ht.ph!=='on')return;const dt=t-ht.t0,n=ht.l[ht.i];
+ if(dt>150&&dt<1500&&rms>=.005){an.getFloatFrequencyData(fbuf);const c=semiSpec(fbuf,ctx.sampleRate,an.fftSize);ht.sm=ht.sm.map((x,i)=>x*.6+c[i]*.4);
+  let best=null,bs=-1,b2=0;for(const x of allChords().filter(x=>C.active.includes(x.n)||C.learned[x.n]||x.n===n)){const s=chordScore(ht.sm,x);if(x.n===n)ht.sc.push(s);if(s>bs){b2=Math.max(b2,bs);bs=s;best=x.n}else if(s>b2)b2=s}
+  const cnt=best&&bs>=thrOf(best)&&bs-b2>=.03;if(cnt&&(n?best===n:true)){if(++ht.good>=4)ht.hit=true}else ht.good=Math.max(0,ht.good-1);
+  if(dt>400)ht.v[best]=(ht.v[best]||0)+1}
+ if(dt>=1500){const b=Object.entries(ht.v).sort((a,b)=>b[1]-a[1])[0],s=ht.sc.slice(5).sort((a,b)=>a-b);
+  ht.ph='wait';ht.last=t;ht.lvl=rms;if(b){ht.res.push({i:ht.i,n,hit:ht.hit,best:b[0],sc:s.length?s[s.length>>1]:0});ht.k++}else toast('Das war zu leise. Bitte nochmal.');
+  if(ht.k>=HN)htNext();else htDraw()}}
+// ---------- Begrüßung beim allerersten Start ----------
+function hello(){edReset();edOpen('Willkommen im Übungsraum');$('edB').innerHTML=`<div class="edg"><p style="margin:0">Die App zeigt dir einen Akkord, du spielst ihn, und das Mikrofon hört, ob er stimmt.</p><ol style="margin:0"><li><b>Stimmen:</b> Bring zuerst deine Gitarre in Form.</li><li><b>Akkorde:</b> Tippe an, welche du üben willst. Zum Anfang reichen Em und Am.</li><li><b>Üben:</b> Mikrofon an, langsames Tempo, Start.</li></ol><div class="row"><button class="btn hot" data-x="tune">Gitarre stimmen</button><button class="btn" data-x="play">Gleich üben</button></div></div>`;
+ onEd('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;closeSh();goTab(b.dataset.x==='tune'?'stimmen':'ueben')})}
 
 if(!Array.isArray(C.pieces))C.pieces=[];zLoad(S.zp);
-setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 14';}
+setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();uiOn=true;uiSum();if(isNew)hello();requestAnimationFrame(frame);
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 15';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();zStop()}});
 }
 </script>

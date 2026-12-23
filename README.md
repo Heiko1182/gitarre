@@ -4,4 +4,8 @@ Persönliche Übungs-App fürs iPad: Schlagzeug-Begleitung statt Klick, zufälli
 
 App öffnen: https://heiko1182.github.io/gitarre/
 
-Reiter „Zupfen“: mitlaufende Tabulatur mit Tempo von 10 % bis Original. Eigene Stücke bleiben nur auf dem Gerät gespeichert.
+- Üben, Akkorde (144 Griffe zum Suchen, eigene ergänzbar), Zupfen, Stimmen, Tipps
+- Eigene Akkorde, Folgen, Lieder und Zupfstücke bleiben nur auf dem Gerät gespeichert.
+- Zwei Aussehen: Holz und Rock (Knopf oben)
+- Hörtest: Einstellungen → Mikrofon
+- Vorige Fassung (Version 14): `alt/`
