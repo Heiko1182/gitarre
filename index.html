@@ -81,8 +81,16 @@ background:linear-gradient(180deg,#3a2219,#1c0f0b);color:#f4ece0;border:0}
 .ttrack small{position:absolute;bottom:-22px;color:var(--mute);font-size:13px}
 #tneedle{position:absolute;top:-6px;bottom:-6px;width:10px;margin-left:-5px;border-radius:5px;background:var(--mute);left:50%;transition:left .12s}#tneedle.ok{background:#2fc77a}#tneedle.near{background:#ffb020}#tneedle.off{background:#ff4d4d}
 .tinfo{text-align:center;font-size:18px;margin:30px 0 16px;min-height:52px}
+.tim .tt small{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;line-height:1;color:#d7c4abcc}
+.onehd{font:600 26px/1.15 "Barlow Condensed",sans-serif;margin:0 0 8px}
+.onebar{display:flex;height:22px;border-radius:8px;overflow:hidden;gap:2px;background:var(--chip)}.onebar i{display:block;min-width:4px}
+.onekey{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 14px;font-size:15px}.onekey span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:var(--k)}
+.onebox{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:17px;line-height:1.4}.onebox p{margin:0 0 8px}.onebox p:last-child{margin:0}.onebox.do{border-color:#ffb02088;background:#ffb02014}.onebox.g{border-color:#2fc77a88;background:#2fc77a14}
+.onerow{display:grid;grid-template-columns:3.2em minmax(0,1fr) 11.5em;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px}.onerow b{font:600 24px "Barlow Condensed",sans-serif}.onerow small{display:block;color:var(--mute);font-size:13px}
+#one>.note{margin:8px 0 14px}@media(max-width:1000px){.tim{grid-template-columns:auto minmax(0,1fr)}.tim>#timt{grid-column:1/-1;text-align:center}}
+.onerow svg{display:block;width:100%;height:26px}.oneax{display:grid;grid-template-columns:3.2em minmax(0,1fr) 11.5em;gap:12px;padding:0 13px;color:var(--mute);font-size:13px}.oneax div{display:flex;justify-content:space-between}
+@media(max-width:480px){.onerow,.oneax{grid-template-columns:2.4em minmax(0,1fr) 7.2em;gap:8px}}
 .evs{display:grid;gap:6px}
-.evtim{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:12px;font-size:16px}.evtim.g{border-color:#2fc77a88;background:#2fc77a14}.evtim.r{border-color:#ff4d4d88;background:#ff4d4d12}.evtim .btn{margin-left:auto}
 .evrow{display:grid;grid-template-columns:3.6em minmax(0,1fr) 6.5em 1.2em;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:48px;background:none}
 .evrow b{font:600 24px "Barlow Condensed",sans-serif}.evrow small{color:var(--mute);display:block;font-size:13px}
 .evbar{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}.evbar i{display:block;height:100%}
@@ -300,7 +308,7 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
    <div id="hint" role="status"></div>
    <div class="beats" id="beats"></div>
    <div class="strum" id="strum"></div>
-   <div class="tim"><span>Takt</span><div class="tt"><i></i><b id="timk"></b></div><span id="timt">Mikrofon an: misst, ob du die 1 triffst</span></div>
+   <div class="tim"><button class="btn dk" id="timb">Die 1: Auswertung</button><div class="tt"><i></i><small style="left:6px">zu früh</small><small style="right:6px">zu spät</small><b id="timk"></b></div><span id="timt">Mikrofon an: misst, ob du die 1 triffst</span></div>
    <div class="st-bot">
      <button class="btn dk" id="micBtn" data-mic><i class="led"></i><span>Mikrofon: aus</span></button>
      <div class="meter" title="Mikrofon-Pegel"><b id="lvl"></b><i></i></div>
@@ -318,8 +326,8 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
    <div class="beg"><div class="seg" id="kit"></div><button class="btn" data-open="sh-set">Einstellungen</button></div>
   </div>
   <div class="card">
-   <div class="seg sm" id="evalTab"><button data-e="stats" aria-pressed="true">Diese Übung</button><button data-e="errs" aria-pressed="false">Auswertung je Akkord</button></div>
-   <div id="stats"></div><div id="errs" hidden></div>
+   <div class="seg sm" id="evalTab"><button data-e="stats" aria-pressed="true">Diese Übung</button><button data-e="one" aria-pressed="false">Die 1 im Takt</button><button data-e="errs" aria-pressed="false">Auswertung je Akkord</button></div>
+   <div id="stats"></div><div id="one" hidden></div><div id="errs" hidden></div>
   </div>
  </div>
 </section>
@@ -394,7 +402,7 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
   <details class="fold"><summary>Was die Farben bedeuten</summary><ul>
    <li><b>Auswertung:</b> grün ab 75 % richtig, rot darunter.</li>
    <li><b>Griffbild:</b> rot gestrichelt = hier fehlte ein Ton. Gelb = hier klang vermutlich etwas Falsches. Das Mikrofon hört Töne, keine Finger.</li>
-   <li><b>Takt:</b> grünes Feld = auf den Punkt. Vorher in der Auswertung einmal „Takt-Prüfung einmessen“.</li>
+   <li><b>Die 1 im Takt:</b> Strich im grünen Feld = auf den Punkt, links davon zu früh, rechts zu spät. Unter der Bühne zeigt „Die 1 im Takt“, bei welchem Akkord es hakt und was du ändern kannst. Dort misst du auch einmal dein Gerät ein.</li>
    <li><b>Zupfen:</b> Berührt ein Kreis die gelbe Linie, zupfst du ihn. Die Zahl ist der Bund, 0 = leere Saite.</li></ul></details>
   <p class="note">Aufs iPad holen: in Safari öffnen, Teilen, „Zum Home-Bildschirm“.</p>
   <p class="note" id="techinfo"></p>
@@ -524,8 +532,8 @@ const K2=k=>k.replace(/^gu\./,'gu2.');
 var isNew=false;try{isNew=!localStorage.getItem('gu2.chords')&&!localStorage.getItem('gu.chords')}catch(e){}
 const LS={get(k,d){try{const v=localStorage.getItem(K2(k))??localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K2(k),JSON.stringify(v))}catch(e){}}};
 const S=Object.assign({bpm:80,meter:'4/4',groove:'rock',fill:4,vol:.8,mode:'train',slots:null,cevery:1,preview:true,countin:true,strict:.78,click:'soft',accent:true,bigcount:true,song:'heaven',strum:'off',shaker:false,micgain:4,prog:'z1',pbeats:4,kit:'drums',a4:440,lat:0,tstr:-1,zp:'plaisir',zt:40,zsnd:true,zclk:true,zloop:true},LS.get('gu.settings',{}));
-const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],pieces:[],songs:[],tim:{n:0,ok:0,sum:0}},LS.get('gu.chords',{}));
-if(!Array.isArray(C.songs))C.songs=[];if(!Array.isArray(C.pieces))C.pieces=[];
+const C=Object.assign({active:DEF_ACTIVE.slice(),custom:[],learned:{},stats:{},acc:{},tacc:{},hints:{},hintx:{},progs:[],pieces:[],songs:[],ones:[]},LS.get('gu.chords',{}));
+if(!Array.isArray(C.ones))C.ones=[];if(!Array.isArray(C.songs))C.songs=[];if(!Array.isArray(C.pieces))C.pieces=[];
 var uiOn=false;
 const saveS=()=>{LS.set('gu.settings',S);if(uiOn)uiSum()},saveC=()=>{LS.set('gu.chords',C);if(uiOn)uiSum()};
 const allSongs=()=>SONGS.concat(C.songs),curSong=()=>allSongs().find(x=>x.id===S.song)||SONGS[0];
@@ -538,6 +546,8 @@ if(S.nv!==15){S.strict=.8;S.micgain=Math.max(S.micgain,9);S.nv=15;LS.set('gu.set
 if(!S.pvv){S.preview=true;S.pvv=1;LS.set('gu.settings',S)}
 // Version 14: mehrere Wechsel pro Takt. S.slots = {Schlag: '*' (Zufall) oder fester Akkordname}; alte Einstellung (ein Schlag) übernehmen
 if(!S.slots||typeof S.slots!=='object'){S.slots={[S.cbeat||1]:'*'};delete S.cbeat;LS.set('gu.settings',S)}
+// Version 17: Anschlag-Messung überhört jetzt die eigenen Klicks der App; ein früher eingemessener Wert passt nicht mehr sicher
+if(S.latv!==17){S.lat=0;S.latAt=0;S.latv=17;LS.set('gu.settings',S)}
 delete C.errlog;if(!C.hintx||typeof C.hintx!=='object')C.hintx={};
 
 const $=id=>document.getElementById(id);
@@ -704,7 +714,8 @@ function initAudio(){
  master=ctx.createGain();master.gain.value=S.vol;master.connect(comp);comp.connect(ctx.destination);
  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 }
-function env(t,v,dec){const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+dec);g.connect(master);return g}
+const own=[];
+function env(t,v,dec){if(own[own.length-1]!==t){own.push(t);if(own.length>80)own.shift()}const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+dec);g.connect(master);return g}
 function nz(t,dec,dest,type,freq,q){const s=ctx.createBufferSource();s.buffer=noise;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;s.connect(f);f.connect(dest);s.start(t,Math.random()*1.5);s.stop(t+dec+.05)}
 function tone(t,dec,dest,type,f0,f1,fall){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+fall);o.connect(dest);o.start(t);o.stop(t+dec+.05)}
 const hits=[];
@@ -780,7 +791,7 @@ function schedule(t){
  if(step===0)cfg=barSetup();
  if(step>=cfg.n){step=0;cfg=barSetup()}
  const {spb,p}=cfg,soft=(GROOVES[S.groove].soft ? .7 : 1);
- if(step%spb===0){queue.push({t,type:'beat',beat:step/spb,bar});if(bar>=0){beatLog.push({t,one:step===0,d:spb*stepDur()});if(beatLog.length>32)beatLog.shift()}}
+ if(step%spb===0){queue.push({t,type:'beat',beat:step/spb,bar});if(bar>=0){beatLog.push({t,one:step===0,d:spb*stepDur(),exp:step===0&&S.strum!=='off'&&strumPat()?.[0]==='D'});if(beatLog.length>32)beatLog.shift()}}
  if(bar<0){if(step%spb===0)DR.stick(t,step===0);return}
  if(spb===4?step%2===0:true){const sl=spb===4?step/2:step;queue.push({t,type:'sub',sl});
   const sp=strumPat();if(sp&&S.shaker){const c=sp[sl%sp.length];if(c!=='.')DR.shaker(t,c==='U')}}
@@ -820,7 +831,7 @@ let beatLog=[];
 async function start(){
  try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
  initAudio();await ctx.resume();
- beatLog=[];tm.lastOn=0;tm.pend=null;playing=true;bar=S.countin?-1:0;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
+ beatLog=[];tm.lastOn=0;tm.pend=[];tm.st=[];tm.mask=[];tm.miss=[];tS.a=[];playing=true;bar=S.countin?-1:0;step=0;prevFill=false;queue=[];nextT=ctx.currentTime+.08;
  current=null;prevChord=null;upcoming=null;lastSlot=0;if(S.mode==='train')planNext();buildSong();idleReset();updScore();renderStats();
  timer=setInterval(loop,25);loop();
  $('play').textContent='Stopp';$('play').classList.add('on');
@@ -830,7 +841,7 @@ async function start(){
 }
 function stop(){
  playing=false;session.last=Date.now();clearInterval(timer);queue=[];
-win=null; current=null;
+win=null; current=null;calEnd();oneSum();
  $('play').textContent='Start';$('play').classList.remove('on');$('status').textContent='Pausiert';
  document.querySelectorAll('.beats i').forEach(e=>e.classList.remove('on'));$('count').textContent='';
  try{wake&&wake.release()}catch(e){}wake=null;
@@ -846,6 +857,7 @@ function drawBeats(){
  $('beats').innerHTML=Array.from({length:b},(_,i)=>`<i class="${i===0?'one':''} ${S.mode==='train'&&slotList().includes(i+1)?'chg':''}">${i+1}</i>`).join('');
 }
 function showChord(n,msg,keep){
+ if(tm.cal){n=C.active.find(chordByName)||null;$('chord').className=n?'':'small';$('chord').textContent=n||'Einmessen';const k=n&&chordByName(n);$('dia').innerHTML=k?diagram(k.f):'';$('next').innerHTML='Auf <b>jede</b> Zahl einmal anschlagen';return}
  const el=$('chord');if(!keep)el.className=n?'':'small';el.textContent=n||msg||'';
  const c=n&&chordByName(n);$('dia').innerHTML=c?diagram(c.f):'';
  $('next').innerHTML=(S.preview||S.mode==='song'||S.mode==='prog')&&upcoming&&n?'Danach: <b>'+esc(upcoming)+'</b>':'';
@@ -853,7 +865,7 @@ function showChord(n,msg,keep){
 // Beim Einzählen schon den ersten Akkord zeigen, damit man ihn vor der 1 greifen kann
 function firstChord(){if(S.mode==='train')return upcoming;if(S.mode==='song'||S.mode==='prog'){if(!songSeq.length)buildSong();return songSeq.length?songSeq[(songIdx+1)%songSeq.length][0]:null}return null}
 // Oben steht beim Einzählen noch kein aktueller Akkord (nur die Zählzeit), unten der erste Akkord; das Griffbild zeigt ihn schon zum Greifen
-function showFirst(b){const n=firstChord(),t=b==null?'Einzählen …':'Einzählen '+(b+1);showChord(null,t);if(!n)return;const c=chordByName(n);$('dia').innerHTML=c?diagram(c.f):'';$('next').innerHTML='Als Erstes: <b>'+esc(n)+'</b> · jetzt greifen'}
+function showFirst(b){if(tm.cal){showChord();return}const n=firstChord(),t=b==null?'Einzählen …':'Einzählen '+(b+1);showChord(null,t);if(!n)return;const c=chordByName(n);$('dia').innerHTML=c?diagram(c.f):'';$('next').innerHTML='Als Erstes: <b>'+esc(n)+'</b> · jetzt greifen'}
 function flash(ok){
  const f=$('flash');
  f.innerHTML=ok?'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#2fc77a"/><path d="M28 52l15 15 30-33" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -900,7 +912,6 @@ function renderErrs(){
  const st=n=>C.stats[n]&&C.stats[n][1]>0,q=n=>st(n)?C.stats[n][0]/C.stats[n][1]:1;
  const names=[...new Set(Object.keys(C.stats).concat(Object.keys(C.hints)))].filter(n=>chordByName(n)&&(st(n)||Object.keys(C.hints[n]||{}).length)).sort((a,b)=>q(a)-q(b));
  let h=`<div class="sh"><h2>Auswertung je Akkord</h2><span>alle Übungen zusammen</span></div>`;
- const T=C.tim;h+=`<div class="evtim ${T.n?(T.ok/T.n>=.75?'g':'r'):''}"><b>Die 1 getroffen:</b> ${T.n?`${Math.round(T.ok/T.n*100)} % (${T.ok} von ${T.n}) · im Schnitt ${timWord(T.sum/T.n)}`:'noch nicht gemessen (Mikrofon an und mitspielen)'}<button class="btn" data-cal="1">Takt-Prüfung einmessen</button></div>`;
  if(!names.length){el.innerHTML=h+`<p class="note">Sobald du mit Mikrofon übst, sammelt die App hier, wie oft jeder Akkord richtig war und was dabei am häufigsten schiefging. Grün: ab 75 % richtig. Rot: darunter.</p><div class="row">${C.active.map(n=>`<button class="btn" data-chk="${esc(n)}">${esc(n)} Saite für Saite prüfen</button>`).join('')}</div>`;return}
  h+=`<p class="note">Grün: ab 75 % richtig. Rot: darunter. Tippe auf einen Akkord: Dann siehst du seine häufigsten Fehler und kannst ihn Saite für Saite üben.</p><div class="evs">`;
  for(const n of names){const [hi,t]=C.stats[n]||[0,0],pc=t?Math.round(hi/t*100):null,g=pc!=null&&pc>=75,op=evOpen===n;
@@ -933,6 +944,7 @@ function renderStats(){
  el.innerHTML=h;
 }
 function onChord(e){
+ if(tm.cal){win=null;return}
  if(win&&!win.done&&mic)finish(false);
  if(e&&e.n){current=e.n;upcoming=e.next;$('status').textContent=seqTitle()+' · '+e.sec}
  else{
@@ -940,6 +952,8 @@ function onChord(e){
   current=plan&&plan.sl===e.sl&&plan.n&&(fixedAt(e.sl)||plan.n)===plan.n?plan.n:slotChord(e.sl,current);
   lastSlot=e.sl;planNext()}
  if(!current){showChord(null,'Keine Akkorde gewählt');return}
+ // Zur 1 merken, welcher Akkord dran ist: Nur dann wird dort sicher ein Anschlag erwartet
+ {const b=beatLog.find(x=>x.t===e.t);if(b){b.ch=current;b.exp=true}}
  showChord(current);
  win=mic&&!(e.sl&&slotGap(e.sl)<MINGAP)?{n:current,prev:prevChord,done:false,since:performance.now(),good:0,sum:new Array(RN).fill(0),k:0,heard:{}}:null;prevChord=current;
 }
@@ -964,6 +978,7 @@ function frameBody(){
    if(e.type==='beat'){
     const els=$('beats').children;for(let i=0;i<els.length;i++)els[i].classList.toggle('on',i===e.beat);
     pulse(e.beat);
+    {const b=beatLog.find(x=>x.t===e.t);if(b)b.ch=current}
     if(e.bar<0){$('status').textContent='Einzählen: '+(e.beat+1);showFirst(e.beat)}
     else if(e.bar===0&&e.beat===0){$('status').textContent='Läuft';if(S.mode==='accomp')showChord(null,'Spiel einfach mit')}
    }else if(e.type==='sub'){const els=$('strum').children;for(let i=0;i<els.length;i++)els[i].classList.toggle('on',i===e.sl%els.length)}
@@ -1115,15 +1130,25 @@ $('chk').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b
  if(a==='again'){startCheck(chk.n);return}
  if(a==='skip'){chk.idx++;chk.phase='wait';if(chk.idx>=chk.order.length)chkDone();renderChk()}});
 $('errs').addEventListener('click',e=>{const c=e.target.closest('[data-chk]');if(c){startCheck(c.dataset.chk);return}
- if(e.target.closest('[data-cal]')){startCal();return}
  const v=e.target.closest('[data-ev]');if(v){evOpen=evOpen===v.dataset.ev?null:v.dataset.ev;renderErrs();return}
- if(e.target.closest('[data-clr]')){if(!confirmClr()){return}C.stats={};C.hints={};C.hintx={};C.tim={n:0,ok:0,sum:0};evOpen=null;saveC();renderErrs();renderLib()}});
+ if(e.target.closest('[data-clr]')){if(!confirmClr()){return}C.stats={};C.hints={};C.hintx={};C.ones=[];evOpen=null;saveC();renderErrs();renderOne();renderLib()}});
 function confirmClr(){const b=$('errs').querySelector('[data-clr]');if(b.dataset.sure){return true}b.dataset.sure=1;b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Auswertung zurücksetzen'}},4000);return false}
 
 // ---------- Takt-Prüfung: trifft der Anschlag die 1? ----------
 // Das Mikrofon misst, wann ein Anschlag beginnt (plötzlich lauter), und vergleicht mit dem Zeitpunkt des Schlags.
 // ±50 ms gilt als „auf den Punkt“ (so genau hört ein geübtes Ohr ungefähr).
-const tm={avg:0,avl:0,lastOn:0,lastT:0,pend:null,cal:null,hp:0,hx:0,lp:0},tS={n:0,ok:0,sum:0};
+const tm={avg:0,avl:0,lastOn:0,lastT:0,pend:[],st:[],mask:[],miss:[],cal:null,back:null,hp:0,hx:0,lp:0},tS={a:[]};
+const outLat=()=>(ctx.outputLatency||0)+(ctx.baseLatency||0);
+// Kommt gerade ein eigener Klang der App (Klick, Bassdrum …) aus dem Lautsprecher beim Mikrofon an?
+function ownSound(tt){const x=tt-outLat()-S.lat,hi=S.latAt?.06:.12;return own.some(h=>x>=h-.03&&x<h+hi)}
+// Klangstärke der Gitarrentöne (220–830 Hz) in 50 ms ab Zeitpunkt t0. Klick, Glocke und Bassdrum liegen außerhalb.
+function bandE(t0,now){
+ const sr=ctx.sampleRate,N=Math.round(.05*sr),st=Math.round(tbuf.length-(now-t0)*sr);if(st<0||st+N>tbuf.length)return null;let sum=0;
+ for(let m=57;m<=80;m++){const w=2*Math.PI*440*Math.pow(2,(m-69)/12)/sr,c=2*Math.cos(w);let a=0,b=0;
+  for(let i=0;i<N;i++){const y=tbuf[st+i]*(.5-.5*Math.cos(2*Math.PI*i/N))+c*a-b;b=a;a=y}
+  sum+=a*a+b*b-c*a*b}
+ return sum;
+}
 function timingStep(){
  const sr=ctx.sampleRate,now=ctx.currentTime;let n=Math.round((now-(tm.lastT||now))*sr);tm.lastT=now;
  if(n>0){n=Math.min(n,tbuf.length-256);an.getFloatTimeDomainData(tbuf);
@@ -1131,32 +1156,115 @@ function timingStep(){
   for(let st=tbuf.length-n;st+H<=tbuf.length;st+=H){let e=0;
    // Hochpass ab 200 Hz: die Bassdrum aus dem Lautsprecher zählt so kaum mit
    let el=0;for(let i=st;i<st+H;i++){const x=tbuf[i];tm.hp=a*(tm.hp+x-tm.hx);tm.hx=x;tm.lp=tm.lp*al+tm.hp*(1-al);e+=tm.hp*tm.hp;el+=tm.lp*tm.lp}e/=H;el/=H;
-   const tt=now-(tbuf.length-st-H/2)/sr;
-   if(e>5*tm.avg&&e>1.5e-4&&el>1.8*tm.avl&&tt-tm.lastOn>.15){tm.lastOn=tt;
-    const lat=(ctx.outputLatency||0)+(ctx.baseLatency||0),drum=hits.some(([h,d,k])=>k!=='k'&&tt>=h+lat-.01&&tt<h+lat+.05);
-    if(!drum)tm.pend={t:tt,due:performance.now()+130}}
-   tm.avg=tm.avg*.96+e*.04;tm.avl=tm.avl*.96+el*.04}}
- if(tm.pend&&performance.now()>=tm.pend.due){const t=tm.pend.t;tm.pend=null;
-  // Nur echte Gitarren-Anschläge werten: kurz danach muss ein Akkord klingen
-  an.getFloatFrequencyData(fbuf);const v=semiSpec(fbuf,ctx.sampleRate,an.fftSize);let bs=0;
-  for(const x of allChords().filter(x=>C.active.includes(x.n)||x.n===current)){const sc=fitScore(v,x.f);if(sc>bs)bs=sc}
-  if(bs>=.45)onStrum(t)}
+   const tt=now-(tbuf.length-st-H/2)/sr,me=ownSound(tt),last=tm.pend[tm.pend.length-1];
+   // Ein eigener Klang darf den echten Anschlag kurz danach nicht verdecken: deshalb nur kurze Sperre und spätere Prüfung
+   if(e>3*tm.avg&&e>1.5e-4&&el>1.8*tm.avl&&tt-tm.lastOn>.15&&!(last&&tt-last.t<(last.me?.04:.15))){
+    const lat=outLat()+S.lat,drum=hits.some(([h,d,k])=>k!=='k'&&tt>=h+lat-.02&&tt<h+lat+.05);
+    if(drum){tm.mask.push(tt);if(tm.mask.length>20)tm.mask.shift()}
+    else{if(!me)tm.lastOn=tt;tm.pend.push({t:tt,me,due:tt+.13})}}
+   tm.avg=tm.avg*.96+e*.04;tm.avl=tm.avl*.96+el*.04}
+  while(tm.pend.length&&now>=tm.pend[0].due){const q=tm.pend.shift();
+   if(q.me){
+    // Gleichzeitig mit einem eigenen Klang: nur werten, wenn danach die Gitarrentöne deutlich lauter sind als davor
+    const x=bandE(q.t-.055,now),y=bandE(q.t+.015,now);if(x==null||y==null||y<2*x||y<30)continue;
+    if(tm.st.length&&q.t-tm.st[tm.st.length-1].t<.15)continue;
+    tm.pend=tm.pend.filter(z=>z.t-q.t>.15);tm.lastOn=Math.max(tm.lastOn,q.t)}
+   // Nur echte Gitarren-Anschläge werten: kurz danach muss ein Akkord klingen
+   an.getFloatFrequencyData(fbuf);const v=semiSpec(fbuf,ctx.sampleRate,an.fftSize);let bs=0;
+   for(const x of allChords().filter(x=>C.active.includes(x.n)||x.n===current)){const sc=fitScore(v,x.f);if(sc>bs)bs=sc}
+   if(bs>=.45)onStrum(q.t);else{tm.mask.push(q.t);if(tm.mask.length>20)tm.mask.shift()}}}
+ // Früher Anschlag: warten, bis der nächste Schlag im Plan steht, damit er nicht dem vorigen zugerechnet wird
+ for(const q of tm.st)if(!q.shown){const b=nearBeat(q.t);if(b&&(Math.abs(b.off)<=.35*b.b.d||now-q.t>.6)){q.shown=1;if(!tm.cal&&Math.abs(b.off)<=oneWin(b.b))showTiming(b.off,b.b)}}
+ settleOnes(now);
 }
+function nearBeat(t){let r=null;for(const b of beatLog){const off=t-(b.t+outLat()+S.lat);if(!r||Math.abs(off)<Math.abs(r.off))r={b,off}}return r}
+// So weit neben dem Schlag zählt ein Anschlag noch zu ihm. Mit Schlagmuster enger, sonst träfe es schon das „und“
+function oneWin(b){return S.strum==='off'||S.strum==='one'?Math.min(.4,.4*b.d):Math.min(.25,.3*b.d)}
 function onStrum(t){
- const lat=(ctx.outputLatency||0)+(ctx.baseLatency||0);let b=null,bd=9;
- for(const x of beatLog){const d=t-(x.t+lat);if(Math.abs(d)<Math.abs(bd)){bd=d;b=x}}
- if(!b||Math.abs(bd)>(tm.cal?.5*b.d:Math.min(.25,.3*b.d)))return;
- if(tm.cal){tm.cal.push(bd);$('timt').textContent=`Einmessen: ${tm.cal.length} von 8`;if(tm.cal.length>=8){const c=tm.cal.sort((x,y)=>x-y);S.lat=+((c[3]+c[4])/2).toFixed(3);saveS();tm.cal=null;toast(`Eingemessen. Dein Gerät braucht ${Math.round(S.lat*1000)} ms. Ab jetzt wird richtig gemessen.`);renderErrs()}return}
- const d=bd-S.lat,ok=Math.abs(d)<=.05;
- if(b.one){tS.n++;tS.sum+=d;if(ok)tS.ok++;const T=C.tim;T.n++;T.sum+=d;if(ok)T.ok++;if(T.n%4===0){saveC();renderErrs()}}
- showTiming(d,b.one);
+ if(tm.cal){const r=nearBeat(t);if(!r||Math.abs(r.off)>.5*r.b.d)return;tm.cal.push(r.off);$('timt').textContent=`Einmessen: ${tm.cal.length} von 8`;if(tm.cal.length>=8)calDone();return}
+ tm.st.push({t});if(tm.st.length>40)tm.st.shift();
 }
-function timWord(d){return Math.abs(d)<=.05?'auf den Punkt':`${Math.round(Math.abs(d)*1000)} ms zu ${d<0?'früh':'spät'}`}
-function showTiming(d,one){
- const k=$('timk');if(!k)return;const x=Math.max(-.15,Math.min(.15,d));k.style.left=(50+x/.15*50)+'%';k.className=Math.abs(d)<=.05?'ok':'off';
- $('timt').textContent=`${one?'Die 1':'Schlag'}: ${timWord(d)}${tS.n?` · die 1 bisher ${Math.round(tS.ok/tS.n*100)} % getroffen`:''}`;
+// Jede 1 wird einmal abgerechnet, kurz nachdem sie vorbei ist: Versatz in ms oder null = kein Anschlag gehört
+function settleOnes(now){
+ if(tm.cal)return;
+ for(const b of beatLog){if(!b.one||b.done)continue;const w=oneWin(b),t0=b.t+outLat()+S.lat;if(now<t0+w+.3)continue;b.done=1;
+  let d=null;for(const q of tm.st){const x=q.t-t0;if(Math.abs(x)<=w&&(d==null||Math.abs(x)<Math.abs(d)))d=x}
+  if(d==null){// Bei dichten Schlagmustern überhört das Mikrofon einzelne Anschläge: dort lieber nichts werten als falsch
+   if(b.exp&&(S.strum==='off'||S.strum==='one')&&!tm.mask.some(x=>Math.abs(x-t0)<=w)&&!hits.some(([h,,k])=>k!=='k'&&Math.abs(h-b.t)<=w))tm.miss.push([b.ch||'',null]);continue}
+  // Fehlende Einsen zählen erst, wenn du danach weiterspielst. Mehr als zwei hintereinander sind eine Pause, kein Fehler
+  const add=(tm.miss.length<=2?tm.miss:[]).concat([[b.ch||'',Math.round(d*1000)]]);tm.miss=[];
+  tS.a.push(...add);C.ones.push(...add);if(C.ones.length>300)C.ones=C.ones.slice(-300);saveC();renderOne()}
 }
-function startCal(){if(!mic){toast('Erst das Mikrofon einschalten.');return}tm.cal=[];if(!playing)start();toast('Schlag jetzt 8-mal genau auf die Schläge 1, 2, 3, 4 an, am besten nur Abschläge.');$('timt').textContent='Einmessen: 0 von 8'}
+const TOL=50,sek=ms=>(Math.abs(ms)/1000).toFixed(2).replace('.',',')+' Sek.';
+function timWord(ms){return Math.abs(ms)<=TOL?'auf den Punkt':`${sek(ms)} zu ${ms<0?'früh':'spät'}`}
+function showTiming(off,b){
+ const k=$('timk'),x=Math.max(-.15,Math.min(.15,off)),ms=Math.round(off*1000);k.style.left=(50+x/.15*50)+'%';k.className=Math.abs(ms)<=TOL?'ok':'off';
+ $('timt').textContent=`${b.one?'Die 1'+(b.ch?' bei '+b.ch:''):'Schlag'}: ${timWord(ms)}`;
+}
+// ---------- Auswertung der 1: wie gut, welcher Akkord, früh oder spät, was ändern ----------
+function oneStat(a){
+ const o={n:a.length,ok:0,fr:0,sp:0,mi:0,off:0},bad=[];
+ for(const [,d] of a){if(d==null)o.mi++;else if(d<-TOL){o.fr++;bad.push(d)}else if(d>TOL){o.sp++;bad.push(d)}else o.ok++}
+ o.q=o.n?o.ok/o.n:0;const err=o.n-o.ok,top=Math.max(o.fr,o.sp,o.mi);
+ o.dir=!err?'':top<.6*err?'mix':top===o.sp?'sp':top===o.fr?'fr':'mi';
+ const s=bad.filter(d=>o.dir==='fr'?d<0:o.dir==='sp'?d>0:false);o.off=s.length?s.reduce((x,y)=>x+y,0)/s.length:0;
+ return o;
+}
+function dirWord(o){return{'':'immer auf den Punkt',sp:`meist zu spät, etwa ${sek(o.off)}`,fr:`meist zu früh, etwa ${sek(o.off)}`,mi:'oft kein Anschlag gehört',mix:'mal zu früh, mal zu spät'}[o.dir]}
+function oneWorst(a){
+ const by={};for(const x of a)if(x[0])(by[x[0]]||(by[x[0]]=[])).push(x);
+ return Object.entries(by).map(([n,l])=>({c:n,l,...oneStat(l)})).sort((x,y)=>x.q-y.q||y.n-x.n);
+}
+function oneTip(o,c){const bei=c?` vor ${esc(c)}`:'';return{
+ sp:`<b>Früher umgreifen.</b> Lass den alten Akkord${bei} schon auf dem letzten Schlag los, damit die Finger auf der 1 schon liegen. Reicht die Zeit nicht: Tempo um 10 langsamer.`,
+ fr:`<b>Auf die 1 warten.</b> Zähl laut mit und schlag erst an, wenn du „eins“ sagst. Der Griff darf vorher fertig sein, die Schlaghand wartet.`,
+ mi:`<b>Auf der 1 immer anschlagen,</b> auch wenn der Griff noch nicht sitzt. Hast du angeschlagen? Dann hat die App dich nicht gehört: kräftiger spielen oder die Mikrofon-Empfindlichkeit erhöhen.`,
+ mix:`<b>Langsamer üben.</b> Stell das Tempo um 10 niedriger und zähl laut mit, bis die 1 gleichmäßig kommt.`}[o.dir]||''}
+function oneDots(l){const X=d=>150+Math.max(-300,Math.min(300,d))*.47;
+ return `<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="11" width="300" height="4" rx="2" fill="var(--chip)"/><rect x="${X(-TOL)}" y="2" width="${X(TOL)-X(-TOL)}" height="22" rx="4" fill="#2fc77a" opacity=".28"/>${l.filter(x=>x[1]!=null).slice(-12).map(x=>`<rect x="${X(x[1])-2.5}" y="5" width="5" height="16" rx="2" fill="${Math.abs(x[1])<=TOL?'#2fc77a':x[1]<0?'#4da3ff':'#ffb020'}" opacity=".85"/>`).join('')}</svg>`}
+function renderOne(){
+ const el=$('one');if(!el||el.hidden)return;const a=C.ones,o=oneStat(a),rows=oneWorst(a),pc=Math.round(o.q*100);
+ const cal=S.latAt?`<div class="onebox"><p><b>✓ Dein Gerät ist eingemessen</b> (${new Date(S.latAt).toLocaleDateString('de-DE')}). Neu nötig nur mit anderem Gerät oder anderen Kopfhörern. Die Auswertung fängt dann neu an.</p><button class="btn" data-cal="1">Neu einmessen</button></div>`
+  :`<div class="onebox do"><p><b>Zuerst einmal einmessen, dauert etwa 15 Sekunden.</b> Dein Gerät hört deinen Anschlag immer einen winzigen Moment später, wie bei einem Echo. Die App misst diese Verspätung und zieht sie ab. Ohne Einmessen kann „zu spät“ dastehen, obwohl du pünktlich warst.</p><p>So geht’s: Knopf drücken, einen Takt Einzählen abwarten, dann auf jede Zahl einmal anschlagen, 8-mal.</p><button class="btn hot" data-cal="1">Jetzt einmessen</button></div>`;
+ let h=`<div class="sh"><h2>Die 1 im Takt</h2><span>${a.length?`deine letzten ${a.length} Einsen`:''}</span></div>`;
+ if(!a.length){el.innerHTML=h+cal+`<p class="note">Noch nichts gemessen. Mikrofon an, Start, mitspielen. Danach siehst du hier, wie oft du die 1 triffst, bei welchem Akkord es hakt, ob du zu früh oder zu spät bist und was du ändern kannst.</p>`;return}
+ if(!S.latAt)h+=cal;
+ h+=`<p class="onehd">${pc} % getroffen: ${o.ok} von ${o.n}</p>`;
+ const seg=[[o.fr,'#4da3ff','zu früh'],[o.ok,'#2fc77a','auf den Punkt'],[o.sp,'#ffb020','zu spät'],[o.mi,'#8d8078','kein Anschlag gehört']];
+ h+=`<div class="onebar">${seg.filter(x=>x[0]).map(x=>`<i style="flex:${x[0]};background:${x[1]}"></i>`).join('')}</div><div class="onekey">${seg.map(x=>`<span style="--k:${x[1]}">${x[0]}× ${x[2]}</span>`).join('')}</div>`;
+ // Erst ab 4 Einsen je Akkord ein Urteil, sonst wäre es Zufall
+ const w=rows.find(r=>r.n>=4&&r.q<.75),ds=a.filter(x=>x[1]!=null).map(x=>x[1]),m=ds.reduce((x,y)=>x+y,0)/(ds.length||1),sd=Math.sqrt(ds.reduce((x,y)=>x+(y-m)**2,0)/(ds.length||1));
+ if(!S.latAt&&ds.length>=8&&Math.abs(m)>TOL&&sd<45)h+=`<div class="onebox do"><p><b>Du spielst gleichmäßig, aber alles liegt etwa ${sek(m)} zu ${m<0?'früh':'spät'}.</b> Das ist sehr wahrscheinlich das Gerät und nicht du. Bitte einmal einmessen.</p></div>`;
+ else if(w)h+=`<div class="onebox do"><p><b>Am schwersten: ${esc(w.c)}.</b> ${w.ok} von ${w.n} getroffen, ${dirWord(w).replace(/\.$/,'')}.</p><p>Das änderst du: ${oneTip(w,w.c)}</p></div>`;
+ else if(a.length<8)h+=`<div class="onebox"><p>Noch zu wenig für ein Urteil. Spiel ein paar Takte weiter.</p></div>`;
+ else if(o.q>=.75)h+=`<div class="onebox g"><p><b>Die 1 sitzt.</b> Nächster Schritt: Tempo um 5 schneller.</p></div>`;
+ else h+=`<div class="onebox do"><p><b>Insgesamt ${dirWord(o).replace(/\.$/,'')}.</b></p><p>Das änderst du: ${oneTip(o)}</p></div>`;
+ if(rows.length)h+=`<div class="oneax"><span></span><div><span>zu früh</span><span>genau</span><span>zu spät</span></div><span></span></div>`+rows.map(r=>`<div class="onerow"><b>${esc(r.c)}</b>${oneDots(r.l)}<span>${r.ok} von ${r.n} getroffen<small>${r.n<4?'noch zu wenig für ein Urteil':r.q>=.75?'sitzt gut':dirWord(r)}</small></span></div>`).join('')+`<p class="note">Jeder Strich ist ein Anschlag von dir. Grünes Feld: höchstens 0,05 Sekunden daneben, das hört man kaum.</p>`;
+ if(S.latAt)h+=cal;
+ el.innerHTML=h+`<button class="btn" data-oneclr="1">Diese Auswertung neu beginnen</button>`;
+}
+// Nach dem Stopp steht das Wichtigste gleich auf der Bühne
+function oneSum(){
+ const a=tS.a||[];if(a.length<2)return;const o=oneStat(a),w=oneWorst(a).find(r=>r.n>=3&&r.q<.75);
+ $('timt').textContent=`Die 1: ${o.ok} von ${o.n} getroffen${o.q<.75?', '+dirWord(o):', sitzt gut'}${w?` · am schwersten: ${w.c}`:''}`;renderOne();
+}
+$('timb').addEventListener('click',()=>{evalShow('one');$('evalTab').scrollIntoView({behavior:'smooth',block:'start'})});
+$('one').addEventListener('click',e=>{if(e.target.closest('[data-cal]')){startCal();return}
+ const b=e.target.closest('[data-oneclr]');if(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen';return}C.ones=[];tS.a=[];saveC();renderOne()}});
+// ---------- Einmessen: Wie viel später hört das Gerät den Anschlag? ----------
+// Langsamer Klick statt Schlagzeug, danach gelten wieder die eigenen Einstellungen
+async function startCal(){
+ if(!mic)await micOn();if(!mic)return;if(playing)stop();
+ tm.back={bpm:S.bpm,kit:S.kit,countin:S.countin,lat:S.lat};S.bpm=70;S.kit='click';S.countin=true;S.lat=0;tm.cal=[];
+ $('timt').textContent='Einmessen: 0 von 8. Auf jede Zahl einmal anschlagen.';document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'});await start();
+}
+function calEnd(){if(!tm.back)return;Object.assign(S,tm.back);tm.back=null;tm.cal=null;saveS();$('timt').textContent='Einmessen beendet';showChord(null,'Los geht’s')}
+function calDone(){
+ const c=tm.cal.slice().sort((x,y)=>x-y),m=(c[3]+c[4])/2,bad=c[6]-c[1]>.12?'Die Anschläge waren zu ungleichmäßig':m<-.06?'Du warst schneller als der Klick':'';stop();
+ if(bad){toast(bad+'. Bitte nochmal einmessen.');$('timt').textContent=bad+'. Bitte nochmal.'}
+ else{if(Math.abs(m-S.lat)>.015){C.ones=[];saveC()}S.lat=+m.toFixed(3);S.latAt=Date.now();saveS();toast('Fertig eingemessen. Ab jetzt stimmt „zu früh“ und „zu spät“.');$('timt').textContent='Eingemessen. Drück Start und spiel mit.'}
+ evalShow('one');
+}
 
 // ---------- Stimmgerät ----------
 const TUNE=[40,45,50,55,59,64];let tn={k:0,hist:[],last:0};
@@ -1427,7 +1535,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  else if(q('[data-hear]'))hearTest();
  else if(b=q('[data-editpiece]'))pieceEdit(b.dataset.editpiece)});
 $('evalTab').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)evalShow(b.dataset.e)});
-function evalShow(k){$('stats').hidden=k!=='stats';$('errs').hidden=k!=='errs';$('evalTab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e===k))}
+function evalShow(k){$('stats').hidden=k!=='stats';$('errs').hidden=k!=='errs';$('one').hidden=k!=='one';if(k==='one')renderOne();$('evalTab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e===k))}
 $('setTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('setTab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('[data-sec]').forEach(x=>x.hidden=x.dataset.sec!==b.dataset.t)});
 // ---------- Bedienleiste: kurz sagen, was eingestellt ist ----------
 function uiSum(){
@@ -1638,8 +1746,8 @@ function hello(){edReset();edOpen('Willkommen im Übungsraum');$('edB').innerHTM
  onEd('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;closeSh();goTab(b.dataset.x==='tune'?'stimmen':'ueben')})}
 
 if(!Array.isArray(C.pieces))C.pieces=[];zLoad(S.zp);
-setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();uiOn=true;uiSum();if(isNew)hello();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 16';}
+setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();renderOne();uiOn=true;uiSum();if(isNew)hello();requestAnimationFrame(frame);
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 17';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();zStop()}});
 }
 </script>
