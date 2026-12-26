@@ -550,7 +550,7 @@ const BUILTIN=[['Em','022000'],['Am','x02210'],['C','x32010'],['D','xx0232'],['G
 const SHEET=[['G','C','D','C'],['G','Em','C','D'],['G','C','D','D'],['Em','D','C','G'],['G','G','C','D'],['G','C','D','G']];
 const PROGS=SHEET.map((p,i)=>({id:'z'+(i+1),n:'Zeile '+(i+1),c:p})).concat([{id:'blatt',n:'Ganzes Blatt',c:[],all:1}]);
 const SONGS=[
- {id:'heaven',n:"Knockin' on Heaven's Door",a:'Bob Dylan',bpm:68,g:'ballade',s:[['Durchgehend',[['G',2],['D',2],['Am',4],['G',2],['D',2],['C',4]]]]}
+ {id:'heaven',n:"Knockin' on Heaven's Door",a:'Bob Dylan',sung:4,bpm:68,g:'ballade',s:[['Durchgehend',[['G',2],['D',2],['Am',4],['G',2],['D',2],['C',4]]]]}
 ];
 const STRUMS={off:{n:'Aus'},one:{n:'Einmal anschlagen, klingen lassen',p:'D.......'},q:{n:'Nur Abschläge',p:'D.D.D.D.'},e:{n:'Achtel ↓↑',p:'DUDUDUDU'},folk:{n:'Standard ↓ ↓↑ ↑↓↑',p:'D.DU.UDU'},ball:{n:'Ballade',p:'D...D.DU'}};
 const DEF_ACTIVE=['Em','Am','C','D','G'];
@@ -939,7 +939,7 @@ function bandChord(t,n,beats){const c=chordByName(n),f=c&&parseFrets(c.f);if(!f)
 
 // ---------- Schon vermessene Aufnahmen: nur Zeitpunkte der Einsen, keine Musik ----------
 // Erkannt an Länge und erstem lauten Moment; der gleicht auch aus, wenn ein Gerät die Datei minimal versetzt öffnet
-const KNOWN={heaven:[{dur:184.29,first:1.655,sing:8,lines:2,B:[2.508,5.924,9.335,12.748,16.161,19.579,22.987,26.390,29.806,33.226,36.647,40.057,43.464,46.877,50.300,53.697,57.115,60.522,63.939,67.351,70.767,74.176,77.590,80.996,84.412,87.813,91.218,94.630,98.047,101.468,104.885,108.296,111.708,115.104,118.511,121.925,125.344,128.759,132.172,135.587,139.002,142.409,145.816,149.221,152.632,156.054,159.468,162.886,166.300,169.713,173.121,176.528,179.934,183.344]}]};
+const KNOWN={heaven:[{dur:184.29,first:1.655,sing:8,end:40,lines:2,B:[2.508,5.924,9.335,12.748,16.161,19.579,22.987,26.390,29.806,33.226,36.647,40.057,43.464,46.877,50.300,53.697,57.115,60.522,63.939,67.351,70.767,74.176,77.590,80.996,84.412,87.813,91.218,94.630,98.047,101.468,104.885,108.296,111.708,115.104,118.511,121.925,125.344,128.759,132.172,135.587,139.002,142.409,145.816,149.221,152.632,156.054,159.468,162.886,166.300,169.713,173.121,176.528,179.934,183.344]}]};
 function recKnown(id,m){for(const k of KNOWN[id]||[]){if(Math.abs(m.dur-k.dur)>.5)continue;const A=m.ch[0],Q=m.ch[1]||A;let mx=0;for(let i=0;i<m.n;i++){const x=Math.abs(A[i]+Q[i]);if(x>mx)mx=x}
   let f=0;while(f<m.n&&Math.abs(A[f]+Q[f])<.1*mx)f++;const d=f/m.sr-k.first;if(Math.abs(d)>.15)continue;const B=k.B.map(x=>+(x+d).toFixed(4));
   return{B,bpm:+(60*songBeats()*(B.length-1)/(B[B.length-1]-B[0])).toFixed(2),off:0,sh:0,sing:k.sing,lines:k.lines}}return null}
@@ -1011,14 +1011,21 @@ function lyrSplit(t){const out=[];let head='';for(const raw of t.replace(/^\uFEF
   const w=x.split(/\s+/);if(w.every(y=>CHTOK.test(y)||y==='|')&&(w.length>1||/\d|m$/.test(x)))continue;
   out.push({w:/^[-–]$/.test(x)?['♪']:w,h:head,tk,call:w.every(y=>CALL.test(y.replace(/[^\p{L}]/gu,''))||!/\p{L}/u.test(y))&&/\p{L}/u.test(x)})}
  return out}
-function lyrLines(id,all){const L=C.lyr[id];if(!L||!L.t)return[];const b=songBeats(),rc=songSrc()==='rec'?C.rec[id]:null,src=lyrSplit(L.t),out=[];
+// Auf welches Wort fällt ein Akkord? Zwischenrufe am Zeilenende zählen nicht mit, „la-la-la“ zählt als drei Silben
+function wordAt(l,off,sung){const w=l.w;let n=w.length;while(n>1&&CALL.test(w[n-1].replace(/[^\p{L}]/gu,'')))n--;
+ if(!sung)return Math.floor(off/(l.e-l.p)*w.length);
+ const u=[];for(let i=0;i<n;i++)for(const y of w[i].split('-'))if(/\p{L}/u.test(y))u.push(i);if(!u.length)return 0;return u[Math.min(u.length-1,Math.round(off/sung*(u.length-1)))]}
+// Ab hier singt in einer vermessenen Aufnahme niemand mehr (Takte), sonst null
+function singEnd(id){const c=songSrc()==='rec'&&C.rec[id];return c&&c.sing!=null&&KNOWN[id]?KNOWN[id][0].end:null}
+function lyrLines(id,all){const L=C.lyr[id];if(!L||!L.t)return[];const b=songBeats(),rc=songSrc()==='rec'?C.rec[id]:null,src=lyrSplit(L.t),out=[],se=singEnd(id),sung=(allSongs().find(x=>x.id===id)||{}).sung;
  let p=(L.intro!=null?L.intro:rc&&rc.sing!=null?rc.sing:4)*b;const len=(L.bars||2)*b;
  src.forEach((l,x)=>{l.x=x;l.sk=L.sk&&L.sk[x]!=null?!!L.sk[x]:l.call;if(l.sk){l.p=p;out.push(l);return}
-  if(L.at&&L.at[x]!=null)p=L.at[x];else if(l.tk!=null)p=(l.tk-1)*b;if(L.dl&&L.dl[x])p+=L.dl[x]*b;l.p=Math.max(0,p);p=l.p+len;out.push(l)});
+  if(L.at&&L.at[x]!=null)p=L.at[x];else if(l.tk!=null)p=(l.tk-1)*b;if(L.dl&&L.dl[x])p+=L.dl[x]*b;l.p=Math.max(0,p);
+  if(se!=null&&l.p>=se*b&&!(L.sk&&L.sk[x]===false)){l.sk=l.late=true;p=l.p;out.push(l);return}p=l.p+len;out.push(l)});
  const on=out.filter(l=>!l.sk);
  on.forEach((l,i)=>{l.e=i+1<on.length?Math.max(l.p+1,on[i+1].p):l.p+len;l.e=Math.min(l.e,l.p+len*2);
   l.c=[];for(let q=chordAt(l.p);q.p<l.e;q=chordAt(q.p+q.l))if(q.p>=l.p)l.c.push(q);
-  const mk=L.mk&&L.mk[l.x];l.k=l.c.map((c,j)=>Math.min(l.w.length-1,mk&&mk.length===l.c.length?mk[j]:Math.floor((c.p-l.p)/(l.e-l.p)*l.w.length)))});
+  const mk=L.mk&&L.mk[l.x];l.k=l.c.map((c,j)=>Math.min(l.w.length-1,mk&&mk.length===l.c.length?mk[j]:wordAt(l,c.p-l.p,sung)))});
  return all?out:on}
 // Text mit Taktangaben als MD-Datei: so lässt er sich auf jedem Gerät wieder laden
 function lyrMd(id){const b=songBeats();let h='',o=`# ${curSong().n}\n`;for(const l of lyrLines(id,true)){if(l.h&&l.h!==h&&l.h!==curSong().n){h=l.h;o+=`\n## ${h}\n`}const w=l.w[0]==='♪'?'-':l.w.join(' ');o+=l.sk?w+'\n':`[Takt ${Math.floor(l.p/b)+1}] ${w}\n`}return o}
@@ -1080,11 +1087,11 @@ function liedDraw(){const id=S.song,so=curSong(),r=C.rec[id],nm=(C.recName||{})[
   ${nm?`<div class="help"><b>Schritt 2: Einmal mittippen.</b> Das Lied läuft, und du tippst auf jede 1. So weiß die App, wo die Takte liegen, und Metronom, Akkorde und Text passen dazu.<button class="btn ${r?'':'hot'}" data-l="tap">${r?'Nochmal mittippen':'Lied starten und mittippen'}</button>${r?`<p class="note">✓ ${r.sing!=null?'Diese Aufnahme kennt die App schon, du musst nichts tippen. ':''}${r.B.length-1} Takte, etwa ${Math.round(r.bpm)} Schläge pro Minute.</p>`:''}</div>`:''}
   ${r?`<div class="help"><b>Passt etwas nicht genau?</b><p class="note">Metronom gegen das Lied verschieben: ${Math.round((r.off||0)*1000)} Millisekunden</p><div class="row"><button class="btn" data-l="off-">Metronom früher</button><button class="btn" data-l="off+">Metronom später</button></div><p class="note">Akkorde um ganze Takte verschieben: ${r.sh||0}</p><div class="row"><button class="btn" data-l="sh-">1 Takt früher</button><button class="btn" data-l="sh+">1 Takt später</button></div></div><button class="btn hot" data-l="use">Damit üben</button>`:''}
   ${nm?'<button class="btn" data-l="del">Aufnahme entfernen</button>':''}`)}
- else{const ls=L?lyrLines(id,true):[],b=songBeats(),rcN=songSrc()==='rec'?C.rec[id].B.length-1:0,late=rcN?ls.filter(l=>!l.sk&&l.p>=rcN*b).length:0;
+ else{const ls=L?lyrLines(id,true):[],b=songBeats(),rcN=songSrc()==='rec'?C.rec[id].B.length-1:0,late=rcN?ls.filter(l=>!l.sk&&l.p>=rcN*b).length:0,mute=ls.filter(l=>l.late).length;
   $('liedB').innerHTML=tabs+`<div class="help"><b>Songtext laden oder einfügen,</b> eine gesungene Zeile pro Zeile. Er bleibt nur auf diesem Gerät.<div class="row"><button class="btn ${L?'':'hot'}" data-l="lfile">Textdatei laden (.md oder .txt)</button>${L?'<button class="btn" data-l="lexp">Als MD-Datei sichern</button>':''}</div></div>
   <textarea class="txt" id="lyT" aria-label="Songtext" placeholder="… oder den Text hier einfügen"></textarea>
   <div class="row"><button class="btn hot" data-l="lsave">Text übernehmen</button>${L?'<button class="btn" data-l="ltap">Zeilen zum Lied mittippen</button><button class="btn" data-l="ldel">Text entfernen</button>':''}</div>
-  ${ls.length?`<div><p style="margin:0 0 8px"><b>Passt jede Zeile zum Takt?</b> Mit − und + schiebst du eine Zeile, alle danach rücken mit. Tippst du auf ein Wort, rückt der nächste Akkord dorthin. Zwischenrufe wie „Oh yeah“ sind erst einmal weggelassen.</p>${late?`<p class="note" style="margin:0 0 8px">Die Aufnahme hat ${rcN} Takte. Die letzten ${late} Zeilen kommen danach und werden nicht gezeigt.</p>`:''}<div class="lypv">${ls.map(l=>`<div class="lyrow ${l.sk?'sk':''}"><div class="row">${l.sk?`<button class="btn" data-ls="${l.x}">Mitsingen</button>`:`<button class="btn" data-lm="${l.x}" aria-label="Zeile einen Takt früher">−</button><span class="tk">Takt ${Math.floor(l.p/b)+1}</span><button class="btn" data-lp="${l.x}" aria-label="Zeile einen Takt später">+</button><button class="btn" data-ls="${l.x}">Weglassen</button>`}</div><div class="lyl" data-li="${l.x}">${l.sk?esc(l.w.join(' ')):lineHTML(l,null,1)}</div></div>`).join('')}</div></div>`:''}`;
+  ${ls.length?`<div><p style="margin:0 0 8px"><b>Passt jede Zeile zum Takt?</b> Mit − und + schiebst du eine Zeile, alle danach rücken mit. Tippst du auf ein Wort, rückt der nächste Akkord dorthin. Zwischenrufe wie „Oh yeah“ sind erst einmal weggelassen.</p>${mute?`<p class="note" style="margin:0 0 8px">Ab Takt ${singEnd(id)+1} wird in dieser Aufnahme kein Text mehr gesungen. Die letzten ${mute} Zeilen sind deshalb weggelassen.</p>`:''}${late?`<p class="note" style="margin:0 0 8px">Die Aufnahme hat ${rcN} Takte. Die letzten ${late} Zeilen kommen danach und werden nicht gezeigt.</p>`:''}<div class="lypv">${ls.map(l=>`<div class="lyrow ${l.sk?'sk':''}"><div class="row">${l.sk?`<button class="btn" data-ls="${l.x}">Mitsingen</button>`:`<button class="btn" data-lm="${l.x}" aria-label="Zeile einen Takt früher">−</button><span class="tk">Takt ${Math.floor(l.p/b)+1}</span><button class="btn" data-lp="${l.x}" aria-label="Zeile einen Takt später">+</button><button class="btn" data-ls="${l.x}">Weglassen</button>`}</div><div class="lyl" data-li="${l.x}">${l.sk?esc(l.w.join(' ')):lineHTML(l,null,1)}</div></div>`).join('')}</div></div>`:''}`;
   $('lyT').value=L?L.t:''}}
 function lyrSet(id,t){if(!lyrSplit(t).length){toast('Darin steckt noch keine Textzeile.');return false}const o=C.lyr[id];if(!o||o.t!==t){C.lyr[id]={t};saveC()}songUI();return true}
 $('lyrFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>200000){toast('Das ist keine Textdatei.');return}
@@ -2308,7 +2315,7 @@ function hello(){edReset();edOpen('Willkommen im Übungsraum');$('edB').innerHTM
 
 if(!Array.isArray(C.pieces))C.pieces=[];zLoad(S.zp);
 S.mode==='song'?songPct(S.spd):setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();renderOne();uiOn=true;uiSum();if(isNew)hello();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 21';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 22';}
 songUI();if(S.mode==='song')songPct(S.spd);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();zStop()}});
 }
