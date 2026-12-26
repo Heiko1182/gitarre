@@ -262,7 +262,7 @@ padding:0 18px calc(24px + env(safe-area-inset-bottom));padding-right:calc(18px 
 #lookBtn,#micTop{font-size:14px;order:0}
 /* Mikrofon-Schalter: oben und auf der Bühne, beide zeigen über showMic() denselben Zustand */
 .led{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.55;margin-right:8px}
-[data-mic]{white-space:nowrap}[data-mic].on{border-color:var(--ok)}[data-mic].on .led{background:var(--ok);border-color:var(--ok);opacity:1;box-shadow:0 0 9px var(--ok)}[data-mic]:disabled{opacity:.6}.tempo #bpmv small{display:block;font-size:13px;line-height:1.2;margin:0}
+[data-mic]{white-space:nowrap}[data-mic].on{border-color:var(--ok)}[data-mic].on .led{background:var(--ok);border-color:var(--ok);opacity:1;box-shadow:0 0 9px var(--ok)}[data-mic]:disabled{opacity:.6}[data-mic].far{border-color:#ffb020}[data-mic].far .led{background:#ffb020;border-color:#ffb020;box-shadow:0 0 9px #ffb020}#micNow{color:var(--ink);font-weight:600}#micNow.far::before{content:'⚠ '}.tempo #bpmv small{display:block;font-size:13px;line-height:1.2;margin:0}
 #tstr button.done::after{content:" ✓";color:var(--ok)}
 header h1{flex:1 0 auto}
 @media(max-width:940px){.tabs{order:3;width:100%}.tabs button{flex:1}header{row-gap:8px}}
@@ -432,7 +432,7 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
   <details class="fold" open><summary>In 1 Minute loslegen</summary><ol>
    <li>Gitarre stimmen (Reiter „Stimmen“).</li><li>Unter „Akkorde“ antippen, was du üben willst.</li><li>Unter „Üben“ das Mikrofon einschalten, Tempo wählen, Start.</li><li>Langsam anfangen: Tempo 60 bis 70. Erst wenn es locker läuft, um 5 erhöhen.</li></ol></details>
   <details class="fold"><summary>Damit die App dich gut hört</summary><ul>
-   <li><b>Kopfhörer</b> helfen am meisten. Sonst hört das Mikrofon das Schlagzeug mit. Ohne Kopfhörer: „Nur Klick“ wählen.</li>
+   <li><b>Ohne Kopfhörer:</b> Die App rechnet ihr eigenes Lied und Schlagzeug aus dem Mikrofon heraus. Stell die Musik höchstens so laut wie deine Gitarre. <b>Mit AirPods</b> muss oben „Mikrofon: an (iPad)“ stehen.</li>
    <li><b>Akkorde einmal einspielen</b> (Akkorde, „Mehr“). Dann kennt die App den Klang deiner Gitarre.</li>
    <li><b>Kräftig und ganz anschlagen.</b> Bei Bedarf unter Einstellungen die Empfindlichkeit erhöhen.</li>
    <li><b>Ein Akkord klappt nicht?</b> „Saite für Saite“ zeigt, welche Saite falsch oder gedämpft klingt.</li></ul><button class="btn" data-hear="1" style="margin-bottom:14px">Hörtest: Wie gut hört mich die App?</button></details>
@@ -498,6 +498,9 @@ background:conic-gradient(from 158deg at 18% -12%,transparent 0 6deg,#ff3a2040 1
   <label class="sw">Große Schlagzahl anzeigen<input type="checkbox" id="bigcount"></label>
  </div>
  <div class="ctrl" data-sec="mi" hidden>
+  <div><p class="lbl">Welches Mikrofon hört zu?</p><div class="seg" id="micSrc"><button data-src="own">Immer das im iPad</button><button data-src="sys">Das vom Kopfhörer</button></div><p class="note" id="micNow" role="status"></p><p class="note">Das Mikrofon in AirPods ist für Stimmen gebaut und filtert die Gitarre oft weg. Darum hört normalerweise das iPad zu.</p></div>
+  <div><p class="lbl">Lied aus dem Lautsprecher weghören</p><div class="seg" id="wegSeg"><button data-weg="1">An</button><button data-weg="0">Aus</button></div><p class="note" id="wegNow" role="status"></p><p class="note">Die App kennt das Lied, das sie spielt, und zieht es vom Mikrofon ab. Übrig bleibt deine Gitarre. Das Lied höchstens so laut stellen wie die Gitarre.</p></div>
+  <div id="outBox" hidden><p class="lbl">Wo soll der Ton herauskommen?</p><div class="seg" id="outSeg"></div><p class="note">Hörst du nichts im Kopfhörer, tippe ihn hier an. Prüf danach oben, ob noch das iPad zuhört.</p></div>
   <div><p class="lbl">Empfindlichkeit</p><input type="range" id="micgain" min="1" max="24" step="0.5" aria-label="Mikrofon-Empfindlichkeit"><p class="note">Weiter rechts reicht leiseres Spielen. Der weiße Balken auf der Bühne sollte beim Anschlagen über den Strich gehen.</p></div>
   <div><p class="lbl">Akkord zählt ab <b id="strictv">70</b> % Übereinstimmung</p><input type="range" id="strict" min="0.55" max="0.9" step="0.01" aria-label="Strenge"><p class="note">Voreingestellt sind 80 %. Höher ist strenger. Zählen richtig gegriffene Akkorde nicht, spiel sie einmal ein (Akkorde, „Mehr“) oder geh auf 70 %.</p></div>
   <div><button class="btn hot" data-hear="1">Hörtest starten</button><p class="note">Prüft in etwa 3 Minuten mit deiner Gitarre, wie gut die App dich versteht, und schlägt die passende Einstellung vor.</p></div>
@@ -601,7 +604,7 @@ delete C.errlog;if(!C.hintx||typeof C.hintx!=='object')C.hintx={};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
+function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),ms||3200)}
 
 function parseFrets(s){
  s=s.trim().toLowerCase();const parts=/[\s,-]/.test(s)?s.split(/[\s,-]+/):s.split('');
@@ -754,13 +757,15 @@ function diagram(fr,marks,hi){
 }
 
 // ---------- Audio ----------
-let ctx,master,comp,noise,songG=null,metG=null,bus=null;
+let ctx,master,comp,out,noise,songG=null,metG=null,bus=null;
 function initAudio(){
  if(ctx)return;
  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
  comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
  ctx.onstatechange=()=>{if(playing&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})};
- master=ctx.createGain();master.gain.value=S.vol;master.connect(comp);comp.connect(ctx.destination);
+ master=ctx.createGain();master.gain.value=S.vol;master.connect(comp);
+ // Alles, was aus dem Gerät kommt, läuft durch „out“. Dort greift das Weghören das eigene Signal ab
+ out=ctx.createGain();comp.connect(out);out.connect(outNow=ctx.destination);
  songG=ctx.createGain();songG.gain.value=S.svol;songG.connect(comp);metG=ctx.createGain();metG.gain.value=S.mvol;metG.connect(comp);
  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 }
@@ -1058,7 +1063,7 @@ function mixUI(){const id=S.song,r=C.rec[id];
  $('ssrc').innerHTML=[['band','App-Band'],['rec','Meine Aufnahme'],['off','Aus']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${songSrc()===v}">${t}</button>`).join('');
  $('metBtn').innerHTML=`<i class="led"></i>Metronom: ${S.smet?'an':'aus'}`;$('metBtn').setAttribute('aria-pressed',S.smet);
  $('recBtn').textContent=r?'Aufnahme ändern':'+ Eigene Aufnahme';$('lyrBtn').textContent=C.lyr[id]?'Songtext ändern':'+ Songtext';
- $('mixNote').textContent=songSrc()==='off'?'Nur du und das Metronom.':'Mit Mikrofon bitte Kopfhörer benutzen. Sonst hört die App das Lied mit und wertet falsch.'}
+ $('mixNote').textContent=songSrc()==='off'?'Nur du und das Metronom.':S.weg===false?'Mit Mikrofon bitte Kopfhörer benutzen. Sonst hört die App das Lied mit und wertet falsch.':'Aus dem Lautsprecher geht es auch: Die App rechnet das Lied heraus. Stell das Lied höchstens so laut wie deine Gitarre.'}
 $('ssrc').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(playing)stop();if(b.dataset.v==='rec'&&!C.rec[S.song]){liedOpen('rec');return}S.ssrc=b.dataset.v;songPct(S.spd);songUI()});
 $('metBtn').addEventListener('click',()=>{S.smet=!S.smet;saveS();mixUI()});
 for(const [id,g]of [['svol',()=>songG],['mvol',()=>metG]]){$(id).value=S[id];$(id).addEventListener('input',e=>{S[id]=Number(e.target.value);const n=g();if(n)n.gain.setTargetAtTime(S[id],ctx.currentTime,.02);saveS()})}
@@ -1308,7 +1313,7 @@ function onChord(e){
  // Zur 1 merken, welcher Akkord dran ist: Nur dann wird dort sicher ein Anschlag erwartet
  {const b=beatLog.find(x=>x.t===e.t);if(b){b.ch=current;b.exp=true}}
  showChord(current);
- win=mic&&!(e.sl&&slotGap(e.sl)<MINGAP)?{n:current,prev:prevChord,done:false,since:performance.now(),good:0,sum:new Array(RN).fill(0),k:0,heard:{}}:null;prevChord=current;
+ win=mic&&!wegLearn()&&!(e.sl&&slotGap(e.sl)<MINGAP)?{n:current,prev:prevChord,done:false,since:performance.now(),good:0,sum:new Array(RN).fill(0),k:0,heard:{}}:null;prevChord=current;
 }
 // Die Bildschirm-Schleife plant sich zuerst neu ein: Ein Fehler in der Erkennung darf die Anzeige nie mehr anhalten
 function report(e){try{const m=String(e&&e.message||e).slice(0,160);const L=LS.get('gu.err',[]);L.unshift(new Date().toLocaleString('de-DE')+': '+m);LS.set('gu.err',L.slice(0,5));
@@ -1344,21 +1349,204 @@ function frameBody(){
 
 // ---------- Mikrofon & Erkennung ----------
 let mic=null,an=null,mg=null,fbuf=null,tbuf=null,smooth=new Array(RN).fill(0),learning=null;
-function showMic(busy){document.querySelectorAll('[data-mic]').forEach(b=>{b.classList.toggle('on',!!mic);b.disabled=!!busy;b.querySelector('span').textContent='Mikrofon: '+(busy?'startet …':mic?'an':'aus')})}
+// ---------- Weghören: das eigene Lied aus dem Mikrofon herausrechnen ----------
+// Die App weiß genau, was sie abspielt (x). Sie lernt laufend, wie das im Mikrofon ankommt (Lautsprecher, Raum, Verspätung),
+// und zieht es vom Mikrofonsignal (d) ab. Übrig bleibt die Gitarre (e). y ist das geschätzte Lied im Mikrofon.
+// Verfahren: blockweises Kalman-Filter im Frequenzbereich; es lernt nur wenig, solange die Gitarre laut dazwischen klingt.
+const WM_=1024,WLAG=WM_-128;
+function wegCode(){
+ // ==WEG-START==
+ class Weg{
+  constructor(M,P){
+   const N=this.N=2*M,K=this.K=M+1,F=n=>new Float64Array(n),Z=()=>[F(K),F(K)];this.M=M;this.P=P;this.A=.9998*.9998;
+   this.X=[];this.W=[];this.C=[];for(let p=0;p<P;p++){this.X.push(Z());this.W.push(Z());this.C.push(F(K).fill(.1))}
+   this.h=0;this.xo=F(M);this.psi=F(K).fill(1e-3);this.re=F(N);this.im=F(N);this.S=F(K);this.V=F(K);this.G=Z();this.L=F(M);
+   this.q=0;this.ee=0;this.ed=0;this.ey=0;this.ex=0;this.ec=0;this.g=0;this.act=false;this.pk=F(P);this.pi=new Int32Array(P);
+   this.co=F(M);this.si=F(M);for(let i=0;i<M;i++){this.co[i]=Math.cos(Math.PI*i/M);this.si[i]=Math.sin(Math.PI*i/M)}
+   this.rv=new Uint32Array(N);const b=Math.log2(N);for(let i=0;i<N;i++){let r=0;for(let j=0;j<b;j++)if(i>>j&1)r|=1<<(b-1-j);this.rv[i]=r}
+  }
+  fft(re,im,inv){
+   const N=this.N,rv=this.rv,co=this.co,si=this.si;
+   for(let i=0;i<N;i++){const j=rv[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+   for(let s=2;s<=N;s*=2){const h=s/2,k=N/s;for(let i=0;i<N;i+=s)for(let j=0,t=0;j<h;j++,t+=k){const c=co[t],d=inv?si[t]:-si[t],a=i+j,b=a+h,x=re[b]*c-im[b]*d,y=re[b]*d+im[b]*c;re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}
+   if(inv)for(let i=0;i<N;i++){re[i]/=N;im[i]/=N}
+  }
+  mirror(){const{re,im,M,N}=this;for(let k=1;k<M;k++){re[N-k]=re[k];im[N-k]=-im[k]}im[0]=im[M]=0}
+  // Schritt 1: abziehen
+  run(x,d,e,y){
+   const{M,K,P,re,im,S,L}=this;let px=0;
+   for(let i=0;i<M;i++){re[i]=this.xo[i];re[M+i]=x[i];this.xo[i]=x[i];px+=x[i]*x[i]}im.fill(0);this.fft(re,im);
+   this.h=(this.h+P-1)%P;const X0=this.X[this.h];for(let k=0;k<K;k++){X0[0][k]=re[k];X0[1][k]=im[k]}
+   re.fill(0);im.fill(0);S.fill(0);
+   for(let p=0;p<P;p++){const X=this.X[(this.h+p)%P],W=this.W[p],C=this.C[p],xr=X[0],xi=X[1],wr=W[0],wi=W[1];
+    for(let k=0;k<K;k++){const a=xr[k],b=xi[k];re[k]+=a*wr[k]-b*wi[k];im[k]+=a*wi[k]+b*wr[k];S[k]+=(a*a+b*b)*C[k]}}
+   this.mirror();this.fft(re,im,true);
+   let a=0,b=0,c=0,f=0;for(let i=0;i<M;i++){const v=re[M+i];y[i]=v;L[i]=d[i]-v;f+=L[i]*v;a+=L[i]*L[i];b+=d[i]*d[i];c+=v*v}
+   this.act=px>=1e-7*M;
+   // Sicherung: nur abziehen, wenn es dadurch wirklich leiser wird. Mit Kopfhörern gibt es nichts abzuziehen
+   this.ee=this.ee*.9+a;this.ed=this.ed*.9+b;this.ey=this.ey*.9+c;this.ex=this.ex*.9+px;this.ec=this.ec*.9+f;
+   const g0=this.g,g1=this.g=this.ee<this.ed*(g0?1:.9)?1:0;for(let i=0;i<M;i++){const g=g0+(g1-g0)*(i+1)/M;y[i]*=g;e[i]=d[i]-y[i]}
+  }
+  // Schritt 2 (in kleinen Portionen, damit der Ton nie stockt): dazulernen
+  learn0(){
+   const{M,K,re,im,L,S,V,G}=this;if(!this.act)return;
+   re.fill(0);im.fill(0);for(let i=0;i<M;i++)re[M+i]=L[i];this.fft(re,im);
+   for(let k=0;k<K;k++){this.psi[k]=this.psi[k]*.8+.2*(re[k]*re[k]+im[k]*im[k]);const v=V[k]=1/(.5*S[k]+this.psi[k]+1e-9);G[0][k]=re[k]*v;G[1][k]=im[k]*v}
+  }
+  learn(p){
+   if(!this.act)return;const{M,N,K,re,im,V,G,A}=this,X=this.X[(this.h+p)%this.P],C=this.C[p],xr=X[0],xi=X[1],wr=this.W[p][0],wi=this.W[p][1];
+   for(let k=0;k<K;k++){const a=xr[k],b=xi[k],c=C[k],g=G[0][k],h=G[1][k];wr[k]+=c*(a*g+b*h);wi[k]+=c*(a*h-b*g);
+    C[k]=A*(1-.5*c*(a*a+b*b)*V[k])*c+(1-A)*(wr[k]*wr[k]+wi[k]*wi[k]+1e-6)}
+   if((this.q+p)%4)return;
+   for(let k=0;k<K;k++){re[k]=wr[k];im[k]=wi[k]}this.mirror();this.fft(re,im,true);
+   let m=0,mi=0;for(let i=0;i<M;i++){const v=Math.abs(re[i]);if(v>m){m=v;mi=i}}this.pk[p]=m;this.pi[p]=mi;
+   for(let i=M;i<N;i++)re[i]=0;im.fill(0);this.fft(re,im);for(let k=0;k<K;k++){wr[k]=re[k];wi[k]=im[k]}
+  }
+  // Verspätung vom Abspielen bis zum Mikrofon in Abtastwerten
+  delay(){let b=0;for(let p=1;p<this.P;p++)if(this.pk[p]>this.pk[b])b=p;return b*this.M+this.pi[b]}
+  // Wie deutlich ragt diese eine Verspätung heraus? Echo aus dem Lautsprecher: deutlich, Kopfhörer: gar nicht
+  peak(){const l=Array.from(this.pk).sort((a,b)=>b-a);return l[0]/(l[l.length>>1]+1e-9)}
+ }
+ // ==WEG-END==
+ registerProcessor('weg',class extends AudioWorkletProcessor{
+  constructor(){super();const M=1024;this.M=M;this.P=16;this.w=new Weg(M,this.P);[this.x,this.d,this.e,this.y]=[0,0,0,0].map(()=>new Float32Array(M));this.i=0;this.r=0;this.s=0;this.on=true;this.port.onmessage=m=>{this.on=m.data}}
+  process(I,O){
+   const M=this.M,n=128,m=I[0][0],x=I[1][0],w=this.w;
+   if(m)this.d.set(m,this.i);else this.d.fill(0,this.i,this.i+n);if(x)this.x.set(x,this.i);else this.x.fill(0,this.i,this.i+n);
+   this.i+=n;
+   if(this.i===M){this.i=0;w.run(this.x,this.d,this.e,this.y);if(!this.on){this.e.set(this.d);this.y.fill(0)}
+    this.s|=w.act;if(++this.r%12===0){this.port.postMessage({d:w.delay(),p:w.peak(),g:w.g,act:!!this.s,ee:w.ee,ed:w.ed,ey:w.ey,ex:w.ex,ec:w.ec});this.s=0}}
+   else if(this.i===n)w.learn0();
+   else{const k=this.i/n-2,a=Math.ceil(this.P/6);for(let p=k*a;p<Math.min(this.P,k*a+a);p++)w.learn(p);if(k===5)w.q++}
+   O[0][0].set(this.e.subarray(this.i,this.i+n));O[1][0].set(this.y.subarray(this.i,this.i+n));return true}
+ });
+}
+const PEAK=10;let weg=null,yan=null,ybuf=null,ytb=null;
+const wegLag=()=>weg?WLAG/ctx.sampleRate:0;
+// Baut die Rechenstelle zwischen Mikrofon und Erkennung ein. Klappt das nicht, hört die App zu wie bisher
+async function wegOn(src){
+ weg=null;yan=null;if(!ctx.audioWorklet||!window.AudioWorkletNode)return src;
+ const c=ctx,u=URL.createObjectURL(new Blob([`(${wegCode})()`],{type:'text/javascript'}));
+ try{await c.audioWorklet.addModule(u);if(c!==ctx)return src;
+  const n=new AudioWorkletNode(c,'weg',{numberOfInputs:2,numberOfOutputs:2,outputChannelCount:[1,1],channelCount:1,channelCountMode:'explicit'});
+  weg={n,g:0,cut:0,lvl:0,ready:false,ds:[],echo:false,K:0,ok:true,c:0,y:0};src.connect(n,0,0);out.connect(n,0,1);n.port.onmessage=e=>{if(weg&&weg.n===n)try{wegMsg(e.data)}catch(x){report(x)}};
+  n.onprocessorerror=()=>{if(!weg||weg.n!==n)return;report('Weghören ausgefallen');weg=null;yan=null;src.connect(mg);wegUI()};
+  yan=c.createAnalyser();yan.fftSize=an.fftSize;yan.smoothingTimeConstant=0;n.connect(yan,1);ybuf=new Float32Array(yan.frequencyBinCount);ytb=new Float32Array(yan.fftSize);
+  n.port.postMessage(S.weg!==false);return n;
+ }catch(e){report(e);weg=null;yan=null;return src}finally{URL.revokeObjectURL(u)}
+}
+function wegMsg(m){
+ const db=x=>10*Math.log10(x+1e-12);weg.g=m.g;
+ // Die ersten 6 Sekunden mit Ton gehören dem Lernen. Spielt die App nichts ab, gibt es auch nichts zu lernen
+ if(!m.act)return;const now=performance.now();weg.at=now;if(!weg.t0)weg.t0=now;if(now-weg.t0>6000)weg.ready=true;
+ weg.cut=m.g?db(m.ed)-db(m.ee):0;weg.lvl=db(m.ey)-db(m.ee);
+ // Bleibt die gelernte Verspätung stehen, kommt das Lied wirklich im Mikrofon an: Der Ton läuft über Lautsprecher.
+ // Dann kennt die App die Verspätung schon und niemand muss einmessen. Bei Kopfhörern springt der Wert nur umher
+ weg.pk=m.p;weg.ds.push(m.p>PEAK?m.d/ctx.sampleRate:-weg.ds.length-Math.random());if(weg.ds.length>8)weg.ds.shift();
+ const mid=weg.ds.slice().sort((a,b)=>a-b)[weg.ds.length>>1],same=weg.ds.filter(x=>Math.abs(x-mid)<.002).length;
+ if(weg.ready&&same>=7&&mid>.003){weg.echo=true;weg.d=mid;latAuto(mid)}
+ // Vertrauen: K = so laut kommt das Lied sonst im Mikrofon an. Nach einem Tonaussetzer passt das Gelernte kurz nicht mehr,
+ // dann lieber nichts werten, statt das Lied für die Gitarre zu halten
+ const k=m.ey/(m.ex+1e-12);if(weg.echo&&m.g&&same>=7)weg.K=weg.K?weg.K*.97+k*.03:k;
+ // Steckt im Rest noch etwas, das genau zum Lied passt (r weit weg von 0), ist nicht sauber abgezogen
+ weg.c=weg.c*.6+m.ec;weg.y=weg.y*.6+m.ey;weg.r=weg.c/(weg.y+1e-12);
+ weg.ok=!weg.K||weg.K*m.ex<.05*m.ed||(weg.r<.25&&weg.r>-.4&&k>.4*weg.K);
+ if(weg.ds.length===8&&same<=3&&!weg.K){weg.echo=false;if(phoneNow())latUse(phoneNow())}
+ wegUI();
+}
+// Lernt sie noch? Dann zählt noch nichts, weder richtig noch falsch
+const wegLearn=()=>!!weg&&S.weg!==false&&!weg.ready&&latKey==='spk'&&performance.now()-(weg.at||-1e9)<1500;
+// Klingt gerade mehr als nur ein Rest vom Lied? Sonst nichts werten
+function wegQuiet(){
+ if(!yan)return false;if(!weg.ok)return true;if(!weg.g)return false;yan.getFloatFrequencyData(ybuf);const bw=ctx.sampleRate/an.fftSize;let a=0,b=0;
+ for(let i=Math.ceil(70/bw);i<1700/bw;i++){a+=10**(fbuf[i]/10);b+=10**(ybuf[i]/10)}return a<.07*b*S.micgain*S.micgain;
+}
+function wegUI(){const el=$('wegNow');if(!el)return;$('wegSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.weg==='1')===(S.weg!==false)));
+ el.textContent=S.weg===false?'Ausgeschaltet. Die App hört das Lied mit.':!mic?'Startet zusammen mit dem Mikrofon.':!weg?'Dieses Gerät kann das nicht. Bitte Kopfhörer benutzen.':!playing?'Bereit. Es arbeitet, sobald etwas spielt.':!weg.ready?'Lernt gerade, wie das Lied hier klingt …':!weg.echo?'Im Mikrofon ist kaum etwas vom Lied zu hören. Nichts abzuziehen.':`Aktiv. Das Lied kommt nach ${Math.round(weg.d*1000)} Millisekunden im Mikrofon an und wird um ${Math.round(weg.cut)} Dezibel leiser gerechnet.${weg.lvl>9?' Gerade ist fast nur das Lied zu hören. Spielst du dabei mit, mach das Lied leiser.':''}`}
+
+// ---------- Einmesswert je Tonausgabe ----------
+// Lautsprecher: misst sich selbst. Kopfhörer: einmal einmessen, der Wert bleibt unter dem Namen des Kopfhörers gespeichert
+let latKey='';
+const PHONES=/airpods|headset|kopfh|headphone|earphone|buds|beats|bluetooth/i;
+const phoneNow=()=>{if(!micInfo)return'';const o=micInfo.d.outs.find(x=>x.deviceId===outId);if(o)return PHONES.test(o.label)?o.label:'';const i=micInfo.d.ins.find(x=>PHONES.test(x.label));return i?i.label:''};
+const latName=()=>latKey&&latKey!=='spk'?latKey:'Lautsprecher';
+function latUse(k){if(k===latKey||tm.cal)return;latKey=k;if(!S.lats||typeof S.lats!=='object')S.lats={};const q=S.lats[k];
+ if(q){S.lat=q.v;S.latAt=q.at}else S.latAt=0;saveS();renderOne()}
+function latSet(v,auto){if(!S.lats||typeof S.lats!=='object')S.lats={};if(!latKey)latKey='spk';S.lat=+v.toFixed(3);S.latAt=Date.now();S.lats[latKey]={v:S.lat,at:S.latAt,...(auto?{auto:1}:{})};saveS()}
+function latAuto(d){if(tm.cal)return;latUse('spk');const q=S.lats&&S.lats.spk,v=d-outLat();if(q&&!q.auto)return;if(q&&Math.abs(q.v-v)<.008)return;
+ // Bisher gemessene Einsen hatten einen anderen Nullpunkt
+ if(!q||Math.abs(q.v-v)>.015)session.ones=[];if(!q){C.ones=[];saveC()}latSet(v,true);renderOne()}
+// Welches Mikrofon hört zu? Mit AirPods nimmt das iPad von sich aus das Mikrofon im Ohr, und das filtert die Gitarre oft weg.
+// S.micSrc: 'own' = immer das eingebaute Mikrofon, 'sys' = was das Gerät vorgibt
+let micInfo=null,devSig='',outId='',outEl=null,outMsd=null,outNow=null;
+const ownLabel=l=>/^(ipad|iphone|ipod|macbook|imac)\b|built-?in|eingebaut|integriert/i.test(l||'')&&!/airpods|headset|kopfh/i.test(l);
+function micShort(l){return !l?'':/airpods/i.test(l)?'AirPods':ownLabel(l)?(/^(ipad|iphone|macbook|imac)/i.exec(l)||['eingebaut'])[0]:l.length>14?l.slice(0,13)+'…':l}
+async function devList(){try{const l=await navigator.mediaDevices.enumerateDevices();return{ins:l.filter(d=>d.kind==='audioinput'&&d.label),outs:l.filter(d=>d.kind==='audiooutput'&&d.label&&d.deviceId&&d.deviceId!=='default')}}catch(e){return{ins:[],outs:[]}}}
+const devKey=d=>d.ins.concat(d.outs).map(x=>x.kind+x.label).sort().join('|');
+const curLabel=()=>{const t=mic&&mic.getAudioTracks()[0];return t?t.label:''};
+const openMic=id=>navigator.mediaDevices.getUserMedia({audio:Object.assign({echoCancellation:false,noiseSuppression:false,autoGainControl:false},id?{deviceId:{exact:id}}:{})});
+// Erst normal öffnen (vorher verrät Safari keine Gerätenamen), dann bei Bedarf auf das eingebaute Mikrofon wechseln
+async function pickMic(){
+ let st=await openMic();const d=await devList(),t=st.getAudioTracks()[0];let sw='';
+ const own=d.ins.find(x=>ownLabel(x.label));
+ if(S.micSrc!=='sys'&&own&&t&&!ownLabel(t.label)){
+  const from=t.label;st.getTracks().forEach(x=>x.stop());
+  try{st=await openMic(own.deviceId);sw=from||'Kopfhörer'}catch(e){report(e);st=await openMic()}
+ }
+ devSig=devKey(d);micInfo={d,sw};return st;
+}
+$('wegSeg').addEventListener('click',e=>{const b=e.target.closest('[data-weg]');if(!b)return;S.weg=b.dataset.weg==='1';saveS();wegUI();mixUI();if(mic)micAgain()});
+function drawMicSrc(){
+ wegUI();
+ const l=curLabel(),far=!!mic&&!!l&&!ownLabel(l);
+ document.querySelectorAll('[data-mic]').forEach(b=>b.classList.toggle('far',far));
+ $('micNow').textContent=!mic?'Das Mikrofon ist aus. Schalte es ein, dann steht hier, welches zuhört.':l?`Es hört gerade zu: ${l}`:'Das Mikrofon ist an. Welches es ist, verrät das Gerät nicht.';
+ $('micNow').classList.toggle('far',far);
+ $('micSrc').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===(S.micSrc==='sys'?'sys':'own')));
+ // Tonausgang wählen: gibt es in Safari erst ab iPadOS 26, sonst bleibt der Block unsichtbar
+ const outs=mic&&micInfo&&window.HTMLMediaElement&&'setSinkId'in HTMLMediaElement.prototype?micInfo.d.outs.filter(o=>!ownLabel(o.label)):[];
+ if(!outs.some(o=>o.deviceId===outId)&&mic&&outId)outTo('');
+ $('outBox').hidden=!outs.length;
+ $('outSeg').innerHTML=outs.length?[{deviceId:'',label:'Automatisch'}].concat(outs).map(o=>`<button data-out="${esc(o.deviceId)}" aria-pressed="${o.deviceId===outId}">${esc(o.label)}</button>`).join(''):'';
+}
+// Ton gezielt auf ein Ausgabegerät legen. Geht in Safari nur über ein Audio-Element, nicht direkt am Audio-Kontext.
+async function outTo(id){
+ outId=id;
+ if(!ctx)return true;
+ try{out.disconnect(outNow)}catch(e){}
+ outNow=null;
+ if(outEl){outEl.pause();outEl.srcObject=null}
+ if(id)try{
+  if(!outEl){outEl=document.createElement('audio');outEl.setAttribute('playsinline','')}
+  outMsd=ctx.createMediaStreamDestination();out.connect(outNow=outMsd);outEl.srcObject=outMsd.stream;
+  await outEl.setSinkId(id);await outEl.play();return true;
+ }catch(e){report(e);try{out.disconnect(outNow)}catch(_){}outEl.pause();outEl.srcObject=null;outId=''}
+ out.connect(outNow=ctx.destination);return !id;
+}
+async function micAgain(){if(!mic||micOn.busy)return;const was=playing,wasZ=!!zRun;if(was)stop();zStop();micOff();await micOn();if(!mic)return;if(was)start(0,true);else if(wasZ)zStart()}
+// Kopfhörer während des Übens verbunden oder getrennt
+async function devChange(){
+ if(!mic||micOn.busy)return;const d=await devList(),k=devKey(d);if(!mic||micOn.busy||k===devSig)return;devSig=k;micInfo={d,sw:''};
+ if(S.micSrc!=='sys'&&curLabel()&&!ownLabel(curLabel())&&d.ins.some(x=>ownLabel(x.label)))return micAgain();
+ latUse(phoneNow()||'spk');showMic();
+}
+function showMic(busy){const n=micShort(curLabel());document.querySelectorAll('[data-mic]').forEach(b=>{b.classList.toggle('on',!!mic);b.disabled=!!busy;b.querySelector('span').textContent='Mikrofon: '+(busy?'startet …':mic?'an'+(n?` (${n})`:''):'aus')});drawMicSrc()}
 async function micOn(){
  if(micOn.busy||mic)return;micOn.busy=1;showMic(1);
  // iOS: Audio-Sitzung auf gleichzeitiges Abspielen und Aufnehmen stellen, sonst verstummt die Wiedergabe
  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
  try{
-  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const st=await pickMic();
   // Danach den Audio-Kontext neu aufbauen: Safari schaltet einen vorher erstellten Kontext beim Mikrofon-Start oft stumm
   const was=playing,wasZ=!!zRun;if(was)stop();zStop();
   if(ctx){try{await ctx.close()}catch(e){}ctx=null}
-  hits.length=0;initAudio();await ctx.resume();
-  const src=ctx.createMediaStreamSource(st);an=ctx.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;mg=ctx.createGain();mg.gain.value=S.micgain;src.connect(mg);mg.connect(an);
-  fbuf=new Float32Array(an.frequencyBinCount);tbuf=new Float32Array(an.fftSize);mic=st;
+  hits.length=0;initAudio();await ctx.resume();if(outId)await outTo(outId);
+  // Ein Kanal für beide Lautsprecher: Dann gibt es nur einen Weg vom Lied zum Mikrofon, den die App lernen muss
+  latKey='';const ph=phoneNow();if(!ph&&S.weg!==false){out.channelCount=1;out.channelCountMode='explicit'}
+  const src=ctx.createMediaStreamSource(st);an=ctx.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;mg=ctx.createGain();mg.gain.value=S.micgain;(await wegOn(src)).connect(mg);mg.connect(an);
+  fbuf=new Float32Array(an.frequencyBinCount);tbuf=new Float32Array(an.fftSize);mic=st;latUse(ph||'spk');
   st.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(mic===st)micOff()}));
-  toast('Mikrofon an. Tipp: mit Kopfhörern klappt die Erkennung am besten.');
+  toast(micInfo.sw?`Es hört jetzt das ${micShort(curLabel())||'eingebaute'}-Mikrofon zu, nicht das vom Kopfhörer (${micShort(micInfo.sw)}). Kommt der Ton aus dem falschen Gerät? Einstellungen, Mikrofon.`:ownLabel(curLabel())||!curLabel()?weg&&S.weg!==false?'Mikrofon an. Das Lied aus dem Lautsprecher rechnet die App selbst heraus.':'Mikrofon an. Tipp: mit Kopfhörern klappt die Erkennung am besten.':`Achtung: Es hört ${micShort(curLabel())} zu. Damit klappt die Akkorderkennung meist schlecht.`,micInfo.sw?7000:0);
   if(was)start(0,true);else if(wasZ)zStart();
  }catch(e){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
@@ -1366,7 +1554,7 @@ async function micOn(){
  }finally{micOn.busy=0;showMic()}
  renderLib();if(tunerOn())drawTune();
 }
-function micOff(){mic&&mic.getTracks().forEach(t=>t.stop());mic=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});showMic();$('lvl').style.width='0';$('hear').textContent='Höre: –';renderLib();if(tunerOn())drawTune()}
+function micOff(){mic&&mic.getTracks().forEach(t=>t.stop());mic=null;if(weg){try{out.disconnect(weg.n);weg.n.disconnect()}catch(e){}weg=null;yan=null}if(ctx&&out){out.channelCountMode='max'}if(outEl&&outEl.srcObject){const keep=outId;outTo('');outId=keep}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});showMic();$('lvl').style.width='0';$('hear').textContent='Höre: –';renderLib();if(tunerOn())drawTune()}
 // Schwelle je Akkord: Standard = Regler „Strenge“. Wurde der Akkord eingespielt, kennt die App seinen typischen Wert
 // mit deiner Gitarre und deinem Mikrofon und setzt die Schwelle knapp darunter (nie strenger als der Regler).
 function thrOf(n){const l=C.lscore&&C.lscore[n];return l?Math.max(.55,Math.min(S.strict,l-.07)):S.strict}
@@ -1378,10 +1566,12 @@ function analyse(){
  if(ht){htStep(rms);return}
  if(tunerOn())return;
  // Momente direkt nach Bassdrum/Snare überspringen (Übersprechen vom Lautsprecher)
- const now=ctx.currentTime-(ctx.outputLatency||0)-(ctx.baseLatency||0);
+ const now=ctx.currentTime-outLat()-wegLag();
  const bleed=playing&&hits.some(([h,d])=>now>=h-.01&&now<h+d);
  if(rms<.005||bleed){smooth=smooth.map(x=>x*.97);return}
- an.getFloatFrequencyData(fbuf);const c=semiSpec(fbuf,ctx.sampleRate,an.fftSize);smooth=smooth.map((x,i)=>x*.6+c[i]*.4);
+ an.getFloatFrequencyData(fbuf);
+ if(playing&&weg&&wegQuiet()){smooth=smooth.map(x=>x*.97);if(win&&!win.done)win.good=Math.max(0,win.good-1);return}
+ const c=semiSpec(fbuf,ctx.sampleRate,an.fftSize);smooth=smooth.map((x,i)=>x*.6+c[i]*.4);
  const cand=allChords().filter(x=>C.active.includes(x.n)||C.learned[x.n]||x.n===win?.n);
  let best=null,bs=-1,b2=0;for(const x of cand){const s=chordScore(smooth,x);if(s>bs){b2=Math.max(b2,bs);bs=s;best=x.n}else if(s>b2)b2=s}
  // Zählt, wenn der Akkord über seiner Schwelle liegt UND klar vor dem zweitbesten (sonst Verwechslungsgefahr)
@@ -1510,8 +1700,14 @@ function bandE(t0,now){
   sum+=a*a+b*b-c*a*b}
  return sum;
 }
+// War der Anschlag nur ein Rest vom Lied? Lautstärke-Sprung der Gitarre mit dem des Liedes an derselben Stelle vergleichen
+function wegRest(t,now){
+ if(!weg||!yan)return false;if(!weg.ok)return true;if(!weg.g)return false;const sr=ctx.sampleRate,b=Math.round(tbuf.length-(now-t)*sr),N=Math.round(.06*sr);if(b<N||b+N>tbuf.length)return wegQuiet();
+ an.getFloatTimeDomainData(tbuf);yan.getFloatTimeDomainData(ytb);const p=(a,i)=>{let s=0;for(let k=i;k<i+N;k++)s+=a[k]*a[k];return s};
+ return p(tbuf,b)-p(tbuf,b-N)<.2*p(ytb,b)*S.micgain*S.micgain;
+}
 function timingStep(){
- const sr=ctx.sampleRate,now=ctx.currentTime;let n=Math.round((now-(tm.lastT||now))*sr);tm.lastT=now;
+ const sr=ctx.sampleRate,now=ctx.currentTime-wegLag();let n=Math.round((now-(tm.lastT||now))*sr);tm.lastT=now;
  if(n>0){n=Math.min(n,tbuf.length-256);an.getFloatTimeDomainData(tbuf);
   const H=128,a=Math.exp(-2*Math.PI*200/sr),al=Math.exp(-2*Math.PI*1500/sr);
   for(let st=tbuf.length-n;st+H<=tbuf.length;st+=H){let e=0;
@@ -1533,7 +1729,7 @@ function timingStep(){
    // Nur echte Gitarren-Anschläge werten: kurz danach muss ein Akkord klingen
    an.getFloatFrequencyData(fbuf);const v=semiSpec(fbuf,ctx.sampleRate,an.fftSize);let bs=0;
    for(const x of allChords().filter(x=>C.active.includes(x.n)||x.n===current)){const sc=fitScore(v,x.f);if(sc>bs)bs=sc}
-   if(bs>=.45)onStrum(q.t);else{tm.mask.push(q.t);if(tm.mask.length>20)tm.mask.shift()}}}
+   if(bs>=.45&&!wegRest(q.t,now))onStrum(q.t);else{tm.mask.push(q.t);if(tm.mask.length>20)tm.mask.shift()}}}
  // Früher Anschlag: warten, bis der nächste Schlag im Plan steht, damit er nicht dem vorigen zugerechnet wird
  for(const q of tm.st)if(!q.shown){const b=nearBeat(q.t);if(b&&(Math.abs(b.off)<=.35*b.b.d||now-q.t>.6)){q.shown=1;if(!tm.cal&&Math.abs(b.off)<=oneWin(b.b))showTiming(b.off,b.b)}}
  settleOnes(now);
@@ -1585,11 +1781,11 @@ function oneDots(l){const X=d=>150+Math.max(-300,Math.min(300,d))*.47;
  return `<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="11" width="300" height="4" rx="2" fill="var(--chip)"/><rect x="${X(-TOL)}" y="2" width="${X(TOL)-X(-TOL)}" height="22" rx="4" fill="#2fc77a" opacity=".28"/>${l.filter(x=>x[1]!=null).slice(-12).map(x=>`<rect x="${X(x[1])-2.5}" y="5" width="5" height="16" rx="2" fill="${Math.abs(x[1])<=TOL?'#2fc77a':x[1]<0?'#4da3ff':'#ffb020'}" opacity=".85"/>`).join('')}</svg>`}
 function renderOne(){
  const el=$('one');if(!el||el.hidden)return;const a=session.ones,o=oneStat(a),rows=oneWorst(a),pc=Math.round(o.q*100);
- const cal=S.latAt?`<div class="onebox"><p><b>✓ Dein Gerät ist eingemessen</b> (${new Date(S.latAt).toLocaleDateString('de-DE')}). Neu nötig nur mit anderem Gerät oder anderen Kopfhörern. Die Auswertung fängt dann neu an.</p><button class="btn" data-cal="1">Neu einmessen</button></div>`
+ const cal=S.latAt?`<div class="onebox"><p><b>✓ Dein Gerät ist eingemessen</b> (${new Date(S.latAt).toLocaleDateString('de-DE')}). ${(S.lats&&S.lats[latKey]||{}).auto?'Das hat die App am Lautsprecher selbst gemessen, du musst nichts tun.':`Gemerkt für: ${esc(latName())}. Für jeden Kopfhörer reicht einmal, beim Wechseln nimmt die App von selbst den passenden Wert.`}</p><button class="btn" data-cal="1">Neu einmessen</button></div>`
   :`<div class="onebox do"><p><b>Zuerst einmal einmessen, dauert etwa 15 Sekunden.</b> Dein Gerät hört deinen Anschlag immer einen winzigen Moment später, wie bei einem Echo. Die App misst diese Verspätung und zieht sie ab. Ohne Einmessen kann „zu spät“ dastehen, obwohl du pünktlich warst.</p><p>So geht’s: Knopf drücken, einen Takt Einzählen abwarten, dann auf jede Zahl einmal anschlagen, 8-mal.</p><button class="btn hot" data-cal="1">Jetzt einmessen</button></div>`;
  let h=`<div class="sh"><h2>Die 1 im Takt</h2><span>${esc(session.name)} · dieser Durchgang</span></div>`;
- if(!a.length){el.innerHTML=h+cal+`<p class="note">Noch nichts gemessen. Mikrofon an, Start, mitspielen. Danach siehst du hier, wie oft du die 1 triffst, bei welchem Akkord es hakt, ob du zu früh oder zu spät bist und was du ändern kannst.</p>`;return}
- if(!S.latAt)h+=cal;
+ if(!a.length){el.innerHTML=h+(!S.latAt&&latKey==='spk'&&weg&&S.weg!==false?'':cal)+`<p class="note">Noch nichts gemessen. Mikrofon an, Start, mitspielen. Danach siehst du hier, wie oft du die 1 triffst, bei welchem Akkord es hakt, ob du zu früh oder zu spät bist und was du ändern kannst.</p>`;return}
+ if(!S.latAt)h+=latKey==='spk'&&weg&&S.weg!==false?'<div class="onebox"><p><b>Einmessen macht die App selbst.</b> Spiel ein Lied über den Lautsprecher, nach ein paar Sekunden ist sie fertig.</p></div>':cal;
  h+=`<p class="onehd">${pc} % getroffen: ${o.ok} von ${o.n}</p>`;
  const seg=[[o.fr,'#4da3ff','zu früh'],[o.ok,'#2fc77a','auf den Punkt'],[o.sp,'#ffb020','zu spät'],[o.mi,'#8d8078','kein Anschlag gehört']];
  h+=`<div class="onebar">${seg.filter(x=>x[0]).map(x=>`<i style="flex:${x[0]};background:${x[1]}"></i>`).join('')}</div><div class="onekey">${seg.map(x=>`<span style="--k:${x[1]}">${x[0]}× ${x[2]}</span>`).join('')}</div>`;
@@ -1622,7 +1818,7 @@ function calEnd(){if(!tm.back)return;Object.assign(S,tm.back);tm.back=null;tm.ca
 function calDone(){
  const c=tm.cal.slice().sort((x,y)=>x-y),m=(c[3]+c[4])/2,bad=c[6]-c[1]>.12?'Die Anschläge waren zu ungleichmäßig':m<-.06?'Du warst schneller als der Klick':'';stop();
  if(bad){toast(bad+'. Bitte nochmal einmessen.');$('timt').textContent=bad+'. Bitte nochmal.'}
- else{if(Math.abs(m-S.lat)>.015){C.ones=[];session.ones=[];saveC()}S.lat=+m.toFixed(3);S.latAt=Date.now();saveS();toast('Fertig eingemessen. Ab jetzt stimmt „zu früh“ und „zu spät“.');$('timt').textContent='Eingemessen. Drück Start und spiel mit.'}
+ else{if(Math.abs(m-S.lat)>.015){C.ones=[];session.ones=[];saveC()}latSet(m);toast('Fertig eingemessen. Ab jetzt stimmt „zu früh“ und „zu spät“.');$('timt').textContent='Eingemessen. Drück Start und spiel mit.'}
  evalShow('one');
 }
 
@@ -1843,6 +2039,12 @@ function drawSongs(){
 }
 $('songs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const so=allSongs().find(x=>x.id===b.dataset.id);if(!so)return;
  if(playing)stop();S.song=so.id;S.groove=so.g;S.meter=so.m||'4/4';if(S.strum==='off'){S.strum='one';drawStrumSel()}S.spd=100;songPct(100);songUI();saveS();drawSongs();drawGroove();drawMeter();drawBeats();drawStrum()});
+$('micSrc').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;S.micSrc=b.dataset.src;saveS();drawMicSrc();micAgain()});
+$('outSeg').addEventListener('click',async e=>{const b=e.target.closest('[data-out]');if(!b)return;const ok=await outTo(b.dataset.out);if(!ok)toast('Das lässt dieses Gerät nicht zu. Der Ton bleibt, wo er war.');showMic();
+ // Manche Geräte schalten mit dem Ausgang auch das Mikrofon um: kurz danach noch einmal nachsehen
+ setTimeout(()=>showMic(),1200)});
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{clearTimeout(devChange.t);devChange.t=setTimeout(devChange,600)});
+drawMicSrc();
 $('micgain').value=S.micgain;$('micgain').addEventListener('input',e=>{S.micgain=Number(e.target.value);if(mg)mg.gain.value=S.micgain;saveS()});
 function drawProgs(){
  const h=sel=>allProgs().filter(p=>p.own).concat(PROGS).map(p=>itm('prog',p,sel&&S.prog===p.id,p.all?'Zeile 1 bis 6, jede zweimal':p.c.map(esc).join(' – '))).join('');
@@ -2083,7 +2285,7 @@ function htDraw(){const el=$('edB'),n=ht.l[ht.i];
  if(ht.ph==='intro'){el.innerHTML=`<div class="edg"><p style="margin:0">Du spielst deine Akkorde nacheinander, jeden <b>${HN}-mal</b>. Danach siehst du, wie gut die App dich versteht.</p><ol style="margin:0"><li>Gitarre stimmen, ruhiger Raum, iPad etwa einen halben Meter entfernt.</li><li>Sauber greifen, einmal ganz durchschlagen, 2 Sekunden klingen lassen.</li><li>Saiten mit der Hand kurz stoppen, dann der nächste Schlag.</li></ol><p class="note" style="margin:0">Geprüft werden: ${ht.l.filter(Boolean).map(esc).join(', ')}. Zum Schluss kommt eine Gegenprobe ohne Griff.</p><button class="btn hot" data-x="go">Los</button></div>`;return}
  if(ht.ph==='end'){const R=htSum(),g=R.filter(r=>r.n),ok=g.reduce((a,r)=>a+r.ok,0),of=g.reduce((a,r)=>a+r.of,0),w=R.find(r=>!r.n);
   if(!of){el.innerHTML='<p>Noch nichts gemessen.</p><button class="btn hot" data-x="again">Nochmal</button>';return}
-  const pc=Math.round(ok/of*100),txt=`Hörtest Gitarren-App\n${ok} von ${of} erkannt (${pc} %)\nZählt ab ${Math.round(S.strict*100)} %, Empfindlichkeit ${S.micgain}\n`+g.map(r=>`${r.n}: ${r.ok}/${r.of}, Übereinstimmung ${Math.round(r.sc*100)} %, Grenze ${Math.round(r.th*100)} %${r.mix?', verwechselt mit '+r.mix:''}${C.learned[r.n]?', eingespielt':''}`).join('\n')+(w?`\nOhne Griff: ${w.ok} von ${w.of} trotzdem gezählt${w.mix?' als '+w.mix:''}`:'');
+  const pc=Math.round(ok/of*100),txt=`Hörtest Gitarren-App\n${ok} von ${of} erkannt (${pc} %)\nZählt ab ${Math.round(S.strict*100)} %, Empfindlichkeit ${S.micgain}${curLabel()?', Mikrofon: '+curLabel():''}\n`+g.map(r=>`${r.n}: ${r.ok}/${r.of}, Übereinstimmung ${Math.round(r.sc*100)} %, Grenze ${Math.round(r.th*100)} %${r.mix?', verwechselt mit '+r.mix:''}${C.learned[r.n]?', eingespielt':''}`).join('\n')+(w?`\nOhne Griff: ${w.ok} von ${w.of} trotzdem gezählt${w.mix?' als '+w.mix:''}`:'');
   el.innerHTML=`<div class="edg"><div class="big">${ok} von ${of} erkannt</div><p style="margin:0">${pc>=90?'Sehr gut, so passt es.':pc>=75?'Ganz gut. Mit den Tipps unten wird es besser.':'Das reicht noch nicht. Probier die Tipps unten.'}</p>
   <div class="bars">${g.map(r=>`<div class="bar ${r.ok/r.of>=.75?'g':'r'}"><span>${esc(r.n)}</span><div><b style="width:${r.ok/r.of*100}%"></b></div><small>${r.ok}/${r.of}</small></div>`).join('')}</div>
   <ul style="margin:0">${g.filter(r=>r.ok/r.of<.75).map(r=>`<li><b>${esc(r.n)}:</b> ${r.mix?`klang oft wie ${esc(r.mix)}. Griff prüfen und einspielen.`:`${Math.round(r.sc*100)} % Übereinstimmung, nötig sind ${Math.round(r.th*100)} %. Einspielen hilft meistens.`}</li>`).join('')}${w?`<li><b>Gegenprobe ohne Griff:</b> ${w.ok?`${w.ok} von ${w.of} zählten trotzdem${w.mix?` als ${esc(w.mix)}`:''}. Leere Saiten klingen von Natur aus fast wie Em. Stört dich das, stell etwas strenger.`:'richtig, nichts gezählt.'}</li>`:''}</ul>
@@ -2106,7 +2308,7 @@ function hello(){edReset();edOpen('Willkommen im Übungsraum');$('edB').innerHTM
 
 if(!Array.isArray(C.pieces))C.pieces=[];zLoad(S.zp);
 S.mode==='song'?songPct(S.spd):setBpm(S.bpm);drawBeats();drawStrum();drawSongs();drawProgs();renderLib();renderStats();renderErrs();renderOne();uiOn=true;uiSum();if(isNew)hello();requestAnimationFrame(frame);
-{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 19';}
+{const L=LS.get('gu.err',[]);$('techinfo').textContent='Technik-Info (für Rückfragen): '+(L.length?L.join(' · '):'keine Fehler aufgezeichnet')+' · Version 21';}
 songUI();if(S.mode==='song')songPct(S.spd);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();zStop()}});
 }
